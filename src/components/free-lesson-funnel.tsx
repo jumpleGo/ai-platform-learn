@@ -3,6 +3,7 @@ import { Check, ChevronDown } from 'lucide-react';
 import { Accent, StickerTag } from '@/components/accent';
 import { Markdown } from '@/components/markdown';
 import { FreeLessonCta, FreeLessonTelegramLink } from '@/components/free-lesson-cta';
+import { FreeLessonContextBudget } from '@/components/free-lesson-context-budget';
 import { FreeLessonNextStep } from '@/components/free-lesson-next-step';
 import { LessonNextStepSlot } from '@/components/lesson-next-step-slot';
 import { TELEGRAM_URL, type FreeLessonContent } from '@/lib/free-lessons';
@@ -54,24 +55,26 @@ export function FreeLessonAfterVideo({ content, materials, ctaHref, fromLanding,
         />
       ) : backToPricing}
 
-      <section aria-labelledby="lesson-results" className="rounded-2xl border-2 border-brand-navy/15 bg-brand-cream/60 p-5 shadow-[0_3px_0_0_rgba(16,38,71,0.06)] sm:p-7">
-        <h2 id="lesson-results" className="font-heading text-lg sm:text-2xl font-extrabold tracking-tight text-brand-navy text-balance">
-          Что вы <Accent color="var(--color-brand-forest)">поймёте</Accent> после просмотра
-        </h2>
-        <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
-          {content.outcomes.map((outcome, idx) => (
-            <li
-              key={outcome}
-              className="flex items-start gap-3.5 rounded-xl border-2 border-brand-navy/12 bg-card p-3.5 shadow-xs transition-all hover:border-brand-navy hover:shadow-sm sm:p-4"
-            >
-              <span className="font-marker text-3xl leading-none text-brand-forest shrink-0">
-                {idx + 1}.
-              </span>
-              <span className="text-sm font-bold leading-snug text-brand-navy text-pretty">{outcome}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {content.contextBudget ? <FreeLessonContextBudget budget={content.contextBudget} /> : (
+        <section aria-labelledby="lesson-results" className="rounded-2xl border-2 border-brand-navy/15 bg-brand-cream/60 p-5 shadow-[0_3px_0_0_rgba(16,38,71,0.06)] sm:p-7">
+          <h2 id="lesson-results" className="font-heading text-lg sm:text-2xl font-extrabold tracking-tight text-brand-navy text-balance">
+            Что вы <Accent color="var(--color-brand-forest)">поймёте</Accent> после просмотра
+          </h2>
+          <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
+            {content.outcomes.map((outcome, idx) => (
+              <li
+                key={outcome}
+                className="flex items-start gap-3.5 rounded-xl border-2 border-brand-navy/12 bg-card p-3.5 shadow-xs transition-all hover:border-brand-navy hover:shadow-sm sm:p-4"
+              >
+                <span className="font-marker text-3xl leading-none text-brand-forest shrink-0">
+                  {idx + 1}.
+                </span>
+                <span className="text-sm font-bold leading-snug text-brand-navy text-pretty">{outcome}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Конспект свёрнут по умолчанию: раскрытый занимал 39–75% высоты страницы и отодвигал CTA */}
       {materials.trim() && (
