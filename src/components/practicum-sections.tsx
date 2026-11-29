@@ -49,7 +49,10 @@ export function PracticumSections({ source, className = '', copyPromptSection }:
           className="group rounded-2xl border border-brand-navy/15 bg-card open:border-brand-navy/30"
         >
           <summary className="cursor-pointer list-none rounded-2xl p-4 transition-colors hover:bg-brand-yellow/15 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-navy sm:px-6 [&::-webkit-details-marker]:hidden">
-            <h2 className="flex items-start justify-between gap-3 font-heading text-lg leading-snug font-extrabold text-brand-navy sm:text-xl">
+            <h2
+              id={section.title.replaceAll('\u00a0', ' ') === 'Упражнение 2. Все ли записи сохранились?' ? 'exercise-2-source-table' : undefined}
+              className="flex items-start justify-between gap-3 font-heading text-lg leading-snug font-extrabold text-brand-navy sm:text-xl"
+            >
               <span className="min-w-0"><RichText text={section.title} /></span>
               <ChevronDown className="mt-0.5 size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
             </h2>

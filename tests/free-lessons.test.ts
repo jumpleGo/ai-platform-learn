@@ -57,6 +57,19 @@ describe('практикум «Как проверить, что ИИ не ош�
     expect(check).toContain('Неверен шаг 2');
     expect(check).not.toMatch(/^<details\b[^>]*\sopen(?:[=\s>])/);
   });
+
+  it('ссылка из упражнения 4 ведёт к заголовку упражнения 2 с исходной таблицей', async () => {
+    const page = await StandaloneFreeLessonPage({ params: Promise.resolve({ slug: 'proverka-otvetov-ii' }) });
+    const html = renderToStaticMarkup(page).replaceAll('\u00a0', ' ');
+    const sections = html.match(/<details\b[^>]*>[\s\S]*?<\/details>/g) ?? [];
+    const exercise = sections.find((section) => section.includes('Упражнение 4. Найди неверный шаг'));
+    const href = exercise?.match(/<a\b[^>]*\shref="([^"]+)"[^>]*>исходной таблице<\/a>/)?.[1];
+    const heading = html.match(/<h2\b([^>]*)><span\b[^>]*>Упражнение 2\. Все ли записи сохранились\?<\/span>/);
+    const headingId = heading?.[1].match(/\sid="([^"]+)"/)?.[1];
+    const anchorId = 'exercise-2-source-table';
+
+    expect({ href, headingId }).toEqual({ href: `#${anchorId}`, headingId: anchorId });
+  });
 });
 
 describe('buildProgramUrl', () => {
