@@ -1,4 +1,6 @@
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import StandaloneFreeLessonPage from '@/app/(app)/free/[slug]/page';
 import {
   PROGRAM_URL, buildProgramUrl, getFreeLessonContent, isoDuration,
 } from '../src/lib/free-lessons';
@@ -38,6 +40,22 @@ describe('free lesson funnel config', () => {
       expect(text).not.toContain('&nbsp;');
     }
     expect(lesson.faq.map((item) => item.answer).join(' ')).toContain('/office-hours');
+  });
+});
+
+describe('практикум «Как проверить, что ИИ не ошибся»', () => {
+  it('после памятки показывает упражнение и отдельную закрытую проверку', async () => {
+    const page = await StandaloneFreeLessonPage({ params: Promise.resolve({ slug: 'proverka-otvetov-ii' }) });
+    const html = renderToStaticMarkup(page).replaceAll('\u00a0', ' ');
+    const sections = html.match(/<details\b[^>]*>[\s\S]*?<\/details>/g) ?? [];
+    const [notes, exercise, check] = sections.slice(-3);
+
+    expect(notes).toContain('Что сохранить для своей задачи');
+    expect(exercise).toContain('Упражнение 4. Найди неверный шаг');
+    expect(exercise).toContain('Итог: три записи с отметкой «Да».');
+    expect(check).toContain('Проверка упражнения 4');
+    expect(check).toContain('Неверен шаг 2');
+    expect(check).not.toMatch(/^<details\b[^>]*\sopen(?:[=\s>])/);
   });
 });
 
