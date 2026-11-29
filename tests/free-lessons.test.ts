@@ -66,7 +66,7 @@ describe('практикум «Как проверить, что ИИ не ош�
     const href = exercise?.match(/<a\b[^>]*\shref="([^"]+)"[^>]*>исходной таблице<\/a>/)?.[1];
     const heading = html.match(/<h2\b([^>]*)><span\b[^>]*>Упражнение 2\. Все ли записи сохранились\?<\/span>/);
     const headingId = heading?.[1].match(/\sid="([^"]+)"/)?.[1];
-    const anchorId = 'exercise-2-source-table';
+    const anchorId = 'uprazhnenie-2';
 
     expect({ href, headingId }).toEqual({ href: `#${anchorId}`, headingId: anchorId });
   });

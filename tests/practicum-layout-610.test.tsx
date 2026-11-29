@@ -142,6 +142,15 @@ describe('раскладка практикумов #610', () => {
     expect(hrefs(html)).toEqual(hrefs(body));
   });
 
+  it('сохраняет якорь упражнения 2 при изменении текста заголовка', () => {
+    const title = 'Упражнение\u00a02. Проверьте исходные данные';
+    const html = renderToStaticMarkup(<PracticumSections source={`## ${title}`} />);
+    const headingId = html.match(/<h2\b[^>]*\sid="([^"]+)"/)?.[1];
+
+    expect(summaryTitles(html)).toEqual([title]);
+    expect(headingId).toBe('uprazhnenie-2');
+  });
+
   it('сохраняет материал без заголовков целиком', () => {
     const source = 'Прочитайте [источник](https://example.com).\n\n```bash\nnode -v\n```';
     const html = renderToStaticMarkup(<PracticumSections source={source} />);
