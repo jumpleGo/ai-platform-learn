@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, PlayCircle } from 'lucide-react';
 import { BLOG_POSTS, blogPostUrl, getBlogPost, readingMinutes } from '@/lib/blog';
+import { BLOG_ANSWER_BLOCKS } from '@/lib/blog-answer-blocks';
 import { SITE_URL } from '@/lib/site';
 import { BLOG_CRUMB, breadcrumbNodes, HOME_CRUMB } from '@/lib/breadcrumbs';
 import { Markdown } from '@/components/markdown';
@@ -15,6 +16,7 @@ import { StickerTag } from '@/components/accent';
 import { nbsp, nbspMarkdown } from '@/lib/typography';
 
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+const sourceDateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeZone: 'UTC' });
 
 export function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({ slug: post.slug }));
@@ -91,6 +93,7 @@ export default async function BlogPostPage({ params }: {
   const post = getBlogPost(slug);
   if (!post) notFound();
 
+  const answerBlock = BLOG_ANSWER_BLOCKS.get(post.slug);
   const others = BLOG_POSTS.filter((p) => p.slug !== post.slug);
   const body = nbspMarkdown(post.body);
   const firstThirdEnd = Math.max(0, Math.ceil(parseBlocks(body).length / 3) - 1);
@@ -124,6 +127,24 @@ export default async function BlogPostPage({ params }: {
           <span aria-hidden>·</span>
           <span>Эмиль, автор школы GELATO</span>
         </div>
+
+        {answerBlock && (
+          <section aria-labelledby="beginner-answer-question" className="mt-8 space-y-3 rounded-2xl border-2 border-brand-navy/12 bg-card p-5 sm:p-6">
+            <p className="font-mono text-xs text-muted-foreground">Вопрос новичка</p>
+            <h2 id="beginner-answer-question" className="font-heading text-xl font-extrabold text-brand-navy text-pretty">
+              {nbsp(answerBlock.question)}
+            </h2>
+            <p className="leading-relaxed text-pretty"><strong>Короткий ответ:</strong> {nbsp(answerBlock.answer)}</p>
+            <p className="leading-relaxed text-pretty"><strong>Пример:</strong> {nbsp(answerBlock.example)}</p>
+            <p className="text-sm text-muted-foreground">
+              Источник: <a href={answerBlock.source.url} className="underline underline-offset-2 hover:text-primary">
+                {nbsp(answerBlock.source.title)}
+              </a>
+              {' · '}
+              <time dateTime={answerBlock.source.published}>{sourceDateFormat.format(new Date(answerBlock.source.published))}</time>
+            </p>
+          </section>
+        )}
 
         {/* Обложка в стиле Gelato: та же картинка уходит в OG и в разметку статьи */}
         <Image
