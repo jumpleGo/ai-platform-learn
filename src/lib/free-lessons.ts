@@ -7,11 +7,23 @@ export type FreeLessonFaq = {
   answer: string;
 };
 
+export type ContextBudget = {
+  initialFiles: number;
+  reducedFiles: number;
+  limit: number;
+};
+
+export function getContextBudgetResult(files: number, limit: number) {
+  const used = 200 + files * 100;
+  return { used, fits: used <= limit };
+}
+
 export type FreeLessonContent = {
   lessonId: '01' | '02' | '03' | '04' | '05';
   h1: string;
   lead: string;
   outcomes: readonly [string, string, string];
+  contextBudget?: ContextBudget;
   bridgeTitle: string;
   bridgeText: string;
   ctaLabel: string;
@@ -92,7 +104,8 @@ const LESSONS: Record<number, FreeLessonContent> = {
   3: {
     lessonId: '03',
     h1: 'Почему лимиты уходят впустую',
-    lead: 'Посмотрим, что на самом деле съедает ваши лимиты и как сделать так, чтобы ИИ не лопатила все подряд без разбора.',
+    lead: 'Попробуйте на учебном примере: сделайте прогноз, запустите расчёт и измените только число файлов в контексте.',
+    contextBudget: { initialFiles: 8, reducedFiles: 2, limit: 600 },
     outcomes: [
       'Увидите, куда на самом деле уходят ваши лимиты.',
       'Поймёте, почему из-за размытой задачи ИИ перерывает лишнее.',
