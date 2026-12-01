@@ -18,6 +18,22 @@ import { nbsp, nbspMarkdown } from '@/lib/typography';
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
 const sourceDateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeZone: 'UTC' });
 
+function isHttpUrl(url: string) {
+  return /^https?:\/\/[^/?#\\\s][^\\\s]*$/i.test(url) && URL.canParse(url);
+}
+
+function isIsoDate(date: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const parsed = new Date(date);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
+}
+
+function isCoursePath(path: string) {
+  return path.startsWith('/courses/')
+    && !/[\\\s]/.test(path)
+    && /^\/courses\/[^/]/.test(new URL(path, SITE_URL).pathname);
+}
+
 export function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({ slug: post.slug }));
 }
@@ -93,7 +109,10 @@ export default async function BlogPostPage({ params }: {
   const post = getBlogPost(slug);
   if (!post) notFound();
 
+  const shortAnswer = post.shortAnswer?.trim();
   const answerBlock = BLOG_ANSWER_BLOCKS.get(post.slug);
+  const sources = post.sources?.filter(({ url, date }) => isHttpUrl(url) && isIsoDate(date)) ?? [];
+  const relatedLessons = post.relatedLessons?.filter(({ path }) => isCoursePath(path)) ?? [];
   const others = BLOG_POSTS.filter((p) => p.slug !== post.slug);
   const body = nbspMarkdown(post.body);
   const firstThirdEnd = Math.max(0, Math.ceil(parseBlocks(body).length / 3) - 1);
@@ -128,7 +147,14 @@ export default async function BlogPostPage({ params }: {
           <span>Эмиль, автор школы GELATO</span>
         </div>
 
-        {answerBlock && (
+        {shortAnswer ? (
+          <section aria-labelledby="post-short-answer" className="mt-8 space-y-3 rounded-2xl border-2 border-brand-navy/12 bg-card p-5 sm:p-6">
+            <h2 id="post-short-answer" className="font-heading text-xl font-extrabold text-brand-navy">
+              Короткий ответ
+            </h2>
+            <p className="leading-relaxed text-pretty">{nbsp(shortAnswer)}</p>
+          </section>
+        ) : answerBlock && (
           <section aria-labelledby="beginner-answer-question" className="mt-8 space-y-3 rounded-2xl border-2 border-brand-navy/12 bg-card p-5 sm:p-6">
             <p className="font-mono text-xs text-muted-foreground">Вопрос новичка</p>
             <h2 id="beginner-answer-question" className="font-heading text-xl font-extrabold text-brand-navy text-pretty">
@@ -143,6 +169,23 @@ export default async function BlogPostPage({ params }: {
               {' · '}
               <time dateTime={answerBlock.source.published}>{sourceDateFormat.format(new Date(answerBlock.source.published))}</time>
             </p>
+          </section>
+        )}
+
+        {sources.length > 0 && (
+          <section aria-labelledby="post-sources" className="mt-8">
+            <h2 id="post-sources" className="font-heading text-xl font-extrabold text-brand-navy">
+              Источники
+            </h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+              {sources.map(({ url, date }) => (
+                <li key={`${url} ${date}`}>
+                  <a href={url} className="break-all underline underline-offset-2 hover:text-primary">{url}</a>
+                  {' · '}
+                  <time dateTime={date}>{sourceDateFormat.format(new Date(date))}</time>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 
@@ -173,6 +216,23 @@ export default async function BlogPostPage({ params }: {
         />
 
         <BlogLessonNextStep slug={post.slug} position="after_body" />
+
+        {relatedLessons.length > 0 && (
+          <section aria-labelledby="post-related-lessons" className="mt-12">
+            <h2 id="post-related-lessons" className="font-heading text-xl font-extrabold text-brand-navy">
+              Связанные уроки
+            </h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5">
+              {relatedLessons.map(({ path, title }) => (
+                <li key={path}>
+                  <Link href={path} className="font-bold underline underline-offset-2 hover:text-primary">
+                    {nbsp(title)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {post.faq.length > 0 && (
           <section aria-labelledby="post-faq" className="mt-14">
