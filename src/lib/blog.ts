@@ -30,6 +30,9 @@ export type BlogPost = {
   lessonPath: string | null;
   // Обложка из public/blog: показывается в карточке, в шапке статьи и в OG
   cover: string;
+  shortAnswer?: string;
+  sources?: readonly { url: string; date: string }[];
+  relatedLessons?: readonly { path: string; title: string }[];
 };
 
 const TEAM_BODY = `Если вы слышали про «Claude Code», «AI-агентов» и прочие модные штуки — скорее всего, вы уже пробовали хотя бы базово встроить их в свою работу. Кто-то пошёл дальше и начал строить целые AI-команды, которые проходят полный цикл от задачи до результата. А кто-то пока только присматривается — и это нормально. Эта статья будет полезна всем.
