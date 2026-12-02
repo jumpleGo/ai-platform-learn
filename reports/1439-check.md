@@ -1,0 +1,11 @@
+FREE_BYTES=10865090560
+GUEST_HTTP=200
+LOGIN_REQUIRED=no
+SEO_EDITS_CLEAR=yes
+TESTS=pass
+TSC=pass
+DURATION_S=85
+READY=yes
+REASON=Урок доступен без входа; в SEO-журнале нет записи по адресу статьи за 2026-11-30 и позже; целевые тесты Vitest и проверка типов прошли.
+COMMIT=77b5f3873649770b74a57bef87ad39ea582d9953
+FILES=src/lib/blog.ts,reports/install-advice-1439.md
