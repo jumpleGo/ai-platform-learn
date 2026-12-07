@@ -7,6 +7,7 @@ import {
   SITE_URL, STANDALONE_FREE_LESSONS, getStandaloneFreeLesson, standaloneFreeLessonPath,
 } from '@/lib/free-lessons';
 import { nbsp, nbspMarkdown } from '@/lib/typography';
+import { FreeLessonOpened } from './free-lesson-opened';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -57,6 +58,11 @@ export default async function StandaloneFreeLessonPage({ params }: Props) {
 
   return (
     <article className="animate-rise mx-auto max-w-[46rem] pt-6 sm:pt-10">
+      <FreeLessonOpened
+        key={lesson.slug}
+        lessonId={lesson.slug}
+        lessonNumber={STANDALONE_FREE_LESSONS.indexOf(lesson) + 1}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
