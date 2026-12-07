@@ -48,12 +48,13 @@ function Inlines({ tokens }: { tokens: Inline[] }) {
           case 'link': {
             const href = safeHref(tok.href);
             if (!href) return <Fragment key={i}>{tok.label}</Fragment>;
+            const isInternal = /^\/(?![\t\r\n]*[/\\])/.test(href);
             return (
               <a
                 key={i}
                 href={href}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel={isInternal ? 'noopener' : 'noopener noreferrer'}
                 className="font-medium text-primary underline decoration-primary/30 underline-offset-2 transition-colors hover:decoration-primary"
               >
                 {tok.label}
