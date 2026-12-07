@@ -28,10 +28,10 @@ function markdownLinkUrls(text: string): string[] {
 const publishedSlugs = BLOG_POSTS.map(({ slug }) => slug);
 
 describe('published blog post discoverability', () => {
-  it('has exactly 12 lines with links to standalone free lessons in blog.ts', () => {
+  it('has exactly 17 lines with links to standalone free lessons in blog.ts', () => {
     const source = readFileSync(new URL('../src/lib/blog.ts', import.meta.url), 'utf8');
     const linkLines = source.split('\n').filter((line) => /\]\(\/free\/[a-z0-9-]+\)/.test(line));
-    expect(linkLines).toHaveLength(12);
+    expect(linkLines).toHaveLength(17);
   });
 
   it('includes every published post URL in sitemap.xml', async () => {
