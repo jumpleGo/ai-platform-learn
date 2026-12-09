@@ -110,6 +110,12 @@ async function setup(width: number, session = false, courseSlug: string | null =
   await page.goto(reelUrl, { waitUntil: 'domcontentloaded' });
   if (saved) await page.evaluate(key => localStorage.setItem(key, 'true'), storageKey);
 }
+async function pausePageClock() {
+  const pageTime = await page.evaluate(() => Date.now());
+  await page.clock.setFixedTime(pageTime);
+  await page.clock.pauseAt(pageTime);
+  await page.clock.setSystemTime(pageTime);
+}
 const mount = () => page.evaluate(() => (window as unknown as TestWindow).mount());
 const button = () => page.locator(`[data-reel-id="${reelId}"]:visible`)
   .getByRole('button', { name: 'Нравится', exact: true });
@@ -161,8 +167,7 @@ describe('localStorage likes on /reels/<id> (#894)', () => {
     await setup(width, false, null);
     await mount();
     await dom(button()).toBeEnabled();
-    await page.clock.install();
-    await page.clock.pauseAt(new Date());
+    await pausePageClock();
     await page.evaluate(() => {
       (window as unknown as TestWindow).writes = [];
       const original = Storage.prototype.setItem;
@@ -197,8 +202,7 @@ describe('localStorage likes on /reels/<id> (#894)', () => {
     await setup(width, false, 'course-a', saved);
     await mount();
     await dom(button()).toBeEnabled();
-    await page.clock.install();
-    await page.clock.pauseAt(new Date());
+    await pausePageClock();
     await page.evaluate(() => {
       const original = Storage.prototype.setItem;
       Storage.prototype.setItem = function(key, value) {
@@ -237,8 +241,7 @@ describe('localStorage likes on /reels/<id> (#894)', () => {
     await mount();
     await dom(button()).toBeEnabled();
     await dom(button()).toHaveAttribute('aria-pressed', 'false');
-    await page.clock.install();
-    await page.clock.pauseAt(new Date());
+    await pausePageClock();
     await button().click();
     await dom(page.locator(`[data-reel-id="${reelId}"]:visible`).getByRole('status')).toBeVisible();
     await dom(button()).toBeEnabled();
