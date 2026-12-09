@@ -7,12 +7,13 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Gift, GraduationCap, Laptop, Lightbulb, Repeat, Rocket, Send, ShieldCheck, Wallet } from 'lucide-react';
 import { getPublishedCoursesWithLessons, type CourseWithLessons } from '@/lib/db/courses';
 import { getSubscription } from '@/lib/db/subscriptions';
-import { getCompletedLessonIds } from '@/lib/db/progress';
+import { getCompletedLessonIds, getStudyStreak } from '@/lib/db/progress';
 import { getSession } from '@/lib/session';
 import { hasCourseAccess, isLessonPublished } from '@/lib/access';
 import { buildFallbackLanding, getCourseLanding, publishedLessonsNotice, OFFER_REFUND_GUARANTEE, type CourseLanding } from '@/lib/course-landings';
 import { getStreamStartDate } from '@/lib/payments/stream-schedule';
 import { getTariffsForCourse } from '@/lib/payments/tariffs';
+import { pluralizeDays } from '@/lib/pluralize';
 import { courseKey, lessonPath } from '@/lib/slug';
 import { SITE_URL, TELEGRAM_DM } from '@/lib/site';
 import { nbsp } from '@/lib/typography';
@@ -153,9 +154,13 @@ export default async function CourseLandingPage({ params, searchParams }: {
   const streamStartDate = getStreamStartDate();
 
   const session = await getSession();
-  const [sub, completed] = await Promise.all([
+  const [sub, completed, streakDays] = await Promise.all([
     session ? getSubscription(session.uid) : null,
     session ? getCompletedLessonIds(session.uid) : new Set<string>(),
+    session ? getStudyStreak(session.uid).catch(error => {
+      console.error('Failed to read study activity:', error);
+      return 0;
+    }) : 0,
   ]);
   // у курса-пустышки (isTest) уроков нет — вести в них некуда даже с подпиской
   const owned =
@@ -363,6 +368,11 @@ export default async function CourseLandingPage({ params, searchParams }: {
                   ))
                 : landing.h1}
             </h1>
+            {streakDays >= 2 && (
+              <p className="mt-3 text-sm text-muted-foreground">
+                Вы учитесь {streakDays} {pluralizeDays(streakDays)} подряд
+              </p>
+            )}
             <p className="mt-5 max-w-2xl text-lg leading-[1.45] text-muted-foreground text-pretty whitespace-pre-line sm:mt-6 sm:text-xl">
               <CourseLead slug={key} lead={landing.lead} />
             </p>
