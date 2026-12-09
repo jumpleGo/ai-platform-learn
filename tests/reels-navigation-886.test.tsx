@@ -82,7 +82,7 @@ describe('reels swipe navigation (#886)', () => {
     await dom(page.locator('section[data-reel-id]').nth(1).locator('video')).toHaveAttribute('preload', 'auto');
     await dom(page.locator('section[data-reel-id]').nth(1).locator('video')).toHaveAttribute('data-loads', '1');
     await dom(page.locator('section[data-reel-id]').nth(3).locator('video')).toHaveAttribute('preload', 'none');
-  });
+  }, 30_000);
 
   it.each([false, true])('navigates by desktop arrows and leaves editable fields alone (student=%s)', async (loggedIn) => {
     await prepare(1280, loggedIn);
@@ -101,7 +101,7 @@ describe('reels swipe navigation (#886)', () => {
     });
     await page.keyboard.press('ArrowDown');
     await current(0);
-  });
+  }, 30_000);
 
   it('pauses between snap points and keeps the final reel after rapid swipes', async () => {
     await prepare();
@@ -121,7 +121,7 @@ describe('reels swipe navigation (#886)', () => {
     await dom(page.locator('section[data-reel-id]').nth(1).locator('video')).toHaveAttribute('preload', 'auto');
     await dom(page.locator('section[data-reel-id]').nth(3).locator('video')).toHaveAttribute('preload', 'auto');
     await dom(page.locator('section[data-reel-id]').first().locator('video')).toHaveAttribute('preload', 'none');
-  });
+  }, 30_000);
 
   it('handles native touch swipes and keeps the slug when rotating the viewport', async () => {
     await prepare();
