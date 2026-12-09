@@ -1,0 +1,10 @@
+FREE_BYTES=4576415744 LIMIT_MIN=20
+ENGINE=codex-cli 0.167.0
+COMMIT=b904cacc44583fffbb7a8acff12684d000e950a0
+FILE=tests/blog-lesson-next-step.test.tsx
+tests/blog-lesson-next-step.test.tsx:83:it('covers every blog article in the sitemap, including auto-articles without lesson links', async () => {
+tests/blog-lesson-next-step.test.tsx:85:  const slugs = entries.map(({ url }) => new URL(url).pathname.slice('/blog/'.length));
+tests/blog-lesson-next-step.test.tsx:86:  expect(slugs).toEqual(blog.BLOG_POSTS.map(({ slug }) => slug));
+tests/blog-lesson-next-step.test.tsx:90:  for (const slug of slugs) nextSteps(await renderPost(slug), slug);
+tests/blog-lesson-next-step.test.tsx:93:}, 15000); // docs/hq-notes/615-sitemap-timeout.md
+BLOG_PAGES=52
