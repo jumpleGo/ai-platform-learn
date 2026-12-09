@@ -1,15 +1,22 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import CourseLandingPage from '@/app/(app)/courses/[courseSlug]/page';
 import StructuredDataPage from '@/app/@structuredData/[...path]/page';
 import { getCourseLanding } from '@/lib/course-landings';
 import type { CourseWithLessons } from '@/lib/db/courses';
 
-const { catalog } = vi.hoisted(() => ({ catalog: vi.fn() }));
+const { catalog, session, streak } = vi.hoisted(() => ({
+  catalog: vi.fn(),
+  session: vi.fn().mockResolvedValue(null),
+  streak: vi.fn(),
+}));
 vi.mock('@/lib/db/courses', () => ({ getPublishedCoursesWithLessons: catalog }));
-vi.mock('@/lib/session', () => ({ getSession: async () => null }));
-vi.mock('@/lib/db/subscriptions', () => ({ getSubscription: vi.fn() }));
-vi.mock('@/lib/db/progress', () => ({ getCompletedLessonIds: vi.fn() }));
+vi.mock('@/lib/session', () => ({ getSession: session }));
+vi.mock('@/lib/db/subscriptions', () => ({ getSubscription: vi.fn().mockResolvedValue(null) }));
+vi.mock('@/lib/db/progress', () => ({
+  getCompletedLessonIds: vi.fn().mockResolvedValue(new Set<string>()),
+  getStudyStreak: streak,
+}));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
 // Keep the real landing and schema; isolate external services and payment UI.
 vi.mock('@/components/payment/course-buy-button', () => ({ CourseBuyButton: () => null }));
@@ -46,6 +53,55 @@ async function render(course = fixture()) {
   }));
   return { html, text: visibleText(html) };
 }
+
+describe('study streak on the course page', () => {
+  const student = { uid: 'study-user' };
+
+  beforeEach(() => {
+    session.mockReset().mockResolvedValue(null);
+    streak.mockReset();
+  });
+
+  it('does not look up or show a streak for guests', async () => {
+    streak.mockResolvedValueOnce(21);
+    expect((await render()).text).not.toContain('Вы учитесь');
+    expect(streak).not.toHaveBeenCalled();
+  });
+
+  it('does not show a one-day streak', async () => {
+    session.mockResolvedValueOnce(student);
+    streak.mockResolvedValueOnce(1);
+    expect((await render()).text).not.toContain('Вы учитесь');
+    expect(streak).toHaveBeenCalledWith(student.uid);
+  });
+
+  it.each([
+    [2, 'дня'],
+    [5, 'дней'],
+    [11, 'дней'],
+    [21, 'день'],
+  ])('shows a %s-day streak with the correct day form', async (days, word) => {
+    session.mockResolvedValueOnce(student);
+    streak.mockResolvedValueOnce(days);
+    expect((await render()).text).toContain(`Вы учитесь ${days} ${word} подряд`);
+    expect(streak).toHaveBeenCalledWith(student.uid);
+  });
+
+  it('renders without a streak if the activity lookup fails', async () => {
+    const error = new Error('Activity read failed');
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      session.mockResolvedValueOnce(student);
+      streak.mockRejectedValueOnce(error);
+      const { text } = await render();
+      expect(text).toContain('Опубликовано уроков: 7.');
+      expect(text).not.toContain('Вы учитесь');
+      expect(errorLog).toHaveBeenCalledWith('Failed to read study activity:', error);
+    } finally {
+      errorLog.mockRestore();
+    }
+  });
+});
 
 describe('honest published lesson count', () => {
   it.each(['vibecoding', 'it-vibecoding'])('%s counts seven published lessons, excluding drafts and tests', async (slug) => {
