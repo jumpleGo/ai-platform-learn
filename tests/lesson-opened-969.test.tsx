@@ -69,10 +69,9 @@ async function openLesson(courseSlug: string, number: number, access: Lesson['ac
       child.type === FreeLessonAnalytics || (child.type === TrackOnMount && child.props.event === 'lesson_opened')
     ),
   );
-  expect(opening).toHaveLength(1);
   renderToStaticMarkup(opening);
   for (const effect of mounted.effects.splice(0)) effect();
-  return { course, lesson };
+  return { course, lesson, opening };
 }
 
 it.each([
@@ -85,7 +84,8 @@ it.each([
 ] as const)(
   'emits lesson_opened once with numeric URL lessonNumber for %s lesson %s (%s)',
   async (courseSlug, number, access, locked) => {
-    const { course, lesson } = await openLesson(courseSlug, number, access);
+    const { course, lesson, opening } = await openLesson(courseSlug, number, access);
+    expect(opening).toHaveLength(1);
     expect(sdk.capture).toHaveBeenCalledExactlyOnceWith('lesson_opened', {
       courseId: course.id, lessonId: lesson.id, locked, lessonNumber: number,
     });
@@ -93,10 +93,19 @@ it.each([
   },
 );
 
-it('preserves the single lesson_view and its string properties on the free claude-code path', async () => {
-  const { course, lesson } = await openLesson('claude-code', 1, 'free');
-  expect(sdk.capture).toHaveBeenCalledExactlyOnceWith('lesson_view', {
-    courseId: course.id, lessonDocumentId: lesson.id, lesson_id: '01',
-    source: 'direct', campaign: 'gelato_dev', device: 'desktop',
-  });
-});
+it.each([[1, '01'], [2, '02']] as const)(
+  'preserves lesson_view and emits lesson_opened with numeric lessonNumber for free claude-code lesson %s',
+  async (number, viewId) => {
+    const { course, lesson, opening } = await openLesson('claude-code', number, 'free');
+    expect(sdk.capture.mock.calls).toEqual([
+      ['lesson_view', {
+        courseId: course.id, lessonDocumentId: lesson.id, lesson_id: viewId,
+        source: 'direct', campaign: 'gelato_dev', device: 'desktop',
+      }],
+      ['lesson_opened', {
+        courseId: course.id, lessonId: lesson.id, locked: false, lessonNumber: number,
+      }],
+    ]);
+    expect(opening).toHaveLength(2);
+  },
+);

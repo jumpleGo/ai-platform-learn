@@ -242,7 +242,7 @@ export default async function LessonPage({ params, searchParams }: {
   return (
     <>
       {/* key — иначе React реюзает компонент при навигации между уроками и событие не уходит */}
-      {freeLesson ? (
+      {freeLesson && (
         <FreeLessonAnalytics
           key={`viewed:${courseId}:${lessonId}`}
           courseId={courseId}
@@ -255,13 +255,12 @@ export default async function LessonPage({ params, searchParams }: {
             ?? (Array.isArray(query.utm_campaign) ? query.utm_campaign[0] : query.utm_campaign)
             ?? 'gelato_dev'}
         />
-      ) : (
-        <TrackOnMount
-          key={`opened:${courseId}:${lessonId}`}
-          event={EVENTS.lessonOpened}
-          props={{ courseId, lessonId, locked, lessonNumber: Number(lessonNumber) }}
-        />
       )}
+      <TrackOnMount
+        key={`opened:${courseId}:${lessonId}`}
+        event={EVENTS.lessonOpened}
+        props={{ courseId, lessonId, locked, lessonNumber: number }}
+      />
       {locked && (
         <TrackOnMount
           key={`paywall:${courseId}:${lessonId}`}
