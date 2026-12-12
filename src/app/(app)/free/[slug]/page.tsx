@@ -11,6 +11,8 @@ import { FreeLessonOpened } from './free-lesson-opened';
 
 type Props = { params: Promise<{ slug: string }> };
 
+const OG_IMAGE_URL = `${SITE_URL}/og-gelato.png`;
+
 export function generateStaticParams() {
   return STANDALONE_FREE_LESSONS.filter((lesson) => lesson.published)
     .map((lesson) => ({ slug: lesson.slug }));
@@ -30,11 +32,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: canonical,
       title: lesson.seoTitle,
       description: lesson.seoDescription,
+      images: [{ url: OG_IMAGE_URL, alt: lesson.h1 }],
     },
     twitter: {
       card: 'summary',
       title: lesson.seoTitle,
       description: lesson.seoDescription,
+      images: [{ url: OG_IMAGE_URL, alt: lesson.h1 }],
     },
   };
 }
