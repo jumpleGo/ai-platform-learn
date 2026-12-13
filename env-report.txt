@@ -1,0 +1,109 @@
+ENGINE=codex-cli 0.167.0
+STARTED_UTC=2026-12-13T08:45:24Z
+BRANCH=hq/vera/1715
+HEAD=d0a38a811943c61dd1024f8e621116fbc8892a42
+DISK_FREE_BYTES=8754700288
+INSTALL_MIN_BYTES=1610612736
+DISK_GATE=pass
+NODE_MODULES=already-installed-by-platform (1.1G, npm ci not rerun)
+NODE_VERSION=v24.22.1
+NPM_VERSION=11.19.1
+NEXT_VERSION=16.2.9
+STEP0_SHA256=15d9e5dba4d89881edd2fbb37c675f93acef329eef62e9676d166a80cd93a270
+STEP0_SHA256_MATCH=yes
+
+=== COMMAND: focused reels + security headers ===
+CMD=npx --no-install vitest run tests/security-headers-1715.test.ts tests/reel*.test.ts tests/reel*.test.tsx tests/reels*.test.ts tests/reels*.test.tsx
+
+ RUN  v4.1.8 /home/painsearchdev/agent-hq/workspaces/vera/1715
+
+OLD_FAILS=1
+
+ Test Files  24 passed (24)
+      Tests  326 passed (326)
+   Start at  08:46:27
+   Duration  160.78s (transform 3.83s, setup 0ms, import 25.38s, tests 127.38s, environment 6ms)
+
+FOCUSED_EXIT=0
+REELS_TESTS=pass
+
+=== COMMAND: TypeScript ===
+CMD=npx --no-install tsc --noEmit -p .
+(no output)
+TSC_EXIT=0
+TSC=pass
+
+=== COMMAND: full Vitest ===
+CMD=npx --no-install vitest run
+
+ RUN  v4.1.8 /home/painsearchdev/agent-hq/workspaces/vera/1715
+
+OLD_FAILS=1
+OLD_FAILS=1
+OLD_FAILS=3
+
+ Test Files  111 passed | 1 skipped (112)
+      Tests  1084 passed | 4 expected fail | 9 skipped (1097)
+   Start at  08:49:39
+   Duration  253.34s (transform 5.43s, setup 0ms, import 53.46s, tests 169.62s, environment 21ms)
+
+VITEST_EXIT=0
+FAILED_UNEXPECTED=0
+FULL_VITEST=pass
+
+=== COMMAND: production build ===
+CMD=npx --no-install next build
+
+▲ Next.js 16.2.9 (Turbopack)
+✓ Compiled successfully in 55s
+  Finished TypeScript in 28.0s
+✓ Generating static pages using 1 worker (102/102) in 1962ms
+BUILD_EXIT=0
+BUILD=pass
+
+=== COMMAND: local header check ===
+CMD=npx --no-install next start -p 1715; curl -sS -o /dev/null -D - http://127.0.0.1:1715<path>
+
+=== / ===
+HTTP/1.1 200 OK
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+
+=== /blog ===
+HTTP/1.1 500 Internal Server Error
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+
+=== /courses ===
+HTTP/1.1 500 Internal Server Error
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+
+=== /free/gstack-praktikum ===
+HTTP/1.1 500 Internal Server Error
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+
+=== /faq ===
+HTTP/1.1 500 Internal Server Error
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+
+LOCAL_HEADER_ROUTES=5
+LOCAL_HEADERS_PRESENT=5/5
+ENV_PROBLEM=local server returned 500 for /blog, /courses, /free/gstack-praktikum and /faq because production credentials are not present; raw TypeError: The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined. Header verification was unaffected.
+
+=== SECURITY HEADERS #1715 ===
+NEXT_CONFIG_GLOBAL_HEADERS=present
+STRICT_TRANSPORT_SECURITY=max-age=31536000; includeSubDomains
+X_CONTENT_TYPE_OPTIONS=nosniff
+SECURITY_HEADER_TEST=pass
+PRODUCTION_DEPLOY=not-performed
+PRODUCTION_CURL_CHECK=not-performed (requires deployment)
+
+=== FINAL ===
+TESTS=pass
+FAILED=0
+EXPECTED_FAIL=4
+SKIPPED=9
+COMMANDS_EXIT=0
