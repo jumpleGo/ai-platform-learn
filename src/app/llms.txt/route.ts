@@ -1,4 +1,4 @@
-import { getPublishedCoursesWithLessons } from '@/lib/db/courses';
+import { getPublishedCoursesWithLessons, type CourseWithLessons } from '@/lib/db/courses';
 import { freeLessonCards, trainingCourses } from '@/lib/catalog';
 import { getCourseLanding } from '@/lib/course-landings';
 import { courseKey, lessonPath } from '@/lib/slug';
@@ -11,6 +11,33 @@ import { hasPublishedReels } from '@/lib/reels-availability';
 // того, чтобы гадать по вёрстке, и точнее пересказывает, чему тут учат.
 // Данные берём из Firestore, поэтому только на запросе.
 export const dynamic = 'force-dynamic';
+
+// freeLessonCards намеренно отдаёт только курс-хаб для витрин / и /free.
+// Для llms.txt отдельно добавляем бесплатные уроки остальных обучений.
+function trainingFreeLessons(courses: readonly CourseWithLessons[]) {
+  const seen = new Set<string>();
+  const result: { courseKey: string; number: number; title: string; description: string }[] = [];
+
+  for (const course of trainingCourses(courses)) {
+    if (course.isTest) continue;
+    const key = courseKey(course);
+    for (const lesson of course.lessons) {
+      if (lesson.access !== 'free') continue;
+      if (key === AGENTS_INTRO_LESSON.courseSlug && lesson.number === AGENTS_INTRO_LESSON.number) continue;
+      const path = lessonPath(key, lesson.number);
+      if (seen.has(path)) continue;
+      seen.add(path);
+      result.push({
+        courseKey: key,
+        number: lesson.number,
+        title: lesson.title,
+        description: lesson.description,
+      });
+    }
+  }
+
+  return result;
+}
 
 export async function GET(): Promise<Response> {
   const [courses, hasReels] = await Promise.all([
@@ -46,6 +73,14 @@ export async function GET(): Promise<Response> {
     '',
     `- [${AGENTS_INTRO_LESSON.h1}](${SITE_URL}${lessonPath(AGENTS_INTRO_LESSON.courseSlug, AGENTS_INTRO_LESSON.number)}): ${AGENTS_INTRO_LESSON.seoDescription}`,
   );
+
+  const additionalFreeLessons = trainingFreeLessons(courses);
+  if (additionalFreeLessons.length > 0) {
+    lines.push('', '## Бесплатные уроки в обучениях', '');
+    for (const lesson of additionalFreeLessons) {
+      lines.push(`- [${lesson.title}](${SITE_URL}${lessonPath(lesson.courseKey, lesson.number)}): ${lesson.description}`);
+    }
+  }
 
   lines.push('', '## Статьи', '');
 
