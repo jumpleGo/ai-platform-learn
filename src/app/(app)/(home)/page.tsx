@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { getPublishedCoursesWithLessons } from '@/lib/db/courses';
+import { getStudyStreak } from '@/lib/db/progress';
 import { getSubscription } from '@/lib/db/subscriptions';
 import { getSession } from '@/lib/session';
 import { hasCourseAccess, isLocked, isSubscriptionActive } from '@/lib/access';
@@ -17,6 +18,7 @@ import { DoodleWord } from '@/components/doodle-decor';
 import { PromoBanner } from '@/components/promo-banner';
 import { SectionHead } from '@/components/section-head';
 import { StudentLink } from '@/components/student-link';
+import { StudyStreak } from '@/components/study-streak';
 import { nbspDeep } from '@/lib/typography';
 import { hasPublishedReels } from '@/lib/reels-availability';
 
@@ -96,10 +98,14 @@ const FOR_WHOM: { label: string; href: string }[] = [
 
 export default async function HomePage() {
   const session = await getSession();
-  const [courses, sub, hasReels] = await Promise.all([
+  const [courses, sub, hasReels, streakDays] = await Promise.all([
     getPublishedCoursesWithLessons(),
     session ? getSubscription(session.uid) : null,
     hasPublishedReels(),
+    session ? getStudyStreak(session.uid).catch(error => {
+      console.error('Failed to read study activity:', error);
+      return 0;
+    }) : 0,
   ]);
   const now = Date.now();
   // «Мои курсы» показываем только тем, у кого есть доступ хотя бы к одному купленному курсу
@@ -119,6 +125,7 @@ export default async function HomePage() {
             кнопки и лента ролей отходят на отдельный шаг ритма */}
         {/* заголовок и лид — одна смысловая группа, поэтому стоят вплотную */}
         <div className="relative space-y-3">
+          {session && <StudyStreak days={streakDays} />}
           <h1 className="font-heading text-[clamp(2.6rem,7vw,5.25rem)]/[0.98] font-bold tracking-[-0.035em] text-balance text-brand-navy">
             Научитесь работать{' '}
             <TitleAccent>с&nbsp;ИИ</TitleAccent>{' '}
