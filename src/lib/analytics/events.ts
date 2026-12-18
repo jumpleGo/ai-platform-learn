@@ -1,7 +1,7 @@
 // Имена событий аналитики. Воронки строятся на этих ключах — не переименовывать без миграции в PostHog.
 export const EVENTS = {
   signupCompleted: 'signup_completed',           // props: partnerId, utm_source
-  lessonOpened: 'lesson_opened',                 // props: courseId, lessonId, locked
+  lessonOpened: 'lesson_opened',                 // props: courseId, lessonId, locked, lessonNumber, signedIn; free adds source, free
   lessonCompleted: 'lesson_completed',           // props: courseId, lessonId
   paywallViewed: 'paywall_viewed',               // props: courseId, lessonId
   subscribeClicked: 'subscribe_clicked',         // props: place
