@@ -10,6 +10,7 @@ import type { Course, Lesson } from '@/lib/types';
 
 const sdk = vi.hoisted(() => ({ init: vi.fn(), register_once: vi.fn(), capture: vi.fn() }));
 const mounted = vi.hoisted(() => ({ effects: [] as (() => void)[] }));
+const session = vi.hoisted(() => ({ getSession: vi.fn() }));
 
 vi.mock('posthog-js', () => ({ default: sdk }));
 // Await the server page, then run the real client effects after rendering its opening tracker.
@@ -19,10 +20,10 @@ vi.mock('react', async importOriginal => ({
 }));
 vi.mock('next/headers', () => ({ cookies: async () => new Map() }));
 vi.mock('@/lib/db/courses', () => ({ getPublishedCoursesWithLessons: vi.fn(), resolveLesson: vi.fn() }));
-vi.mock('@/lib/session', () => ({ getSession: async () => null }));
-vi.mock('@/lib/db/subscriptions', () => ({ getSubscription: vi.fn() }));
+vi.mock('@/lib/session', () => ({ getSession: session.getSession }));
+vi.mock('@/lib/db/subscriptions', () => ({ getSubscription: vi.fn(async () => null) }));
 vi.mock('@/lib/db/progress', () => ({
-  getCompletedLessonIds: vi.fn(), getStudyStreak: vi.fn(),
+  getCompletedLessonIds: vi.fn(async () => new Set<string>()), getStudyStreak: vi.fn(async () => 0),
   markLessonCompleted: vi.fn(), recordDailyActivity: vi.fn(),
 }));
 vi.mock('@/lib/db/stats', () => ({ recordLessonView: vi.fn() }));
@@ -41,7 +42,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-async function openLesson(courseSlug: string, number: number, access: Lesson['access']) {
+async function openLesson(courseSlug: string, number: number, access: Lesson['access'], signedIn = false) {
   const course: Course = {
     id: `course-doc-${courseSlug}`, slug: courseSlug, title: 'Курс', description: '',
     access: 'paid', published: true, isTest: false, coverUrl: null, order: 0,
@@ -56,6 +57,7 @@ async function openLesson(courseSlug: string, number: number, access: Lesson['ac
     hideHeader: false, hideFooter: false, hideBackLink: false, hideLessonsNav: false,
     marketingHtml: null, relatedHtml: null,
   };
+  session.getSession.mockResolvedValue(signedIn ? { uid: 'student-uid' } : null);
   vi.mocked(resolveLesson).mockResolvedValue({ course, lesson, number, publishedAt: '2026-11-21T00:00:00Z' });
   vi.mocked(getPublishedCoursesWithLessons).mockResolvedValue([{ ...course, lessons: [{ ...lesson, number }] }]);
   const page = await LessonPage({
@@ -87,7 +89,7 @@ it.each([
     const { course, lesson, opening } = await openLesson(courseSlug, number, access);
     expect(opening).toHaveLength(1);
     expect(sdk.capture).toHaveBeenCalledExactlyOnceWith('lesson_opened', {
-      courseId: course.id, lessonId: lesson.id, locked, lessonNumber: number,
+      courseId: course.id, lessonId: lesson.id, locked, lessonNumber: number, signedIn: false,
     });
     expect(sdk.capture.mock.calls[0][1].lessonNumber).toBeTypeOf('number');
   },
@@ -103,9 +105,24 @@ it.each([[1, '01'], [2, '02']] as const)(
         source: 'direct', campaign: 'gelato_dev', device: 'desktop',
       }],
       ['lesson_opened', {
-        courseId: course.id, lessonId: lesson.id, locked: false, lessonNumber: number,
+        courseId: course.id, lessonId: lesson.id, locked: false, lessonNumber: number, signedIn: false,
       }],
     ]);
     expect(opening).toHaveLength(2);
+  },
+);
+
+it.each([false, true])(
+  'reports signedIn=%s on lesson_opened while preserving course lesson properties',
+  async (signedIn) => {
+    const { course, lesson } = await openLesson('vibecoding', 2, 'paid', signedIn);
+    expect(sdk.capture).toHaveBeenCalledExactlyOnceWith('lesson_opened', {
+      courseId: course.id,
+      lessonId: lesson.id,
+      locked: true,
+      lessonNumber: 2,
+      signedIn,
+    });
+    expect(sdk.capture.mock.calls[0][1]).not.toHaveProperty('uid');
   },
 );
