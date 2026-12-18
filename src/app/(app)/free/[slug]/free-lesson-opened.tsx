@@ -1,8 +1,6 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
-import { clientAuth } from '@/lib/firebase/client';
 import { EVENTS } from '@/lib/analytics/events';
 import { track } from '@/lib/analytics/track-client';
 
@@ -31,8 +29,12 @@ export function FreeLessonOpened({ lessonId, lessonNumber }: { lessonId: string;
 
   useEffect(() => {
     if (sent.current) return;
-    return onAuthStateChanged(clientAuth, (user) => {
-      if (sent.current) return;
+
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+
+    const send = (signedIn: boolean) => {
+      if (cancelled || sent.current) return;
       sent.current = true;
 
       track(EVENTS.lessonOpened, {
@@ -42,9 +44,26 @@ export function FreeLessonOpened({ lessonId, lessonNumber }: { lessonId: string;
         lessonNumber,
         source: lessonSource(document.referrer, window.location.origin),
         free: true,
-        signedIn: Boolean(user),
+        signedIn,
       });
+    };
+
+    void Promise.all([
+      import('firebase/auth'),
+      import('@/lib/firebase/client'),
+    ]).then(([{ onAuthStateChanged }, { clientAuth }]) => {
+      if (cancelled || sent.current) return;
+      unsubscribe = onAuthStateChanged(clientAuth, (user) => {
+        send(Boolean(user));
+      });
+    }).catch(() => {
+      send(false);
     });
+
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
   }, [lessonId, lessonNumber]);
 
   return null;
