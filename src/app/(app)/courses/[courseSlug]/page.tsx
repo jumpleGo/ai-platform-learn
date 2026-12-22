@@ -14,6 +14,7 @@ import { buildFallbackLanding, getCourseLanding, publishedLessonsNotice, OFFER_R
 import { getStreamStartDate } from '@/lib/payments/stream-schedule';
 import { getTariffsForCourse } from '@/lib/payments/tariffs';
 import { pluralizeDays } from '@/lib/pluralize';
+import { courseContinueHint } from '@/lib/course-continue-hint';
 import { courseKey, lessonPath } from '@/lib/slug';
 import { SITE_URL, TELEGRAM_DM } from '@/lib/site';
 import { nbsp } from '@/lib/typography';
@@ -68,7 +69,7 @@ import { VibeComparisonSection } from '@/components/vibe-pipeline-visual';
 
 // Оплативший приходит на лендинг за входом в уроки, а не за офером: продающие
 // кнопки уступают место переходу к первому непройденному уроку.
-type Continue = { href: string; label: string; hint: string };
+type Continue = { href: string; label: string; hint: string; nextLesson: string | null };
 
 // Главная кнопка лендинга: у оплатившего — внутренний переход к урокам,
 // когда тарифы показаны на странице — якорь к ним (подпись «Выбрать тариф»
@@ -176,6 +177,11 @@ export default async function CourseLandingPage({ params, searchParams }: {
         hint: doneCount === course.lessons.length
           ? 'Все уроки пройдены · можно повторить с первого урока'
           : `Урок ${nextIndex + 1} из ${course.lessons.length}${doneCount ? ` · пройдено ${doneCount}` : ''}`,
+        nextLesson: courseContinueHint(
+          course.lessons[nextIndex].title,
+          course.lessons[nextIndex].durationSec,
+          doneCount === course.lessons.length,
+        ),
       }
     : null;
   // Состав лендинга вайбкода для гостя — ступень 2 теста длины (пары блоков): набор
@@ -487,6 +493,10 @@ export default async function CourseLandingPage({ params, searchParams }: {
               <p className="mt-2.5 text-xs text-muted-foreground whitespace-pre-line">
                 {cont?.hint ?? landing.cta.hint}
               </p>
+            )}
+            {cont?.nextLesson && (
+              // Длинное слово в h1 растягивает колонку на узком экране — держим строку в его ширине
+              <p className="mt-1 max-w-[calc(100vw-2rem)] text-xs text-muted-foreground wrap-anywhere">{cont.nextLesson}</p>
             )}
           </div>
 
