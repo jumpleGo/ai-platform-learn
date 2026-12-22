@@ -34,7 +34,15 @@ export function CompleteLessonButton({ courseId, lessonId, path, completed, stre
             Вы учитесь {streakDays} {pluralizeDays(streakDays)} подряд
           </p>
         )}
-        {completedThisView && hasNextLesson && (
+        {/* Серия 1 без отметки в этом просмотре может быть вчерашней — тогда «завтра» не обещаем */}
+        {completedThisView && streakDays === 1 && (
+          <p className="text-sm text-muted-foreground">
+            {hasNextLesson
+              ? 'Отлично! Завтра продолжите со следующего урока — и будет два дня подряд'
+              : 'Отлично! Если завтра пройдёте ещё один урок, будет два дня подряд'}
+          </p>
+        )}
+        {completedThisView && streakDays !== 1 && hasNextLesson && (
           <p className="text-sm text-muted-foreground">
             Отлично! Завтра продолжите со следующего урока
           </p>
