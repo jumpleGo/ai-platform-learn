@@ -346,7 +346,8 @@ export default async function CourseLandingPage({ params, searchParams }: {
                 {nbsp('Для новичков: опыт программирования не нужен')}
               </p>
             )}
-            <h1 className="font-heading text-[2.6rem]/[1.04] font-bold tracking-[-0.03em] text-balance text-brand-navy sm:text-[3.4rem]/[1.02]">
+            {/* Уже 390px кегль считаем от ширины экрана: «Автоматизируйте» целиком входит в строку */}
+            <h1 className="font-heading text-[min(2.6rem,calc((100vw-2rem)/8.6))]/[1.04] font-bold tracking-[-0.03em] text-balance text-brand-navy sm:text-[3.4rem]/[1.02]">
               {/* Слово «тимлида» подчёркиваем маркерной линией — как «пользуюсь сам» в блоке автора */}
               {isAgents ? (
                 <>
