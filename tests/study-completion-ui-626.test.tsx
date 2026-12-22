@@ -142,3 +142,57 @@ describe.each([390, 1280])('lesson completion at viewport width %s', width => {
     await dom(page.getByText('Завтра продолжите', { exact: false })).toHaveCount(0);
   });
 });
+
+describe('hint after the first study day', () => {
+  // One page per test, no navigation: every case remounts the button under its own lesson key.
+  beforeEach(async () => {
+    page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.setContent('<!doctype html><html><body style="padding:24px"><div id="root"></div></body></html>');
+    await page.addStyleTag({ content: css });
+    await page.addScriptTag({ content: app });
+  }, 30_000);
+
+  async function complete(props: Partial<CompletionProps>, streakDays: number) {
+    await mount(props);
+    await dom(page.locator('#root p')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Урок пройден', exact: true }).click();
+    await finish(streakDays);
+    await dom(page.getByText('Пройдено', { exact: true })).toBeVisible();
+  }
+
+  it('shows one combined hint on a one-day streak and drops it when the lesson is reopened', async () => {
+    const withNext = 'Отлично! Завтра продолжите со следующего урока — и будет два дня подряд';
+    const lastLesson = 'Отлично! Если завтра пройдёте ещё один урок, будет два дня подряд';
+    const cases = [
+      { before: 0, hasNextLesson: true, hint: withNext },
+      { before: 1, hasNextLesson: true, hint: withNext },
+      { before: 0, hasNextLesson: false, hint: lastLesson },
+    ];
+    for (const [index, { before, hasNextLesson, hint }] of cases.entries()) {
+      const lessonId = `one-day-${index}`;
+      await complete({ lessonId, streakDays: before, hasNextLesson }, 1);
+      await dom(page.locator('#root p')).toHaveText([hint]);
+      const box = await page.locator('#root p').boundingBox();
+      expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+
+      // On reopening, a one-day streak may be yesterday's, so nothing is promised for tomorrow.
+      await mount({ lessonId: `${lessonId}-reopened`, completed: true, streakDays: 1, hasNextLesson });
+      await dom(page.getByText('Пройдено', { exact: true })).toBeVisible();
+      await dom(page.locator('#root p')).toHaveCount(0);
+    }
+  }, 30_000);
+
+  it('keeps the previous lines on streaks of zero and two days', async () => {
+    const reminder = 'Отлично! Завтра продолжите со следующего урока';
+    const cases = [
+      { streakDays: 0, hasNextLesson: true, lines: [reminder] },
+      { streakDays: 0, hasNextLesson: false, lines: [] },
+      { streakDays: 2, hasNextLesson: true, lines: ['Вы учитесь 2 дня подряд', reminder] },
+      { streakDays: 2, hasNextLesson: false, lines: ['Вы учитесь 2 дня подряд'] },
+    ];
+    for (const [index, { streakDays, hasNextLesson, lines }] of cases.entries()) {
+      await complete({ lessonId: `other-${index}`, streakDays: 0, hasNextLesson }, streakDays);
+      await dom(page.locator('#root p')).toHaveText(lines);
+    }
+  }, 30_000);
+});

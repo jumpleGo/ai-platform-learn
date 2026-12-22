@@ -56,6 +56,7 @@ async function render(course = fixture()) {
 
 describe('study streak on the course page', () => {
   const student = { uid: 'study-user' };
+  const oneDayHint = 'Один день занятий уже есть. Пройдёте урок и на следующий день после него — будет два дня подряд';
 
   beforeEach(() => {
     session.mockReset().mockResolvedValue(null);
@@ -73,6 +74,27 @@ describe('study streak on the course page', () => {
     streak.mockResolvedValueOnce(1);
     expect((await render()).text).not.toContain('Вы учитесь');
     expect(streak).toHaveBeenCalledWith(student.uid);
+  });
+
+  // Серия 1 бывает и после урока сегодня, и после урока вчера — «сегодня» и «завтра» здесь неверны.
+  it('explains how a one-day streak grows without claiming when the lesson was', async () => {
+    session.mockResolvedValueOnce(student);
+    streak.mockResolvedValueOnce(1);
+    const { text } = await render();
+    expect(text).toContain(oneDayHint);
+    expect(oneDayHint).not.toMatch(/сегодня|завтра|вчера/iu);
+  });
+
+  it.each([0, 2])('does not show the one-day hint for a %s-day streak', async (days) => {
+    session.mockResolvedValueOnce(student);
+    streak.mockResolvedValueOnce(days);
+    expect((await render()).text).not.toContain('Один день занятий');
+  });
+
+  it('does not show the one-day hint to guests', async () => {
+    streak.mockResolvedValueOnce(1);
+    expect((await render()).text).not.toContain('Один день занятий');
+    expect(streak).not.toHaveBeenCalled();
   });
 
   it.each([

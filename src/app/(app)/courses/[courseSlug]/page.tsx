@@ -368,6 +368,12 @@ export default async function CourseLandingPage({ params, searchParams }: {
                   ))
                 : landing.h1}
             </h1>
+            {/* Серия 1 — занятие сегодня или вчера, поэтому текст не называет день */}
+            {streakDays === 1 && (
+              <p className="mt-3 text-sm text-muted-foreground">
+                Один день занятий уже есть. Пройдёте урок и на следующий день после него — будет два дня подряд
+              </p>
+            )}
             {streakDays >= 2 && (
               <p className="mt-3 text-sm text-muted-foreground">
                 Вы учитесь {streakDays} {pluralizeDays(streakDays)} подряд
