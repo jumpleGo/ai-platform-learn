@@ -233,7 +233,9 @@ export const EXPERIMENTS = {
     secondaryMetrics: ['home_course_click', 'pricing_viewed', 'lesson_view', 'telegram_click'],
     minExposuresPerVariant: 100,
     reportScrollDepth: true,
-    status: 'running',
+    status: 'done',
+    decisionNote:
+      '2026-12-23, решение руководителя в задаче #2105: остановить без победителя, оставить исходный вариант control. Различие не доказано: n=155/132, разница по quiz_started +0,90 п.п., 95% интервал от −4,65 до +6,90 включает ноль. Ключ, варианты и код offer сохранены.',
   },
 } as const satisfies Record<string, Experiment>;
 

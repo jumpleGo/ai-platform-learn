@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { EXPERIMENTS, getExperiment, pickVariant } from '../src/lib/experiments';
+import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { EXPERIMENTS, getExperiment, pickVariant, type Experiment } from '../src/lib/experiments';
+import GelateriaPage from '../src/app/gelateria/page';
+import { GelateriaScene } from '../src/components/scene/gelateria-scene';
 import {
   AGENTS_LANDING_BLOCKS,
   VIBE_GUEST_BLOCKS,
@@ -7,11 +10,23 @@ import {
   pickLandingPairs,
 } from '../src/lib/landing-blocks';
 
+const { cookieJar } = vi.hoisted(() => ({ cookieJar: new Map<string, string>() }));
+vi.stubGlobal('React', React);
+vi.mock('next/headers', () => ({
+  cookies: async () => ({
+    get: (name: string) => (cookieJar.has(name) ? { name, value: cookieJar.get(name) } : undefined),
+  }),
+}));
+vi.mock('@/components/scene/gelateria-scene', () => ({ GelateriaScene: () => null }));
+vi.mock('@/components/home-variant-analytics', () => ({ HomeVariantAnalytics: () => null }));
+vi.mock('@/components/experiment-exposure', () => ({ ExperimentExposure: () => null }));
+
 const stopped = [
   ['vibe_landing_pairs', ['winner', 'plus_proof', 'plus_why']],
   ['agents_landing_blocks', ['control', 'core']],
   ['lesson_next_step', ['control', 'next_step']],
   ['lead_capture', ['control', 'form']],
+  ['home_offer', ['control', 'offer']],
 ] as const;
 
 const visitors = [
@@ -20,12 +35,12 @@ const visitors = [
     `f47ac10b-58cc-4372-a567-${i.toString(16).padStart(12, '0')}`),
 ];
 
-describe('Остановка A/B по задаче #152', () => {
-  it('оставляет активным только home_offer', () => {
-    const active = Object.values(EXPERIMENTS)
+describe('Остановка A/B по задачам #152 и #2105', () => {
+  it('не оставляет активных тестов', () => {
+    const active = Object.values<Experiment>(EXPERIMENTS)
       .filter((experiment) => experiment.status === 'running')
       .map((experiment) => experiment.key);
-    expect(active).toEqual(['home_offer']);
+    expect(active).toEqual([]);
   });
 
   it.each(stopped)('%s сохраняет варианты и завершается без победителя', (key, variants) => {
@@ -69,6 +84,36 @@ describe('Остановка A/B по задаче #152', () => {
   });
 });
 
+// Тот же тест до закрытия: на нём проверяем жребий и находим, кому раньше доставался offer
+const runningHomeOffer = { ...EXPERIMENTS.homeOffer, status: 'running' as const };
+
+describe('Главная после закрытия home_offer (#2105)', () => {
+  async function sceneOffer(cookies: Record<string, string>) {
+    cookieJar.clear();
+    for (const [name, value] of Object.entries(cookies)) cookieJar.set(name, value);
+    const page = await GelateriaPage({ searchParams: Promise.resolve({}) });
+    const children = React.Children.toArray(page.props.children) as React.ReactElement<{ offer: unknown }>[];
+    const scene = children.find((child) => child.type === GelateriaScene);
+    expect(scene).toBeDefined();
+    return scene!.props.offer;
+  }
+
+  it('новый посетитель получает control', async () => {
+    expect(await sceneOffer({})).toBeNull();
+    expect(await sceneOffer({ vid: 'new-visitor' })).toBeNull();
+  });
+
+  it('посетитель с сохранённым offer получает control', async () => {
+    // Вариант закреплён за cookie vid: берём тех, кому до закрытия показывали offer
+    const saved = visitors.filter((visitor) => pickVariant(runningHomeOffer, visitor) === 'offer').slice(0, 20);
+    expect(saved).toHaveLength(20);
+    for (const vid of saved) {
+      expect(pickVariant(EXPERIMENTS.homeOffer, vid)).toBe('control');
+      expect(await sceneOffer({ vid })).toBeNull();
+    }
+  });
+});
+
 describe('pickVariant', () => {
   it('у завершённого теста без победителя прекращает жребий', () => {
     const experiment = { ...EXPERIMENTS.homeOffer, status: 'done' as const };
@@ -89,17 +134,17 @@ describe('pickVariant', () => {
       .toEqual(new Set(['tail']));
   });
 
-  it('home_offer продолжает делить трафик детерминированно', () => {
-    const assignments = visitors.map((visitor) => pickVariant(EXPERIMENTS.homeOffer, visitor));
+  it('активный тест делит трафик детерминированно', () => {
+    const assignments = visitors.map((visitor) => pickVariant(runningHomeOffer, visitor));
     expect(new Set(assignments)).toEqual(new Set(['control', 'offer']));
-    expect(visitors.map((visitor) => pickVariant(EXPERIMENTS.homeOffer, visitor))).toEqual(assignments);
+    expect(visitors.map((visitor) => pickVariant(runningHomeOffer, visitor))).toEqual(assignments);
   });
 
-  it('home_offer сохраняет QA-выбор, неизвестный вариант игнорируется', () => {
-    for (const forced of EXPERIMENTS.homeOffer.variants) {
-      expect(pickVariant(EXPERIMENTS.homeOffer, 'anonymous', forced)).toBe(forced);
+  it('активный тест сохраняет QA-выбор, неизвестный вариант игнорируется', () => {
+    for (const forced of runningHomeOffer.variants) {
+      expect(pickVariant(runningHomeOffer, 'anonymous', forced)).toBe(forced);
     }
-    expect(pickVariant(EXPERIMENTS.homeOffer, 'anonymous', 'unknown'))
-      .toBe(pickVariant(EXPERIMENTS.homeOffer, 'anonymous'));
+    expect(pickVariant(runningHomeOffer, 'anonymous', 'unknown'))
+      .toBe(pickVariant(runningHomeOffer, 'anonymous'));
   });
 });
