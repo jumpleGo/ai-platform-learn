@@ -386,7 +386,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                 Вы учитесь {streakDays} {pluralizeDays(streakDays)} подряд
               </p>
             )}
-            <p className="mt-5 max-w-2xl text-lg leading-[1.45] text-muted-foreground text-pretty whitespace-pre-line sm:mt-6 sm:text-xl">
+            <p className="mt-5 max-w-2xl text-lg leading-[1.45] text-muted-foreground text-pretty whitespace-pre-line sm:mt-6 sm:text-xl [&>span]:whitespace-normal">
               <CourseLead slug={key} lead={landing.lead} />
             </p>
 
@@ -809,7 +809,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
             {landing.examples.map((item, idx) => (
               <article key={item.title} className="flex gap-5 border-t-2 border-brand-navy/12 pt-5">
                 <span className="font-marker text-5xl leading-none text-brand-forest sm:text-6xl">0{idx + 1}</span>
-                <div>
+                <div className="min-w-0 wrap-anywhere">
                   <h3 className="font-heading text-2xl font-black leading-tight text-brand-navy sm:text-3xl">{item.title}</h3>
                   <div className="mt-2 text-lg font-medium leading-relaxed text-brand-charcoal/90 sm:text-xl">
                     <RichText text={item.note} />
