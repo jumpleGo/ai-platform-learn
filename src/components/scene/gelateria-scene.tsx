@@ -103,7 +103,14 @@ const COURSE_CARDS: Record<string, { href: string; icon: typeof Sprout; price: (
   free: { href: '/free', icon: Gift, price: () => 'бесплатно' },
 };
 
-export function GelateriaScene({ offer = null }: { offer?: SceneOffer | null }) {
+export function GelateriaScene({
+  offer = null,
+  freeLessonHref = null,
+}: {
+  offer?: SceneOffer | null;
+  // адрес первого бесплатного урока; null — открытых уроков нет, ссылку не показываем
+  freeLessonHref?: string | null;
+}) {
   const stageRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const rollRef = useRef<HTMLDivElement>(null);
@@ -158,7 +165,7 @@ export function GelateriaScene({ offer = null }: { offer?: SceneOffer | null }) 
     // виден сразу. Остальная сцена по-прежнему раскрывается после скролла.
     // Оффер с кнопками — тоже: он и есть витрина, прятать его до скролла нельзя.
     if (offer || matchMedia('(max-width: 700px)').matches) {
-      stage.querySelector('.scene-hero')?.setAttribute('data-in', '');
+      stage.querySelector('.scene-hero [data-reveal]')?.setAttribute('data-in', '');
     }
     let armed = false;
     const arm = () => {
@@ -497,59 +504,74 @@ export function GelateriaScene({ offer = null }: { offer?: SceneOffer | null }) 
           {/* ── текст на фасаде ── */}
           <div
             className={`scene-copy scene-hero${offer ? ' scene-hero--offer' : ''}`}
-            data-reveal
             style={{ '--l': X(756), '--r': X(180), '--t': Y(624) } as React.CSSProperties}
           >
             {/* Заголовок страницы: в сцене его роль играет вывеска на картинке,
                 текста в разметке не было — для поиска и скринридеров держим его
                 скрытым, иначе у главной просто нет h1. */}
             <h1 className="sr-only">{COPY.hero.seoTitle}</h1>
-            {offer ? (
-              <>
-                {/* Оффер вместо атмосферы: что за школа и два действия сразу */}
-                <p className="scene-eyebrow">{COPY.offer.eyebrow}</p>
-                <p className="scene-title">{COPY.offer.title}</p>
-                <div className="scene-offer-actions">
-                  <button
-                    type="button"
-                    className="scene-btn scene-btn--solid"
-                    onClick={() => {
-                      track(EVENTS.quizStarted, { place: 'scene_offer' });
-                      setQuizOpen(true);
-                    }}
-                  >
-                    <span className="scene-btn-label">
-                      <Sparkles className="size-4" aria-hidden />
-                      {COPY.offer.quiz}
-                    </span>
-                  </button>
-                  <a
-                    href="#courses"
-                    className="scene-btn scene-btn--outline"
-                    onClick={(event) => {
-                      track(EVENTS.homeCourseClicked, { course: 'catalog', place: 'scene_offer' });
-                      const target = document.getElementById('courses');
-                      if (!target) return;
-                      event.preventDefault();
-                      // Lenis перехватывает колесо, поэтому к якорю едем через него;
-                      // без него (reduced motion) — обычным scrollIntoView
-                      if (lenisRef.current) lenisRef.current.scrollTo(target, { offset: -innerHeight * 0.2 });
-                      else target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }}
-                  >
-                    <span className="scene-btn-label">{COPY.offer.courses}</span>
-                  </a>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="scene-eyebrow whitespace-pre-line">{COPY.hero.eyebrow}</p>
-                <p className="scene-title whitespace-pre-line"><RichText text={COPY.hero.title} /></p>
-                <div className="scene-note scene-hero-story"><RichText text={COPY.hero.story} /></div>
-                <div className="scene-note scene-hero-brand"><RichText text={COPY.hero.brand} /></div>
-                <p className="scene-hero-cta">{COPY.hero.cta}</p>
-              </>
+            {/* Прямой вход в урок стоит вне data-reveal: на компьютере рассказ ниже ждёт
+                скролла, а открыть урок можно сразу. На телефоне ссылка поднята под вывеску
+                и шире колонки: иначе текст съезжает на карточки фасада */}
+            {freeLessonHref && (
+              <div className="scene-offer-actions mb-4 max-[700px]:mt-[-10vw]! max-[700px]:mb-[2vw] max-[700px]:-ml-[22vw]">
+                <Link
+                  href={freeLessonHref}
+                  className="scene-btn scene-btn--solid"
+                  onClick={() => track(EVENTS.homeCourseClicked, { course: 'free', place: 'scene_hero' })}
+                >
+                  <span className="scene-btn-label">{COPY.freeLesson}</span>
+                </Link>
+              </div>
             )}
+            <div data-reveal>
+              {offer ? (
+                <>
+                  {/* Оффер вместо атмосферы: что за школа и два действия сразу */}
+                  <p className="scene-eyebrow">{COPY.offer.eyebrow}</p>
+                  <p className="scene-title">{COPY.offer.title}</p>
+                  <div className="scene-offer-actions max-[700px]:mt-[1.5vw]!">
+                    <button
+                      type="button"
+                      className="scene-btn scene-btn--solid"
+                      onClick={() => {
+                        track(EVENTS.quizStarted, { place: 'scene_offer' });
+                        setQuizOpen(true);
+                      }}
+                    >
+                      <span className="scene-btn-label">
+                        <Sparkles className="size-4" aria-hidden />
+                        {COPY.offer.quiz}
+                      </span>
+                    </button>
+                    <a
+                      href="#courses"
+                      className="scene-btn scene-btn--outline"
+                      onClick={(event) => {
+                        track(EVENTS.homeCourseClicked, { course: 'catalog', place: 'scene_offer' });
+                        const target = document.getElementById('courses');
+                        if (!target) return;
+                        event.preventDefault();
+                        // Lenis перехватывает колесо, поэтому к якорю едем через него;
+                        // без него (reduced motion) — обычным scrollIntoView
+                        if (lenisRef.current) lenisRef.current.scrollTo(target, { offset: -innerHeight * 0.2 });
+                        else target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
+                    >
+                      <span className="scene-btn-label">{COPY.offer.courses}</span>
+                    </a>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="scene-eyebrow whitespace-pre-line">{COPY.hero.eyebrow}</p>
+                  <p className="scene-title whitespace-pre-line"><RichText text={COPY.hero.title} /></p>
+                  <div className="scene-note scene-hero-story"><RichText text={COPY.hero.story} /></div>
+                  <div className="scene-note scene-hero-brand"><RichText text={COPY.hero.brand} /></div>
+                  <p className="scene-hero-cta">{COPY.hero.cta}</p>
+                </>
+              )}
+            </div>
           </div>
 
           <div

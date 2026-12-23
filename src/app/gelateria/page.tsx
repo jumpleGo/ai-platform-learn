@@ -3,8 +3,10 @@ import { cookies } from 'next/headers';
 import { ExperimentExposure } from '@/components/experiment-exposure';
 import { HomeVariantAnalytics } from '@/components/home-variant-analytics';
 import { GelateriaScene } from '@/components/scene/gelateria-scene';
+import { freeLessonCards } from '@/lib/catalog';
 import { getExperiment, pickVariant } from '@/lib/experiments';
 import { getTariffsForCourse } from '@/lib/payments/tariffs';
+import { lessonPath } from '@/lib/slug';
 
 // Вариант «сцена» в A/B-тесте главной. Отдельного адреса у него нет: прокси
 // подставляет эту страницу под '/', поэтому и canonical здесь — главная.
@@ -19,6 +21,19 @@ export const metadata: Metadata = {
 
 // Цена-от для карточек курсов на сцене: минимальный тариф курса
 const minPrice = (slug: string) => Math.min(...getTariffsForCourse(slug).map((t) => t.price));
+
+// Адрес первого бесплатного урока. Каталог недоступен — витрина открывается без ссылки.
+// Модуль каталога грузим здесь же: сцена не должна зависеть от Firebase уже на импорте
+async function firstFreeLessonHref(): Promise<string | null> {
+  try {
+    const { getPublishedCoursesWithLessons } = await import('@/lib/db/courses');
+    const [lesson] = freeLessonCards(await getPublishedCoursesWithLessons());
+    return lesson ? lessonPath(lesson.courseKey, lesson.number) : null;
+  } catch (error) {
+    console.error('Failed to read free lessons for the home scene:', error);
+    return null;
+  }
+}
 
 export default async function GelateriaPage({
   searchParams,
@@ -40,12 +55,13 @@ export default async function GelateriaPage({
     variant === 'offer'
       ? { prices: { agents: minPrice('claude-code-agents'), vibecoding: minPrice('vibecoding') } }
       : null;
+  const freeLessonHref = await firstFreeLessonHref();
 
   return (
     <>
       <HomeVariantAnalytics variant="scene" />
       <ExperimentExposure experimentKey="home_offer" variant={variant} />
-      <GelateriaScene offer={offer} />
+      <GelateriaScene offer={offer} freeLessonHref={freeLessonHref} />
     </>
   );
 }

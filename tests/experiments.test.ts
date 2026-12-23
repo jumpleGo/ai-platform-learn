@@ -20,6 +20,7 @@ vi.mock('next/headers', () => ({
 vi.mock('@/components/scene/gelateria-scene', () => ({ GelateriaScene: () => null }));
 vi.mock('@/components/home-variant-analytics', () => ({ HomeVariantAnalytics: () => null }));
 vi.mock('@/components/experiment-exposure', () => ({ ExperimentExposure: () => null }));
+vi.mock('@/lib/db/courses', () => ({ getPublishedCoursesWithLessons: async () => [] }));
 
 const stopped = [
   ['vibe_landing_pairs', ['winner', 'plus_proof', 'plus_why']],
