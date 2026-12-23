@@ -5,6 +5,7 @@ import { CHATGPT_DOCUMENTS_POST } from '@/lib/blog-chatgpt-documents';
 import { LOCAL_CPU_POST } from '@/lib/blog/neiroset-doma-bez-videokarty';
 import { DAILY_AI_POST } from '@/lib/blog/ii-po-15-minut-v-den';
 import { NAME_PRONUNCIATION_POST } from '@/lib/blog/proiznoshenie-imeni-bez-obucheniya';
+import { CLAUDE_OPUS_SONNET_56_POST } from '@/lib/blog/claude-opus-5-6-i-sonnet-5-6';
 
 export type BlogFaq = {
   question: string;
@@ -5147,6 +5148,7 @@ check.mjs — проверки; package.json — команды запуска.
     lessonPath: null,
     cover: '/blog/muse-glimmer-1-5-novichku.webp',
   },
+  CLAUDE_OPUS_SONNET_56_POST,
 ];
 
 export function getBlogPost(slug: string): BlogPost | null {
