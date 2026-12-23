@@ -38,6 +38,7 @@ describe('распознавание ботов и ИИ-краулеров (#689
   });
 
   afterEach(() => {
+    vi.doUnmock('@/lib/experiments');
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   });
@@ -117,6 +118,13 @@ describe('распознавание ботов и ИИ-краулеров (#689
       useEffect: (effect: () => void) => { effects.push(effect); },
     }));
 
+    // home_offer закрыт (#2105): фильтр ботов проверяем на его активной копии,
+    // иначе показы молчат из-за статуса, а не из-за фильтра
+    vi.doMock('@/lib/experiments', async () => {
+      const actual = await vi.importActual<typeof import('@/lib/experiments')>('@/lib/experiments');
+      return { ...actual, getExperiment: () => ({ ...actual.EXPERIMENTS.homeOffer, status: 'running' }) };
+    });
+
     vi.stubGlobal('navigator', { webdriver: false, userAgent: fixture.botUserAgents[0] });
     const { ExperimentExposure } = await import('@/components/experiment-exposure');
     ExperimentExposure({ experimentKey: 'home_offer', variant: 'offer' });
@@ -131,6 +139,38 @@ describe('распознавание ботов и ИИ-краулеров (#689
       ['register', { '$feature/home_offer': 'offer' }],
       ['capture', EVENTS.experimentExposed, { experiment: 'home_offer', variant: 'offer' }],
     ]);
+  });
+
+  it('home_offer закрыт (#2105): новый посетитель и посетитель с offer получают control, показы не шлются', async () => {
+    const newMock = mockSdk();
+    vi.doMock('@/lib/analytics/posthog', () => ({ default: newMock.sdk }));
+    const effects: (() => void)[] = [];
+    vi.doMock('react', async () => ({
+      ...await vi.importActual<typeof import('react')>('react'),
+      useEffect: (effect: () => void) => { effects.push(effect); },
+    }));
+    const { getExperiment, pickVariant } = await import('@/lib/experiments');
+    const { ExperimentExposure } = await import('@/components/experiment-exposure');
+
+    const experiment = getExperiment('home_offer');
+    expect(experiment.status).toBe('done');
+    expect(experiment.winner).toBeUndefined();
+
+    // Вариант закреплён за cookie vid: берём посетителя, которому до закрытия доставался offer
+    const savedOffer = Array.from({ length: 100 }, (_, i) => `visitor-${i}`)
+      .find((vid) => pickVariant({ ...experiment, status: 'running' }, vid) === 'offer');
+    expect(savedOffer).toBeDefined();
+    expect(pickVariant(experiment, 'new-visitor')).toBe('control');
+    expect(pickVariant(experiment, savedOffer!)).toBe('control');
+
+    // Человек, а не бот: показы молчат именно из-за закрытия
+    vi.stubGlobal('navigator', { webdriver: false, userAgent: fixture.humanUserAgents[0] });
+    for (const variant of experiment.variants) {
+      ExperimentExposure({ experimentKey: 'home_offer', variant });
+    }
+    expect(effects).toHaveLength(2);
+    for (const effect of effects.splice(0)) effect();
+    expect(newMock.calls).toEqual([]);
   });
 
   it('HomeVariantAnalytics не регистрирует home_variant и не шлёт home_view для ботов', async () => {
