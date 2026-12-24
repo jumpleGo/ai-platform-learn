@@ -6,7 +6,7 @@ import { GelateriaScene, type SceneCourse } from '@/components/scene/gelateria-s
 import { freeLessonCards } from '@/lib/catalog';
 import { OFFER_REFUND_GUARANTEE } from '@/lib/course-landings';
 import { getExperiment, pickVariant } from '@/lib/experiments';
-import { getTariffsForCourse } from '@/lib/payments/tariffs';
+import { getCoursePaymentConfig, getTariffsForCourse } from '@/lib/payments/tariffs';
 import { lessonPath } from '@/lib/slug';
 
 // Вариант «сцена» в A/B-тесте главной. Отдельного адреса у него нет: прокси
@@ -21,13 +21,15 @@ export const metadata: Metadata = {
 };
 
 // Курс, который продаёт главная: программа для новичков, лендинг — BEGINNER_URL.
-// Цена-от и срок доступа — из самого дешёвого тарифа. Тарифов нет — null:
-// сцена покажет кнопку на страницу курса без цены.
+// Название — из той же записи каталога, что и тарифы, цена-от и срок доступа — из самого
+// дешёвого тарифа. Нет тарифов или названия — null: сцена покажет кнопку на страницу курса без цены.
 function beginnerCourse(): SceneCourse | null {
+  const title = getCoursePaymentConfig('claude-code-agents')?.courseTitle?.trim();
   const tariffs = [...getTariffsForCourse('claude-code-agents')].sort((a, b) => a.price - b.price);
   const [cheapest] = tariffs;
-  if (!cheapest) return null;
+  if (!title || !cheapest) return null;
   return {
+    title,
     price: cheapest.price,
     months: cheapest.months,
     supportPrice: tariffs.find((t) => t.hasSupport)?.price ?? null,

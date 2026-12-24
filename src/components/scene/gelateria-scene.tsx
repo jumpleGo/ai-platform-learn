@@ -71,9 +71,15 @@ function setText(el: HTMLElement, value: string): boolean {
 const FIT_STEPS = [0.94, 0.88, 0.82];
 
 // Цена-от, срок доступа и цена тарифа с поддержкой — из тарифов курса
-export type SceneCourse = { price: number; months: number; supportPrice: number | null };
+export type SceneCourse = { title: string; price: number; months: number; supportPrice: number | null };
 
 const rub = (price: number) => nbsp(`от ${price.toLocaleString('ru-RU')} ₽`);
+
+// Название из каталога. «Курс» и кавычки добавляем, только если их там ещё нет
+const courseName = (course: SceneCourse | null) => {
+  if (!course) return COPY.course.untitled;
+  return nbsp(/курс|[«»"„“]/i.test(course.title) ? course.title : `Курс «${course.title}»`);
+};
 
 // Главная кнопка страницы: одна и та же на первом экране и в финале.
 // С тарифом ведёт сразу к ценам на лендинге курса, без тарифа — на сам лендинг.
@@ -99,7 +105,7 @@ export function GelateriaScene({
   refund = null,
   freeLessonHref = null,
 }: {
-  // null — тарифа нет: цену не показываем, кнопка ведёт на страницу курса
+  // null — нет тарифа или названия: цену не показываем, кнопка ведёт на страницу курса
   course?: SceneCourse | null;
   // условие возврата из оферты
   refund?: string | null;
@@ -451,10 +457,10 @@ export function GelateriaScene({
             <p className="scene-note">{COPY.hero.lead}</p>
             <div className="scene-product">
               <p className="scene-product-head">
-                <span className="scene-card-title">{COPY.course.title}</span>
+                <span className="scene-card-title">{courseName(course)}</span>
                 {course && <span className="scene-price">{rub(course.price)}</span>}
               </p>
-              <p className="scene-card-note">{COPY.course.note}</p>
+              {course && <p className="scene-card-note">{COPY.course.note}</p>}
             </div>
             <div className="scene-hero-actions">
               <BuyLink course={course} place="scene_hero" />
@@ -603,7 +609,7 @@ export function GelateriaScene({
             aria-hidden
           />
           <div className="scene-finale" data-reveal style={{ top: Y(6450) }}>
-            <h2 className="scene-title">{COPY.course.title}</h2>
+            <h2 className="scene-title">{courseName(course)}</h2>
             {course && <p className="scene-price">{rub(course.price)}</p>}
             <div className="scene-actions">
               <BuyLink course={course} place="scene_finale" ref={finaleBtnRef} />

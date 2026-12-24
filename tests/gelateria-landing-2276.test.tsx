@@ -6,12 +6,13 @@ import type { Tariff } from '@/lib/payments/tariffs';
 import { lessonPath } from '@/lib/slug';
 import SceneHome from '@/app/gelateria/page';
 
-const { catalog, tariffs } = vi.hoisted(() => ({ catalog: vi.fn(), tariffs: vi.fn() }));
+const { catalog, config, tariffs } = vi.hoisted(() => ({ catalog: vi.fn(), config: vi.fn(), tariffs: vi.fn() }));
 vi.stubGlobal('React', React);
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db/courses', () => ({ getPublishedCoursesWithLessons: catalog }));
 vi.mock('@/lib/payments/tariffs', async (original) => ({
   ...(await original<typeof import('@/lib/payments/tariffs')>()),
+  getCoursePaymentConfig: config,
   getTariffsForCourse: tariffs,
 }));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
@@ -37,6 +38,9 @@ async function render(query: Record<string, string> = {}) {
   const html = renderToStaticMarkup(await SceneHome({ searchParams: Promise.resolve(query) }));
   return html.replace(/[  ]/g, ' ');
 }
+// Название тоже не из каталога: на странице оно может взяться только из данных
+const TITLE = 'Проверочный курс 2276';
+const finaleOf = (html: string) => html.slice(html.indexOf('class="scene-finale"'), html.indexOf('scene-legal'));
 const heroOf = (html: string) => html.slice(html.indexOf('scene-copy scene-hero'), html.indexOf('scene-wall-cards'));
 const links = (html: string) =>
   [...html.matchAll(/<a\b([^>]*)>(.*?)<\/a>/g)].map(([, attrs, body]) => ({
@@ -46,6 +50,7 @@ const links = (html: string) =>
 
 beforeEach(() => {
   catalog.mockReset().mockResolvedValue([HUB]);
+  config.mockReset().mockReturnValue({ courseTitle: TITLE });
   tariffs.mockReset().mockReturnValue(TARIFFS);
 });
 
@@ -53,13 +58,46 @@ describe('Главная сразу говорит, что продаёт (#2276
   it('гость без варианта теста видит товар, цену и кнопку покупки', async () => {
     const hero = heroOf(await render());
     expect(hero).toMatch(/<h1[^>]*>Курсы по ИИ для новичков<\/h1>/);
-    expect(hero).toContain('Курс «Claude Code с нуля»');
+    expect(hero).toContain(`>${TITLE}<`);
     expect(hero).toContain('от 1 234 ₽');
     expect(links(hero)).toEqual([
       { href: `${COURSE}#pricing`, text: 'Купить курс' },
       { href: FREE, text: 'Бесплатный урок без регистрации' },
     ]);
     expect(tariffs).toHaveBeenCalledWith('claude-code-agents');
+  });
+
+  it('название курса на первом экране и в финале приходит из каталога', async () => {
+    const html = await render();
+    expect(heroOf(html)).toContain(`>${TITLE}<`);
+    expect(finaleOf(html)).toMatch(new RegExp(`<h2[^>]*>${TITLE}</h2>`));
+    expect(html).not.toContain('Claude Code с нуля');
+    expect(config).toHaveBeenCalledWith('claude-code-agents');
+  });
+
+  it.each([
+    ['Проверка 2276', 'Курс «Проверка 2276»'],
+    ['Курс «Проверка 2276»', 'Курс «Проверка 2276»'],
+    ['«Проверка 2276»', '«Проверка 2276»'],
+  ])('слово «Курс» и кавычки не удваиваются: %s', async (courseTitle, shown) => {
+    config.mockReturnValue({ courseTitle });
+    const html = await render();
+    expect(heroOf(html)).toContain(`>${shown}<`);
+    expect(finaleOf(html)).toContain(`>${shown}<`);
+  });
+
+  it.each([
+    ['курса нет', null],
+    ['названия нет', {}],
+    ['название пустое', { courseTitle: ' ' }],
+  ])('%s в каталоге: нейтральный текст и кнопка на страницу курса без цены', async (_, value) => {
+    config.mockReturnValue(value);
+    const html = await render();
+    expect(heroOf(html)).toContain('>Курс для новичков<');
+    expect(finaleOf(html)).toContain('>Курс для новичков<');
+    expect(html).not.toMatch(/₽|«\s*»|undefined|null|scene-price|Claude Code с нуля|Купить курс/);
+    expect(links(html).filter(({ text }) => text === 'Посмотреть курс').map(({ href }) => href))
+      .toEqual([COURSE, COURSE]);
   });
 
   it('вариант home_offer страницу не меняет', async () => {
