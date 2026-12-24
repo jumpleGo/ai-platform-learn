@@ -6,12 +6,12 @@ export const CHATGPT_ANDROID_POST: BlogPost = {
   slug: 'kak-ustanovit-chatgpt-na-android',
   title: 'Как установить ChatGPT на Android',
   lead: 'Откройте официальное приложение в Google Play, проверьте издателя OpenAI и нажмите «Установить».',
-  seoTitle: 'Как установить ChatGPT на Android: понятные шаги — GELATO',
-  seoDescription: 'Как скачать официальное приложение ChatGPT на телефон с Android через Google Play. Шаги установки, проверка издателя OpenAI и ответы на частые вопросы.',
+  seoTitle: 'Как установить ChatGPT (чат GPT) на Android — GELATO',
+  seoDescription: 'Как установить чат GPT на андроид: откройте ChatGPT в Google Play, проверьте издателя OpenAI и нажмите «Установить». Шаги и ответы на вопросы.',
   published: '2026-11-19',
   updated: '2026-11-19',
   topic: 'Нейросети',
-  body: `Чтобы установить ChatGPT на Android, откройте [официальную страницу приложения в Google Play](https://play.google.com/store/apps/details?id=com.openai.chatgpt), убедитесь, что издатель — OpenAI, и нажмите «Установить». Дождитесь окончания установки, затем откройте приложение и следуйте подсказкам для входа в аккаунт.
+  body: `Чтобы установить ChatGPT (его ещё называют «чат GPT» или «чат ГПТ») на телефон с Android, откройте [официальную страницу приложения в Google Play](https://play.google.com/store/apps/details?id=com.openai.chatgpt), убедитесь, что издатель — OpenAI, и нажмите «Установить». Дождитесь окончания установки, затем откройте приложение и следуйте подсказкам для входа в аккаунт.
 
 ## Установка по шагам
 
