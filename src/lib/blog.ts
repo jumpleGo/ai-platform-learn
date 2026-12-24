@@ -8,6 +8,7 @@ import { NAME_PRONUNCIATION_POST } from '@/lib/blog/proiznoshenie-imeni-bez-obuc
 import { CLAUDE_OPUS_SONNET_56_POST } from '@/lib/blog/claude-opus-5-6-i-sonnet-5-6';
 import { LONG_INSTRUCTIONS_POST } from '@/lib/blog-long-instructions';
 import { CHATGPT_LOGIN_POST } from '@/lib/blog-chatgpt-login';
+import { CLAUDE_INSTALL_POST } from '@/lib/blog-claude-install';
 
 export type BlogFaq = {
   question: string;
@@ -5261,6 +5262,7 @@ check.mjs — проверки; package.json — команды запуска.
   },
   LONG_INSTRUCTIONS_POST,
   CHATGPT_LOGIN_POST,
+  CLAUDE_INSTALL_POST,
 ];
 
 export function getBlogPost(slug: string): BlogPost | null {
