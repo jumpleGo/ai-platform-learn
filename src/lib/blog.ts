@@ -7,6 +7,7 @@ import { DAILY_AI_POST } from '@/lib/blog/ii-po-15-minut-v-den';
 import { NAME_PRONUNCIATION_POST } from '@/lib/blog/proiznoshenie-imeni-bez-obucheniya';
 import { CLAUDE_OPUS_SONNET_56_POST } from '@/lib/blog/claude-opus-5-6-i-sonnet-5-6';
 import { LONG_INSTRUCTIONS_POST } from '@/lib/blog-long-instructions';
+import { CHATGPT_LOGIN_POST } from '@/lib/blog-chatgpt-login';
 
 export type BlogFaq = {
   question: string;
@@ -5259,6 +5260,7 @@ check.mjs — проверки; package.json — команды запуска.
     cover: '/blog/opus-5-6-sonnet-5-6-api-migraciya.webp',
   },
   LONG_INSTRUCTIONS_POST,
+  CHATGPT_LOGIN_POST,
 ];
 
 export function getBlogPost(slug: string): BlogPost | null {
