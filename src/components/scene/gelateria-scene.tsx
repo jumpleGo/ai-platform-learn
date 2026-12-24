@@ -172,7 +172,7 @@ export function GelateriaScene({
 
     // Прыжок на кораблик, отскок и удар в кнопку — продолжение того же
     // «проезда камеры», скраббится скроллом туда и обратно, как и всё
-    // остальное на сцене (см. sampleHit в lib/scene.ts).
+    // остальное на сцене (см. sampleHit/splashProgress в lib/scene.ts).
     const placeHit = (t: number, boatOffsetX: number, buttonOffset: { x: number; y: number }) => {
       const hit = hitRef.current;
       if (!hit) return;
@@ -502,18 +502,17 @@ export function GelateriaScene({
             data-reveal
             style={{ '--l': X(104), '--r': X(104), '--t': Y(2290) } as React.CSSProperties}
           >
-            <div className="scene-yard-card" data-reveal>
-              <h2 className="scene-card-title">{COPY.audience.title}</h2>
-              <p className="scene-card-note">{COPY.audience.note}</p>
-            </div>
-            <div
-              className="scene-yard-card scene-yard-card--emil"
-              data-reveal
-              style={{ '--d': '0.12s' } as React.CSSProperties}
-            >
-              <h2 className="scene-card-title">{COPY.author.title}</h2>
-              <p className="scene-card-note">{COPY.author.note}</p>
-            </div>
+            {COPY.yard.map((item, i) => (
+              <div
+                key={item.title}
+                className={`scene-yard-card scene-yard-card--${i === 0 ? 'benefit' : 'emil'}`}
+                data-reveal
+                style={{ '--d': `${i * 0.12}s` } as React.CSSProperties}
+              >
+                <h2 className="scene-card-title">{item.title}</h2>
+                <p className="scene-card-note">{item.note}</p>
+              </div>
+            ))}
           </div>
 
           {/* Портрет вынесен из фоновой панели отдельным прозрачным слоем:
@@ -538,11 +537,11 @@ export function GelateriaScene({
             data-reveal
             style={{ '--l': X(92), '--r': X(830), '--t': Y(3650) } as React.CSSProperties}
           >
-            <h2 className="scene-title">{COPY.process.title}</h2>
+            <h2 className="scene-title">{COPY.project.title}</h2>
             <ol className="scene-list scene-list--steps">
-              {COPY.process.items.map((item) => <li key={item}>{item}</li>)}
+              {COPY.project.items.map((item) => <li key={item}>{item}</li>)}
             </ol>
-            <p className="scene-note">{COPY.process.note}</p>
+            <p className="scene-note">{COPY.project.note}</p>
           </div>
 
           <div

@@ -108,6 +108,10 @@
   --plate-tone: var(--color-brand-yellow);
 }
 
+.scene-pains-copy {
+  --plate-tone: var(--color-brand-red);
+}
+
 .scene-results {
   --plate-tone: var(--color-brand-green);
 }
@@ -116,25 +120,67 @@
   --plate-tone: var(--color-brand-sky);
 }
 
-/* Компактные карточки на песке: оставляем больше воздуха иллюстрации. */
+.scene-water-copy {
+  --plate-tone: var(--color-brand-sky);
+}
+
+/* Компактные карточки вокруг таксы: оставляем больше воздуха иллюстрации. */
 .scene-project,
+.scene-pains-copy,
 .scene-results,
 .scene-side-note {
   padding: 1.35cqw 1.55cqw;
   border-radius: 1cqw;
 }
 
-.scene-project .scene-title {
+.scene-project .scene-title,
+.scene-pains-copy .scene-title {
   font-size: clamp(1.2rem, 2.35cqw, 2.55rem);
 }
 
 .scene-project .scene-note,
+.scene-pains-copy .scene-pains,
+.scene-pains-copy .scene-kicker,
 .scene-side-note .scene-card-note {
   font-size: clamp(0.74rem, 1.05cqw, 1.1rem);
 }
 
 .scene-side-note .scene-card-title {
   font-size: clamp(0.9rem, 1.5cqw, 1.55rem);
+}
+
+/* Эйбро — не подпись, а наклейка бренда: тот же приём, что у StickerTag
+   на /free и /faq (маркерный шрифт, наклон, шаг тени). На сцене без него
+   плашки читались слишком ровно и пресно рядом с насыщенным рисунком. */
+.scene-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-bips), var(--font-manrope), sans-serif;
+  font-size: clamp(0.85rem, 1.5cqw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--tag-ink, var(--navy));
+  background: var(--tag-bg, var(--color-brand-yellow));
+  padding: 0.22em 0.75em 0.16em;
+  border-radius: 999px;
+  border: 0.11cqw solid var(--navy);
+  rotate: -2deg;
+  box-shadow: 0 0.14cqw 0 var(--navy);
+}
+
+.scene-project .scene-eyebrow {
+  --tag-bg: var(--color-brand-red);
+  --tag-ink: var(--color-brand-cream);
+}
+
+.scene-pains-copy .scene-eyebrow {
+  --tag-bg: var(--color-brand-sky);
+  --tag-ink: var(--navy);
+}
+
+.scene-finale .scene-eyebrow {
+  --tag-bg: var(--color-brand-yellow);
+  --tag-ink: var(--navy);
 }
 
 .scene-title {
@@ -155,6 +201,56 @@
   font-weight: 500;
   color: var(--ink);
   font-size: clamp(0.82rem, 1.35cqw, 1.4rem);
+}
+
+/* Ключевой момент первого экрана — отдельная брендовая реплика, а не просто
+   жирная строка внутри абзаца. */
+.scene-hero .scene-note strong {
+  display: inline;
+  padding: 0 0.14em;
+  color: var(--navy);
+  font-weight: 800;
+  text-shadow: none;
+}
+
+.scene-hero-story strong {
+  background: linear-gradient(transparent 54%, color-mix(in oklch, var(--color-brand-sky) 62%, transparent) 54%);
+}
+
+.scene-hero-brand strong {
+  background: linear-gradient(transparent 48%, var(--color-brand-yellow) 48%);
+  font-family: var(--font-bips), var(--font-manrope), sans-serif;
+  font-size: 1.08em;
+}
+
+.scene-hero-story,
+.scene-hero-brand {
+  padding: 0;
+  text-shadow: none;
+}
+
+.scene-hero-story {
+  margin-top: 0.7em;
+}
+
+.scene-hero-brand {
+  margin-top: 1.05em;
+}
+
+.scene-hero-cta {
+  display: inline-flex;
+  margin-top: 0.8em;
+  padding: 0.34em 0.7em 0.27em;
+  border: 0.11cqw solid var(--navy);
+  border-radius: 999px;
+  background: var(--color-brand-yellow);
+  color: var(--navy);
+  font-family: var(--font-bips), var(--font-manrope), sans-serif;
+  font-size: clamp(0.78rem, 1.15cqw, 1.2rem);
+  font-weight: 700;
+  line-height: 1.05;
+  box-shadow: 0 0.14cqw 0 var(--navy);
+  rotate: -1.5deg;
 }
 
 .scene-cards {
@@ -184,8 +280,8 @@
   box-shadow: 0 0.6cqw 1.8cqw rgba(90, 58, 22, 0.18);
 }
 
-/* Во дворе «Кому подойдёт» стоит сразу под дверью, а рассказ об Эмиле —
-   у его рабочего стола. */
+/* Во дворе две мысли привязаны к разным героям сцены: «Польза» продолжает
+   рассказ сразу под дверью, а представление Эмиля стоит у рабочего стола. */
 .scene-yard-cards {
   grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
   align-items: start;
@@ -237,6 +333,40 @@
   font-weight: 500;
   color: var(--ink);
   font-size: clamp(0.78rem, 1.25cqw, 1.3rem);
+}
+
+.scene-pains {
+  margin-top: 1em;
+  display: grid;
+  gap: 0.55em;
+  font-weight: 500;
+  font-size: clamp(0.8rem, 1.3cqw, 1.35rem);
+  line-height: 1.4;
+}
+
+.scene-pains li {
+  display: flex;
+  gap: 0.6em;
+  /* пункты короткие: balance разводит их на строки одинаковой длины,
+     без обрывка в два слова на второй строке */
+  text-wrap: balance;
+}
+
+.scene-pains li::before {
+  content: '—';
+  color: var(--red);
+  flex: none;
+}
+
+.scene-mobile-break {
+  display: none;
+}
+
+.scene-kicker {
+  margin-top: 1.1em;
+  font-family: var(--font-bips), var(--font-manrope), sans-serif;
+  font-size: clamp(0.8rem, 1.35cqw, 1.4rem);
+  color: var(--navy);
 }
 
 /* ── финал на горах ──────────────────────────────────────────────────────── */
@@ -309,9 +439,67 @@
   transition: transform 0.25s ease, background-color 0.25s ease;
 }
 
+.scene-btn-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+/* Заливка «краской»: круглая маска растёт из точки удара лимона и растекается
+   за границы кнопки — turbulence-фильтр рвёт ровный край circle() на неровное
+   малярное пятно, а не просто красит фон дефолтным transition. Красится не
+   по скроллу (после самого удара до конца страницы может не хватить места
+   докрутить), а сразу после касания (data-hit, ставится в placeHit ровно
+   в момент удара) — фиксированным по времени transition. */
+.scene-btn-splash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-brand-yellow);
+  clip-path: circle(0% at 30% 55%);
+  filter: url(#scene-splash-edge);
+  pointer-events: none;
+  transition: clip-path 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.scene-finale .scene-btn--ghost[data-hit] .scene-btn-splash {
+  clip-path: circle(150% at 30% 55%);
+}
+
+/* Кремовый текст «призрака» на жёлтой заливке нечитаем — как только пятно
+   закрыло больше половины кнопки (data-hit, порог в placeHit), текст и рамка
+   переключаются на тёмно-синий тем же приёмом, что у --solid. */
+.scene-finale .scene-btn--ghost[data-hit] {
+  transition: color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  color: var(--navy);
+  border-color: var(--navy);
+  box-shadow: 0 0.18cqw 0 var(--navy);
+}
+
+/* Кремовая кнопка терялась на олив-охристых горах — жёлтый бренда держит
+   контраст и добавляет ту же наклейку-акцент, что у эйбро. */
+.scene-btn--solid {
+  background: var(--color-brand-yellow);
+  color: var(--navy);
+  border-color: var(--navy);
+  box-shadow: 0 0.18cqw 0 var(--navy);
+}
+
+.scene-btn--ghost {
+  border-color: rgba(253, 252, 238, 0.5);
+  color: var(--cream);
+}
+
 .scene-btn:hover {
   transform: translateY(-0.15em);
   background: color-mix(in oklab, var(--red) 88%, black);
+}
+
+.scene-btn--ghost:hover {
+  border-color: var(--cream);
+  background: rgba(253, 252, 238, 0.12);
 }
 
 /* ── первый экран: товар, цена, кнопка ───────────────────────────────────── */
@@ -516,6 +704,64 @@
   --fold-r: 2.6cqw;
 }
 
+/* ── наклейка-штамп ──────────────────────────────────────────────────────── */
+
+.scene-stamp {
+  position: absolute;
+  translate: -50% -50%;
+  rotate: -8deg;
+  padding: 0.45em 0.9em 0.35em;
+  border: 0.16cqw solid var(--navy);
+  border-radius: 0.4cqw;
+  background: var(--cream);
+  color: var(--navy);
+  font-family: var(--font-bips), var(--font-manrope), sans-serif;
+  font-size: clamp(0.7rem, 1.25cqw, 1.3rem);
+  line-height: 1.05;
+  white-space: nowrap;
+  box-shadow: 0 0.25cqw 0.4cqw rgba(60, 30, 12, 0.22);
+  transition: rotate 0.4s cubic-bezier(0.32, 1.5, 0.52, 1), scale 0.4s ease;
+}
+
+.scene-stamp:hover {
+  rotate: -2deg;
+  scale: 1.05;
+}
+
+/* ── арка входа ──────────────────────────────────────────────────────────── */
+
+.scene-door {
+  position: absolute;
+  border-radius: 46% 46% 4% 4% / 27% 27% 2% 2%;
+  transition: background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.scene-door:hover,
+.scene-door:focus-visible {
+  background: radial-gradient(78% 66% at 50% 64%, rgba(255, 214, 92, 0.42), rgba(255, 214, 92, 0) 74%);
+  box-shadow: inset 0 -1.2cqw 3.6cqw rgba(255, 222, 130, 0.55);
+}
+
+.scene-door-label {
+  position: absolute;
+  left: 50%;
+  bottom: 101%;
+  translate: -50% 0.6cqw;
+  rotate: -5deg;
+  font-family: var(--font-bips), var(--font-manrope), sans-serif;
+  font-size: clamp(0.85rem, 1.7cqw, 1.8rem);
+  color: var(--red);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.35s ease, translate 0.35s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.scene-door:hover .scene-door-label,
+.scene-door:focus-visible .scene-door-label {
+  opacity: 1;
+  translate: -50% -0.4cqw;
+}
+
 /* ── лимоны ──────────────────────────────────────────────────────────────── */
 
 .scene-lemon {
@@ -587,6 +833,179 @@
   50% {
     rotate: 2deg;
     translate: 0 -0.25cqw;
+  }
+}
+
+/* ── облачка мыслей ──────────────────────────────────────────────────────── */
+
+/* Цвет пузырька — по герою, а не одна и та же кремовая записка на троих:
+   --bubble-bg задаётся модификатором ниже и используется и в теле, и в
+   хвостике, иначе кружочки-хвостики остаются некрашеным кремом. */
+.scene-bubble {
+  white-space: pre-line;
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0.6em 1.1em;
+  border: 0.17cqw solid var(--ink);
+  border-radius: 1.6cqw 1.9cqw 1.7cqw 2cqw;
+  background: var(--bubble-bg, var(--cream));
+  color: var(--ink);
+  font-size: clamp(0.72rem, 1.2cqw, 1.25rem);
+  line-height: 1.15;
+  animation: scene-float 5s ease-in-out infinite;
+}
+
+.scene-bubble--duck {
+  --bubble-bg: color-mix(in oklch, var(--color-brand-sky) 32%, var(--cream) 68%);
+}
+
+.scene-bubble--table {
+  --bubble-bg: color-mix(in oklch, var(--color-brand-yellow) 35%, var(--cream) 65%);
+}
+
+.scene-bubble--dog {
+  --bubble-bg: color-mix(in oklch, var(--color-brand-green) 28%, var(--cream) 72%);
+}
+
+/* два пузырька-хвостика в сторону героя */
+.scene-bubble::before,
+.scene-bubble::after {
+  content: '';
+  position: absolute;
+  border: 0.17cqw solid var(--ink);
+  border-radius: 50%;
+  background: var(--bubble-bg, var(--cream));
+}
+
+.scene-bubble::before {
+  width: 0.9cqw;
+  height: 0.9cqw;
+}
+
+.scene-bubble::after {
+  width: 0.5cqw;
+  height: 0.5cqw;
+}
+
+.scene-bubble[data-tail='down']::before {
+  left: 18%;
+  top: 100%;
+  margin-top: 0.35cqw;
+}
+
+.scene-bubble[data-tail='down']::after {
+  left: 13%;
+  top: 100%;
+  margin-top: 1.55cqw;
+}
+
+.scene-bubble[data-tail='right']::before {
+  right: 12%;
+  top: 100%;
+  margin-top: 0.35cqw;
+}
+
+.scene-bubble[data-tail='right']::after {
+  right: 7%;
+  top: 100%;
+  margin-top: 1.55cqw;
+}
+
+.scene-bubble[data-tail='left']::before {
+  left: 12%;
+  top: 100%;
+  margin-top: 0.35cqw;
+}
+
+.scene-bubble[data-tail='left']::after {
+  left: 7%;
+  top: 100%;
+  margin-top: 1.55cqw;
+}
+
+.scene-dots {
+  display: inline-flex;
+  gap: 0.3em;
+  margin-left: 0.45em;
+  vertical-align: middle;
+}
+
+.scene-dots i {
+  width: 0.32cqw;
+  height: 0.32cqw;
+  min-width: 3px;
+  min-height: 3px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: scene-think 1.3s ease-in-out infinite;
+}
+
+.scene-dots i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.scene-dots i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes scene-think {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-0.28cqw);
+  }
+}
+
+@keyframes scene-float {
+  0%,
+  100% {
+    translate: -50% -50%;
+  }
+  50% {
+    translate: -50% -54%;
+  }
+}
+
+/* ── подсказка про скролл ────────────────────────────────────────────────── */
+
+.scene-hint {
+  position: fixed;
+  right: 2.2rem;
+  bottom: 1.6rem;
+  z-index: 20;
+  rotate: -4deg;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-bips), var(--font-manrope), sans-serif;
+  font-size: clamp(0.85rem, 1.6cqw, 1.7rem);
+  color: var(--red);
+  filter: drop-shadow(0 0 0.5rem var(--cream)) drop-shadow(0 0 1.2rem var(--cream));
+  transition: opacity 0.4s ease, translate 0.4s ease;
+}
+
+.scene-hint[data-hide] {
+  opacity: 0;
+  translate: 0 0.8rem;
+  pointer-events: none;
+}
+
+.scene-hint svg {
+  width: 2.2em;
+  animation: scene-nudge 1.8s ease-in-out infinite;
+}
+
+@keyframes scene-nudge {
+  0%,
+  100% {
+    transform: translateY(-12%);
+  }
+  50% {
+    transform: translateY(22%);
   }
 }
 
@@ -672,11 +1091,15 @@
     opacity: 1;
   }
 
-  .scene-lemon--hit {
+  .scene-lemon--hit,
+  .scene-btn-splash {
     display: none;
   }
 
-  .scene-boat img {
+  .scene-bubble,
+  .scene-boat img,
+  .scene-hint svg,
+  .scene-dots i {
     animation: none;
   }
 
@@ -736,6 +1159,11 @@
     text-align: center;
     font-size: clamp(0.7rem, 3.2vw, 0.82rem);
   }
+
+  .scene-hint {
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    font-size: 0.9rem;
+  }
 }
 
 /* Планшет: колонка справа от окна слишком узкая, плашка первого экрана шире */
@@ -764,21 +1192,52 @@
    имеет смысл только вместе с замером — см. пересечения в geo-харнессе. */
 @media (max-width: 700px) {
   /* ── шкала типов ── */
-  .scene-title,
-  .scene-project .scene-title,
-  .scene-results .scene-title {
+  .scene-title {
     font-size: 3.4cqw;
     line-height: 1.1;
   }
 
-  .scene-copy .scene-note,
-  .scene-copy .scene-card-note,
+  .scene-note,
+  .scene-card-note,
+  .scene-pains,
+  .scene-kicker,
   .scene-list {
     font-size: 2.3cqw;
     line-height: 1.38;
   }
 
-  .scene-copy .scene-card-title {
+  .scene-card-title {
+    font-size: 2.8cqw;
+    line-height: 1.14;
+  }
+
+  .scene-eyebrow {
+    padding: 0.2em 0.66em 0.14em;
+    border-width: 0.2cqw;
+    font-size: 1.85cqw;
+    line-height: 1.05;
+    box-shadow: 0 0.24cqw 0 var(--navy);
+    text-shadow: none;
+  }
+
+  .scene-project .scene-title,
+  .scene-pains-copy .scene-title,
+  .scene-water-copy .scene-title {
+    font-size: 3.4cqw;
+    line-height: 1.1;
+  }
+
+  .scene-project .scene-note,
+  .scene-pains-copy .scene-pains,
+  .scene-pains-copy .scene-kicker,
+  .scene-side-note .scene-card-note,
+  .scene-water-copy .scene-note,
+  .scene-wall-cards .scene-card-note {
+    font-size: 2.3cqw;
+    line-height: 1.38;
+  }
+
+  .scene-side-note .scene-card-title {
     font-size: 2.8cqw;
     line-height: 1.14;
   }
@@ -809,13 +1268,23 @@
     padding: 2cqw 2.4cqw 1cqw;
   }
 
-  .scene-hero-school {
-    font-size: 2.2cqw;
+  .scene-hero .scene-eyebrow {
+    padding: 0.32em 0.72em 0.25em;
+    font-size: 2.35cqw;
+    line-height: 1.04;
   }
 
   .scene-hero .scene-title {
     font-size: 4.3cqw;
     line-height: 1.06;
+  }
+
+  .scene-hero .scene-note {
+    font-size: 2.3cqw;
+  }
+
+  .scene-hero-school {
+    font-size: 2.2cqw;
   }
 
   .scene-product {
@@ -843,11 +1312,20 @@
     font-size: 2.4cqw;
   }
 
-  /* ── карточки на фасаде: одна под другой ── */
+  .scene-hero-cta {
+    display: none;
+  }
+
+  /* ── карточки на фасаде ── */
   .scene-copy.scene-wall-cards {
     top: 22%;
     grid-template-columns: minmax(0, 1fr);
     gap: 1.8cqw;
+  }
+
+  .scene-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.3cqw;
   }
 
   .scene-wall-cards > div {
@@ -856,7 +1334,7 @@
     padding: 1.8cqw 2.2cqw;
   }
 
-  /* ── двор: карточки колонкой, у нижней справа стол с Эмилем ── */
+  /* ── двор: карточки колонкой слева, справа стол с Эмилем ── */
   .scene-copy.scene-yard-cards {
     top: 35.9%;
     display: block;
@@ -873,9 +1351,103 @@
     margin: 2cqw 0 0;
   }
 
-  /* ── песок ниже таксы и море: ход обучения и результаты ── */
+  /* ── арка входа ── */
+  .scene-door-label {
+    top: 50%;
+    bottom: auto;
+    translate: -50% -50%;
+    color: var(--color-brand-yellow);
+    font-size: 2.3cqw;
+    opacity: 1;
+    text-shadow: 0 1px 0 var(--navy), 0 0 8px rgba(16, 38, 71, 0.65);
+  }
+
+  .scene-door:hover .scene-door-label,
+  .scene-door:focus-visible .scene-door-label {
+    translate: -50% -50%;
+  }
+
+  /* ── домашки на брусчатке ── */
   .scene-copy.scene-project {
     top: 63.8%;
+  }
+
+  .scene-project-expert {
+    display: none;
+  }
+
+  /* ── «о вас»: не одна плашка, а стопка отдельных реплик на песке ── */
+  .scene-copy.scene-pains-copy {
+    top: 65.2%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .scene-pains-copy .scene-eyebrow,
+  .scene-pains-copy .scene-title,
+  .scene-pains-copy .scene-kicker {
+    margin-left: 1.6cqw;
+  }
+
+  .scene-pains-copy .scene-title {
+    display: inline-block;
+    max-width: calc(100% - 3.2cqw);
+    padding: 1.1cqw 1.6cqw;
+    border: 0.28cqw solid var(--navy);
+    border-radius: 2.3cqw;
+    background: var(--color-brand-yellow);
+    box-shadow: 0 0.37cqw 0 var(--navy);
+    rotate: -1deg;
+  }
+
+  .scene-pains {
+    gap: 1.05cqw;
+  }
+
+  .scene-pains li {
+    display: block;
+    width: fit-content;
+    max-width: 90%;
+    padding: 1.22cqw 1.64cqw;
+    border: 1px solid color-mix(in oklab, var(--red) 24%, transparent);
+    border-radius: 2.6cqw;
+    background: color-mix(in oklch, var(--color-brand-sky) 9%, var(--cream) 91%);
+  }
+
+  .scene-pains li::before {
+    content: none;
+  }
+
+  /* Реплики стоят «в диалоге»: чётные к правому краю, нечётные к левому. */
+  .scene-pains li:nth-child(odd) {
+    justify-self: start;
+  }
+
+  .scene-pains li:nth-child(even) {
+    justify-self: end;
+  }
+
+  /* Вторая реплика ломается по смыслу (см. scene-mobile-break), поэтому
+     ширину ей задаём, а не отдаём на самотёк переносу. */
+  .scene-pains li:nth-child(2) {
+    box-sizing: border-box;
+    width: 35cqw;
+    max-width: calc(100% - 2.3cqw);
+    margin-right: auto;
+    margin-left: 0;
+    justify-self: start;
+    text-wrap: pretty;
+  }
+
+  /* На песке помещаются три реплики — дальше начинается море. */
+  .scene-pains li:nth-child(n + 4) {
+    display: none;
+  }
+
+  .scene-mobile-break {
+    display: initial;
   }
 
   .scene-copy.scene-results {
@@ -892,6 +1464,10 @@
 
   .scene-copy.scene-side-note {
     top: 87%;
+  }
+
+  .scene-copy.scene-water-copy {
+    top: 94%;
   }
 
   /* Затемнения гор нет: на мобильном горный срез растянут и градиент ложится
@@ -915,13 +1491,20 @@
     right: 23.75%;
   }
 
+  .scene-finale .scene-note {
+    margin-top: 0.55em;
+  }
+
   .scene-actions {
     margin-top: 1.8cqw;
+    gap: 1.4cqw;
+    font-size: 2cqw;
   }
 
   /* Кнопка — исключение из правила «ни одного rem на полотне»: тач-таргет
      должен оставаться не ниже 48 px и на 320 px */
   .scene-btn {
+    justify-content: center;
     width: 100%;
     padding: 0.5em 1em;
     font-size: max(1rem, 2.6cqw);
@@ -933,5 +1516,242 @@
     right: 21.4%;
     font-size: 2cqw;
   }
+
+  /* ── наклейки и облачка ── */
+  .scene-stamp {
+    top: 3.9% !important;
+    left: 62% !important;
+    font-size: 1.7cqw;
+  }
+
+  .scene-bubble {
+    white-space: normal;
+    max-width: 34cqw;
+    padding: 0.55em 0.8em;
+    border-width: 0.2cqw;
+    font-size: 1.95cqw;
+  }
+
+  .scene-bubble.scene-bubble--duck {
+    left: 38% !important;
+    font-size: 1.6cqw;
+  }
+
+  .scene-bubble.scene-bubble--table {
+    top: 39.1% !important;
+    left: 57% !important;
+    max-width: 24cqw;
+    font-size: 1.75cqw;
+  }
+
+  .scene-bubble.scene-bubble--dog {
+    top: 56.9% !important;
+    left: 44% !important;
+    max-width: 27cqw;
+    padding: 0.45em 0.65em;
+    font-size: 1.7cqw;
+    line-height: 1.18;
+  }
 }
 
+/* ── Вариант offer (тест home_offer): оффер на первом экране ─────────────── */
+
+.scene-hero--offer .scene-title {
+  margin-top: 0.5em;
+  font-size: clamp(1.4rem, 2.9cqw, 3.1rem);
+  color: var(--navy);
+}
+
+.scene-offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(0.5rem, 0.9cqw, 1rem);
+  margin-top: clamp(0.9rem, 1.6cqw, 1.8rem);
+  font-size: clamp(0.85rem, 1.2cqw, 1.25rem);
+}
+
+.scene-offer-actions .scene-btn {
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+
+/* Вторая кнопка — контур на кремовой подложке, с той же тенью-ступенькой, что у --solid */
+.scene-btn--outline {
+  background: var(--cream);
+  color: var(--navy);
+  border-color: var(--navy);
+  box-shadow: 0 0.18cqw 0 var(--navy);
+}
+
+/* ── Вариант offer: карточки курсов с ценой-от ──────────────────────────── */
+
+.scene-course-cards {
+  text-shadow: none;
+}
+
+.scene-course-cards .scene-eyebrow {
+  --tag-bg: var(--color-brand-sky);
+  --tag-ink: var(--navy);
+}
+
+.scene-course-cards .scene-title {
+  font-size: clamp(1.2rem, 2.35cqw, 2.55rem);
+  text-shadow: 0 0 3px var(--cream), 0 0 9px var(--cream);
+}
+
+.scene-course-list {
+  display: grid;
+  gap: 0.8cqw;
+  margin-top: 1cqw;
+}
+
+.scene-course-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1cqw;
+  padding: 0.9cqw 1.1cqw;
+  border: 0.13cqw dashed color-mix(in oklab, var(--ink) 55%, transparent);
+  border-radius: 1cqw;
+  background: color-mix(in oklch, var(--card-tone, var(--color-brand-sky)) 22%, var(--cream) 78%);
+  box-shadow: 0 0.6cqw 1.8cqw rgba(90, 58, 22, 0.18);
+  color: var(--ink);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.scene-course-card:hover,
+.scene-course-card:focus-visible {
+  transform: translateY(-0.15em);
+  box-shadow: 0 0.9cqw 2.2cqw rgba(90, 58, 22, 0.24);
+}
+
+.scene-course-icon {
+  display: grid;
+  place-items: center;
+  width: 2.8cqw;
+  height: 2.8cqw;
+  border-radius: 0.8cqw;
+  border: 0.11cqw solid var(--navy);
+  background: var(--card-tone, var(--color-brand-sky));
+  box-shadow: 0 0.14cqw 0 var(--navy);
+  color: var(--navy);
+}
+
+.scene-course-icon svg {
+  width: 58%;
+  height: 58%;
+}
+
+/* Цвет карточки — по курсу: зелёный новичкам, голубой вайбкодингу, жёлтый бесплатному */
+.scene-course-card:has(.scene-course-icon[data-course='claude-code-agents']) {
+  --card-tone: var(--color-brand-green);
+}
+
+.scene-course-card:has(.scene-course-icon[data-course='free']) {
+  --card-tone: var(--color-brand-yellow);
+}
+
+.scene-course-text {
+  display: grid;
+  gap: 0.15em;
+  min-width: 0;
+}
+
+.scene-course-title {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  font-size: clamp(0.95rem, 1.5cqw, 1.55rem);
+}
+
+.scene-course-note {
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: balance;
+  font-size: clamp(0.72rem, 1cqw, 1.05rem);
+}
+
+.scene-course-price {
+  padding: 0.32em 0.7em 0.26em;
+  border: 0.11cqw solid var(--navy);
+  border-radius: 999px;
+  background: var(--color-brand-yellow);
+  color: var(--navy);
+  font-family: var(--font-bips), var(--font-manrope), sans-serif;
+  font-size: clamp(0.72rem, 1.05cqw, 1.1rem);
+  line-height: 1.05;
+  white-space: nowrap;
+  box-shadow: 0 0.14cqw 0 var(--navy);
+}
+
+@media (max-width: 700px) {
+  .scene-hero--offer .scene-title {
+    font-size: 3cqw;
+    line-height: 1.08;
+  }
+
+  /* Кнопки — исключение из правила «ни одного rem на полотне»: тач-таргет
+     должен оставаться ≥ 44 px и на 320 px, где 2cqw — это 11 px текста */
+  .scene-offer-actions {
+    display: grid;
+    gap: 1.4cqw;
+    margin-top: 2.4cqw;
+    font-size: max(0.8rem, 2.1cqw);
+  }
+
+  .scene-offer-actions .scene-btn {
+    justify-content: center;
+    width: 100%;
+    padding: 0.6em 0.7em;
+    text-align: center;
+  }
+
+  .scene-offer-actions .scene-btn-label {
+    white-space: normal;
+  }
+
+  /* Карточки курсов встают на место плашки «Новичкам», во всю безопасную ширину */
+  .scene-copy.scene-course-cards {
+    top: 86%;
+  }
+
+  .scene-course-cards .scene-title {
+    font-size: 3cqw;
+    line-height: 1.1;
+  }
+
+  .scene-course-list {
+    gap: 1.4cqw;
+    margin-top: 1.8cqw;
+  }
+
+  .scene-course-card {
+    gap: 1.8cqw;
+    padding: 1.6cqw 1.9cqw;
+    border-radius: 1.6cqw;
+  }
+
+  .scene-course-icon {
+    width: 6.2cqw;
+    height: 6.2cqw;
+    border-radius: 1.6cqw;
+    border-width: 0.2cqw;
+    box-shadow: 0 0.24cqw 0 var(--navy);
+  }
+
+  .scene-course-title {
+    font-size: 2.45cqw;
+  }
+
+  .scene-course-note {
+    font-size: 1.85cqw;
+    line-height: 1.3;
+  }
+
+  .scene-course-price {
+    padding: 0.4em 0.75em 0.32em;
+    border-width: 0.2cqw;
+    font-size: 1.9cqw;
+    box-shadow: 0 0.24cqw 0 var(--navy);
+  }
+}
