@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { ExperimentExposure } from '@/components/experiment-exposure';
 import { HomeVariantAnalytics } from '@/components/home-variant-analytics';
-import { GelateriaScene } from '@/components/scene/gelateria-scene';
+import { GelateriaScene, type SceneCourse } from '@/components/scene/gelateria-scene';
 import { freeLessonCards } from '@/lib/catalog';
+import { OFFER_REFUND_GUARANTEE } from '@/lib/course-landings';
 import { getExperiment, pickVariant } from '@/lib/experiments';
 import { getTariffsForCourse } from '@/lib/payments/tariffs';
 import { lessonPath } from '@/lib/slug';
@@ -19,8 +20,19 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 };
 
-// Цена-от для карточек курсов на сцене: минимальный тариф курса
-const minPrice = (slug: string) => Math.min(...getTariffsForCourse(slug).map((t) => t.price));
+// Курс, который продаёт главная: программа для новичков, лендинг — BEGINNER_URL.
+// Цена-от и срок доступа — из самого дешёвого тарифа. Тарифов нет — null:
+// сцена покажет кнопку на страницу курса без цены.
+function beginnerCourse(): SceneCourse | null {
+  const tariffs = [...getTariffsForCourse('claude-code-agents')].sort((a, b) => a.price - b.price);
+  const [cheapest] = tariffs;
+  if (!cheapest) return null;
+  return {
+    price: cheapest.price,
+    months: cheapest.months,
+    supportPrice: tariffs.find((t) => t.hasSupport)?.price ?? null,
+  };
+}
 
 // Адрес первого бесплатного урока. Каталог недоступен — витрина открывается без ссылки.
 // Модуль каталога грузим здесь же: сцена не должна зависеть от Firebase уже на импорте
@@ -40,9 +52,8 @@ export default async function GelateriaPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  // Тест оффера на первом экране: жребий на сервере по cookie vid (его ставит
-  // proxy и прокидывает в заголовок), чтобы первый экран не моргал контролем.
-  // QA: ?exp_home_offer=offer — query доезжает сюда вместе с рерайтом из proxy.
+  // Тест home_offer остановлен: товар, цену и кнопку покупки видит каждый гость.
+  // Вариант нужен только для аналитики экспозиции, на разметку он не влияет.
   const query = await searchParams;
   const jar = await cookies();
   const experiment = getExperiment('home_offer');
@@ -51,17 +62,13 @@ export default async function GelateriaPage({
     typeof forced === 'string' && experiment.variants.includes(forced)
       ? forced
       : pickVariant(experiment, jar.get('vid')?.value ?? 'anonymous');
-  const offer =
-    variant === 'offer'
-      ? { prices: { agents: minPrice('claude-code-agents'), vibecoding: minPrice('vibecoding') } }
-      : null;
   const freeLessonHref = await firstFreeLessonHref();
 
   return (
     <>
       <HomeVariantAnalytics variant="scene" />
       <ExperimentExposure experimentKey="home_offer" variant={variant} />
-      <GelateriaScene offer={offer} freeLessonHref={freeLessonHref} />
+      <GelateriaScene course={beginnerCourse()} refund={OFFER_REFUND_GUARANTEE} freeLessonHref={freeLessonHref} />
     </>
   );
 }

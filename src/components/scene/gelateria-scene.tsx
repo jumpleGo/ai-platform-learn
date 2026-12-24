@@ -3,8 +3,7 @@
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import Link from 'next/link';
-import { Code2, Gift, Sparkles, Sprout } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Lemon } from './lemon';
 import {
   CANVAS_H,
@@ -23,11 +22,10 @@ import {
   samplePath,
   scene,
 } from '@/lib/scene';
-import { BEGINNER_URL, LEGAL_NAV, PROGRAM_URL } from '@/lib/site';
+import { BEGINNER_URL, LEGAL_NAV } from '@/lib/site';
 import { nbsp } from '@/lib/typography';
+import { plural } from '@/lib/utils';
 import './scene.css';
-import { RichText } from '@/components/markdown';
-import { LessonQuizDialog } from '@/components/lesson-quiz';
 import { goal } from '@/app/student/student-install';
 import { track } from '@/lib/analytics/track-client';
 import { EVENTS } from '@/lib/analytics/events';
@@ -38,26 +36,6 @@ const FOCUS = 0.52;
 
 const srcSet = (srcs: { w: number; avif: string; webp: string }[], key: 'avif' | 'webp') =>
   srcs.map((s) => `/scene/${s[key]} ${s.w}w`).join(', ');
-
-function Bubble({
-  x,
-  y,
-  tail,
-  className = '',
-  children,
-}: {
-  x: number;
-  y: number;
-  tail: 'down' | 'right' | 'left';
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={`scene-bubble ${className} whitespace-pre-line`} data-reveal data-tail={tail} style={{ left: X(x), top: Y(y) }}>
-      {children}
-    </div>
-  );
-}
 
 // Загибается тот уголок, к которому ближе курсор
 function moveSignFold(event: React.PointerEvent<HTMLDivElement>) {
@@ -77,7 +55,7 @@ function bounds(el: HTMLElement) {
   };
 }
 
-const KEEP = /scene-eyebrow|scene-title|scene-card-title/;
+const KEEP = /scene-title|scene-card-title/;
 
 // Текст правим внутри существующего узла, а не через textContent: замена узла
 // ломает ссылки React, и следующий рендер падает с NotFoundError.
@@ -92,42 +70,55 @@ function setText(el: HTMLElement, value: string): boolean {
 // вместить всё, и только если даже мельче не влезает — режем по предложениям.
 const FIT_STEPS = [0.94, 0.88, 0.82];
 
-// Вариант offer теста home_offer: оффер на первом экране и карточки курсов
-// с ценой-от. null — контроль, сцена как есть.
-export type SceneOffer = { prices: { agents: number; vibecoding: number } };
+// Цена-от, срок доступа и цена тарифа с поддержкой — из тарифов курса
+export type SceneCourse = { price: number; months: number; supportPrice: number | null };
 
-// Карточки курсов: адрес, иконка и цена по id из COPY.courses
-const COURSE_CARDS: Record<string, { href: string; icon: typeof Sprout; price: (o: SceneOffer) => string }> = {
-  'claude-code-agents': { href: BEGINNER_URL, icon: Sprout, price: (o) => `от ${o.prices.agents.toLocaleString('ru-RU')} ₽` },
-  vibecoding: { href: PROGRAM_URL, icon: Code2, price: (o) => `от ${o.prices.vibecoding.toLocaleString('ru-RU')} ₽` },
-  free: { href: '/free', icon: Gift, price: () => 'бесплатно' },
-};
+const rub = (price: number) => nbsp(`от ${price.toLocaleString('ru-RU')} ₽`);
+
+// Главная кнопка страницы: одна и та же на первом экране и в финале.
+// С тарифом ведёт сразу к ценам на лендинге курса, без тарифа — на сам лендинг.
+function BuyLink({ course, place, ref }: {
+  course: SceneCourse | null;
+  place: 'scene_hero' | 'scene_finale';
+  ref?: React.Ref<HTMLAnchorElement>;
+}) {
+  return (
+    <Link
+      ref={ref}
+      href={course ? `${BEGINNER_URL}#pricing` : BEGINNER_URL}
+      className="scene-btn"
+      onClick={() => track(EVENTS.homeCourseClicked, { course: 'claude-code-agents', place })}
+    >
+      {course ? COPY.course.buy : COPY.course.view}
+    </Link>
+  );
+}
 
 export function GelateriaScene({
-  offer = null,
+  course = null,
+  refund = null,
   freeLessonHref = null,
 }: {
-  offer?: SceneOffer | null;
+  // null — тарифа нет: цену не показываем, кнопка ведёт на страницу курса
+  course?: SceneCourse | null;
+  // условие возврата из оферты
+  refund?: string | null;
   // адрес первого бесплатного урока; null — открытых уроков нет, ссылку не показываем
   freeLessonHref?: string | null;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
-  const lenisRef = useRef<Lenis | null>(null);
   const rollRef = useRef<HTMLDivElement>(null);
   const hitRef = useRef<HTMLDivElement>(null);
-  const finaleBtnRef = useRef<HTMLButtonElement>(null);
+  const finaleBtnRef = useRef<HTMLAnchorElement>(null);
   const navRef = useRef<HTMLElement>(null);
-  const hintRef = useRef<HTMLDivElement>(null);
   const acc = useMemo(() => measure(ROLL), []);
   const rollRotEnd = useMemo(() => rollRotationEnd(acc), [acc]);
-  const [quizOpen, setQuizOpen] = useState(false);
 
   // Плавный скролл: полотно едет с инерцией, поэтому анимации по пути лимона
   // читаются как единый проезд камеры, а не как рывки колеса мыши.
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const lenis = new Lenis({ duration: 1.1, wheelMultiplier: 0.9, touchMultiplier: 1.6 });
-    lenisRef.current = lenis;
     let raf = requestAnimationFrame(function tick(time) {
       lenis.raf(time);
       raf = requestAnimationFrame(tick);
@@ -135,7 +126,6 @@ export function GelateriaScene({
     return () => {
       cancelAnimationFrame(raf);
       lenis.destroy();
-      lenisRef.current = null;
     };
   }, []);
 
@@ -158,15 +148,9 @@ export function GelateriaScene({
       { rootMargin: '-12% 0px -18% 0px' },
     );
 
-    // Первый экран — чистая витрина: рассказ про школу начинается со скролла.
-    // Иначе блок «о нас» стоит в кадре уже при загрузке и спорит с вывеской.
+    // Первый экран (scene-hero) виден сразу, без data-reveal: на нём товар, цена
+    // и кнопка. Остальные блоки раскрываются со скроллом.
     const reveals = Array.from(stage.querySelectorAll('[data-reveal]'));
-    // На телефоне первый смысловой блок — точка входа в историю, поэтому он
-    // виден сразу. Остальная сцена по-прежнему раскрывается после скролла.
-    // Оффер с кнопками — тоже: он и есть витрина, прятать его до скролла нельзя.
-    if (offer || matchMedia('(max-width: 700px)').matches) {
-      stage.querySelector('.scene-hero [data-reveal]')?.setAttribute('data-in', '');
-    }
     let armed = false;
     const arm = () => {
       if (armed || scrollY < 24) return;
@@ -188,7 +172,7 @@ export function GelateriaScene({
 
     // Прыжок на кораблик, отскок и удар в кнопку — продолжение того же
     // «проезда камеры», скраббится скроллом туда и обратно, как и всё
-    // остальное на сцене (см. sampleHit/splashProgress в lib/scene.ts).
+    // остальное на сцене (см. sampleHit в lib/scene.ts).
     const placeHit = (t: number, boatOffsetX: number, buttonOffset: { x: number; y: number }) => {
       const hit = hitRef.current;
       if (!hit) return;
@@ -198,10 +182,6 @@ export function GelateriaScene({
       hit.style.setProperty('--hy', Y(p.y));
       hit.style.setProperty('--hrot', `${p.rot.toFixed(1)}deg`);
       hit.style.setProperty('--hit-opacity', p.opacity.toFixed(3));
-      // заливка красится не по скроллу (после удара до конца страницы может
-      // не хватить места докрутить), а сразу после касания — фиксированным
-      // по времени CSS-transition, включается булевым data-hit
-      finaleBtnRef.current?.toggleAttribute('data-hit', q >= 1);
     };
 
     if (still) {
@@ -240,8 +220,7 @@ export function GelateriaScene({
       const boatShiftCqw = mobile ? (qBoat - 0.42) * 10 + 17 : (qBoat - 0.42) * 26;
       const boatOffsetX = boatShiftCqw / 100 * CANVAS_W;
 
-      // Насколько измеренный в DOM центр кнопки (та же точка 30%/55%, откуда
-      // растёт заливка) отличается от нарисованной точки удара.
+      // Насколько измеренная в DOM точка кнопки (30%/55%) отличается от нарисованной точки удара.
       let buttonOffset = { x: 0, y: 0 };
       const btnRect = finaleBtnRef.current?.getBoundingClientRect();
       if (btnRect && btnRect.width > 0) {
@@ -251,19 +230,13 @@ export function GelateriaScene({
       }
 
       const [hitFrom, hitTo] = TRACK.hit;
-      // На мобильном видимая высота полотна короче относительно viewport,
-      // поэтому до десктопной точки 6560 px пользователь физически не успевал
-      // доскроллить. Сжимаем только финальный отрезок полёта: траектория и
-      // измеренная точка удара в кнопку остаются теми же.
-      const effectiveHitTo = mobile ? 6400 : hitTo;
-      placeHit((focus - hitFrom) / (effectiveHitTo - hitFrom), boatOffsetX, buttonOffset);
+      placeHit((focus - hitFrom) / (hitTo - hitFrom), boatOffsetX, buttonOffset);
 
       arm();
 
-      // шапка появляется, когда витрина уехала вверх; подсказка — наоборот
+      // шапка появляется, когда витрина уехала вверх
       const scrolled = scrollY > innerHeight * 1.25;
       navRef.current?.toggleAttribute('data-in', scrolled);
-      hintRef.current?.toggleAttribute('data-hide', scrollY > 120);
     };
 
     const onScroll = () => {
@@ -284,7 +257,7 @@ export function GelateriaScene({
       removeEventListener('wheel', onScroll);
       removeEventListener('resize', onScroll);
     };
-  }, [acc, offer]);
+  }, [acc, rollRotEnd]);
 
   // Текста в свободной зоне рисунка может не хватить — на узком экране особенно.
   // Тогда лишнее обрезается по последнему законченному предложению, а блок
@@ -314,9 +287,10 @@ export function GelateriaScene({
       // Мобильная раскадровка зумирована и разнесена отдельно: там нельзя
       // жертвовать смысловыми абзацами ради свободного места на рисунке.
       if (matchMedia('(max-width: 700px)').matches) return;
-      const blocks = Array.from(stage.querySelectorAll<HTMLElement>('.scene-copy'));
+      // Первый экран не режем никогда: там товар, цена и кнопка
+      const blocks = Array.from(stage.querySelectorAll<HTMLElement>('.scene-copy:not(.scene-hero)'));
       const others = Array.from(
-        stage.querySelectorAll<HTMLElement>('.scene-copy, .scene-bubble, .scene-legal'),
+        stage.querySelectorAll<HTMLElement>('.scene-copy, .scene-legal'),
       );
 
       for (const block of blocks) {
@@ -413,35 +387,10 @@ export function GelateriaScene({
           onClick={() => goal(EVENTS.homeStudentClicked, { place: 'scene' })}
         >
           <Lemon />
-          Student
+          Набор Student
         </Link>
-        <Link href="/free">Бесплатно</Link>
-        <Link href={BEGINNER_URL}>Новичкам</Link>
-        <Link href={PROGRAM_URL}>IT + вайбкодинг</Link>
+        <Link href="/courses">{COPY.courses}</Link>
       </nav>
-
-      <LessonQuizDialog open={quizOpen} onOpenChange={setQuizOpen} />
-
-      {/* фильтр неровного «малярного» края для заливки кнопки — лимон бьёт в неё в конце сцены */}
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
-        <filter id="scene-splash-edge" x="-20%" y="-20%" width="140%" height="140%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.05" numOctaves={2} seed={7} result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale={26} xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
-
-      <div className="scene-hint" ref={hintRef}>
-        <svg viewBox="0 0 24 34" aria-hidden>
-          <path
-            d="M12 2v27M4 21l8 9 8-9"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={3}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
 
       <div className="scene">
         <div className="scene-stage" ref={stageRef}>
@@ -463,11 +412,7 @@ export function GelateriaScene({
                 style={{ top: Y(slice.y), height: Y(slice.h) }}
                 loading={i < 2 ? 'eager' : 'lazy'}
                 fetchPriority={i === 0 ? 'high' : 'auto'}
-                alt={
-                  i === 0
-                    ? 'Джелатерия GELATO: полосатая маркиза, уточка в окне, лимонные деревья у входа'
-                    : ''
-                }
+                alt=""
               />
             </picture>
           ))}
@@ -484,14 +429,8 @@ export function GelateriaScene({
             <span className="scene-sign-curl scene-sign-curl--left" aria-hidden />
             <span className="scene-sign-curl scene-sign-curl--right" aria-hidden />
           </div>
-          <div className="scene-stamp" style={{ left: X(SPOT.stamp.x), top: Y(SPOT.stamp.y) }}>
-            Emil's Gelateria Italiana
-          </div>
 
-          {/* ── уточка в окне: облачко и падающий лимон ── */}
-          <Bubble x={SPOT.duckBubble.x} y={SPOT.duckBubble.y} tail="down" className="scene-bubble--duck">
-            {COPY.bubbles.duck}
-          </Bubble>
+          {/* ── уточка в окне: падающий лимон ── */}
           <div
             className="scene-lemon scene-lemon--window"
             data-from={TRACK.windowLemon[0]}
@@ -501,75 +440,33 @@ export function GelateriaScene({
             <Lemon />
           </div>
 
-          {/* ── текст на фасаде ── */}
+          {/* ── первый экран: что продаём, для кого, сколько стоит и куда нажать ── */}
           <div
-            className={`scene-copy scene-hero${offer ? ' scene-hero--offer' : ''}`}
-            style={{ '--l': X(756), '--r': X(180), '--t': Y(624) } as React.CSSProperties}
+            className="scene-copy scene-hero"
+            data-plate
+            style={{ '--l': X(740), '--r': X(104), '--t': Y(300) } as React.CSSProperties}
           >
-            {/* Заголовок страницы: в сцене его роль играет вывеска на картинке,
-                текста в разметке не было — для поиска и скринридеров держим его
-                скрытым, иначе у главной просто нет h1. */}
-            <h1 className="sr-only">{COPY.hero.seoTitle}</h1>
-            {/* Прямой вход в урок стоит вне data-reveal: на компьютере рассказ ниже ждёт
-                скролла, а открыть урок можно сразу. На телефоне ссылка поднята под вывеску
-                и шире колонки: иначе текст съезжает на карточки фасада */}
-            {freeLessonHref && (
-              <div className="scene-offer-actions mb-4 max-[700px]:mt-[-10vw]! max-[700px]:mb-[2vw] max-[700px]:-ml-[22vw]">
+            <p className="scene-hero-school">{COPY.hero.eyebrow}</p>
+            <h1 className="scene-title">{COPY.hero.title}</h1>
+            <p className="scene-note">{COPY.hero.lead}</p>
+            <div className="scene-product">
+              <p className="scene-product-head">
+                <span className="scene-card-title">{COPY.course.title}</span>
+                {course && <span className="scene-price">{rub(course.price)}</span>}
+              </p>
+              <p className="scene-card-note">{COPY.course.note}</p>
+            </div>
+            <div className="scene-hero-actions">
+              <BuyLink course={course} place="scene_hero" />
+              <p className="scene-btn-note">{course ? COPY.course.buyNote : COPY.course.viewNote}</p>
+              {freeLessonHref && (
                 <Link
                   href={freeLessonHref}
-                  className="scene-btn scene-btn--solid"
+                  className="scene-free-link"
                   onClick={() => track(EVENTS.homeCourseClicked, { course: 'free', place: 'scene_hero' })}
                 >
-                  <span className="scene-btn-label">{COPY.freeLesson}</span>
+                  {COPY.freeLesson}
                 </Link>
-              </div>
-            )}
-            <div data-reveal>
-              {offer ? (
-                <>
-                  {/* Оффер вместо атмосферы: что за школа и два действия сразу */}
-                  <p className="scene-eyebrow">{COPY.offer.eyebrow}</p>
-                  <p className="scene-title">{COPY.offer.title}</p>
-                  <div className="scene-offer-actions max-[700px]:mt-[1.5vw]!">
-                    <button
-                      type="button"
-                      className="scene-btn scene-btn--solid"
-                      onClick={() => {
-                        track(EVENTS.quizStarted, { place: 'scene_offer' });
-                        setQuizOpen(true);
-                      }}
-                    >
-                      <span className="scene-btn-label">
-                        <Sparkles className="size-4" aria-hidden />
-                        {COPY.offer.quiz}
-                      </span>
-                    </button>
-                    <a
-                      href="#courses"
-                      className="scene-btn scene-btn--outline"
-                      onClick={(event) => {
-                        track(EVENTS.homeCourseClicked, { course: 'catalog', place: 'scene_offer' });
-                        const target = document.getElementById('courses');
-                        if (!target) return;
-                        event.preventDefault();
-                        // Lenis перехватывает колесо, поэтому к якорю едем через него;
-                        // без него (reduced motion) — обычным scrollIntoView
-                        if (lenisRef.current) lenisRef.current.scrollTo(target, { offset: -innerHeight * 0.2 });
-                        else target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      }}
-                    >
-                      <span className="scene-btn-label">{COPY.offer.courses}</span>
-                    </a>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <p className="scene-eyebrow whitespace-pre-line">{COPY.hero.eyebrow}</p>
-                  <p className="scene-title whitespace-pre-line"><RichText text={COPY.hero.title} /></p>
-                  <div className="scene-note scene-hero-story"><RichText text={COPY.hero.story} /></div>
-                  <div className="scene-note scene-hero-brand"><RichText text={COPY.hero.brand} /></div>
-                  <p className="scene-hero-cta">{COPY.hero.cta}</p>
-                </>
               )}
             </div>
           </div>
@@ -580,47 +477,44 @@ export function GelateriaScene({
             data-reveal
             style={{ '--l': X(104), '--r': X(104), '--t': Y(1120) } as React.CSSProperties}
           >
-            {COPY.wall.map((item, i) => (
-              <div key={item.title} data-reveal style={{ '--d': `${i * 0.12}s` } as React.CSSProperties}>
-                <p className="scene-card-title">{item.title}</p>
-                <p className="scene-card-note">{item.note}</p>
-              </div>
-            ))}
+            <div data-reveal>
+              <h2 className="scene-card-title">{COPY.included.title}</h2>
+              <ul className="scene-list">
+                {COPY.included.items.map((item) => <li key={item}>{item}</li>)}
+                {course && (
+                  <li>{nbsp(`Доступ к урокам на ${course.months} ${plural(course.months, ['месяц', 'месяца', 'месяцев'])}`)}</li>
+                )}
+              </ul>
+            </div>
+            <div data-reveal style={{ '--d': '0.12s' } as React.CSSProperties}>
+              <h2 className="scene-card-title">{COPY.support.title}</h2>
+              <p className="scene-card-note">{COPY.support.note}</p>
+              {course?.supportPrice != null && (
+                <p className="scene-card-note">{nbsp('Цена с поддержкой —')} <strong>{rub(course.supportPrice)}</strong></p>
+              )}
+            </div>
           </div>
 
-          {/* ── арка входа ── */}
-          <Link
-            href="/courses"
-            className="scene-door"
-            style={{ left: X(SPOT.door.x), top: Y(SPOT.door.y), width: X(SPOT.door.w), height: Y(SPOT.door.h) }}
-          >
-            <span className="scene-door-label">{COPY.door}</span>
-            <span className="sr-only">Наши обучения</span>
-          </Link>
-
-          {/* ── двор: текст, облачко над столом, лимон на тропинке ── */}
+          {/* ── двор: кому подойдёт курс и кто его ведёт, лимон на тропинке ── */}
           <div
             className="scene-copy scene-cards scene-yard-cards"
             data-plate
             data-reveal
             style={{ '--l': X(104), '--r': X(104), '--t': Y(2290) } as React.CSSProperties}
           >
-            {COPY.yard.map((item, i) => (
-              <div
-                key={item.title}
-                className={`scene-yard-card scene-yard-card--${i === 0 ? 'benefit' : 'emil'}`}
-                data-reveal
-                style={{ '--d': `${i * 0.12}s` } as React.CSSProperties}
-              >
-                <p className="scene-card-title">{item.title}</p>
-                <p className="scene-card-note">{item.note}</p>
-              </div>
-            ))}
+            <div className="scene-yard-card" data-reveal>
+              <h2 className="scene-card-title">{COPY.audience.title}</h2>
+              <p className="scene-card-note">{COPY.audience.note}</p>
+            </div>
+            <div
+              className="scene-yard-card scene-yard-card--emil"
+              data-reveal
+              style={{ '--d': '0.12s' } as React.CSSProperties}
+            >
+              <h2 className="scene-card-title">{COPY.author.title}</h2>
+              <p className="scene-card-note">{COPY.author.note}</p>
+            </div>
           </div>
-
-          <Bubble x={SPOT.tableBubble.x} y={SPOT.tableBubble.y} tail="right" className="scene-bubble--table">
-            {COPY.bubbles.table}
-          </Bubble>
 
           {/* Портрет вынесен из фоновой панели отдельным прозрачным слоем:
               так его можно точно подогнать, не пережимая всю иллюстрацию. */}
@@ -628,7 +522,7 @@ export function GelateriaScene({
           <img
             className="scene-emil-avatar"
             src="/scene/emil-avatar-collage-v2.webp"
-            alt="Эмиль"
+            alt="Эмиль, автор курса"
             width={384}
             height={360}
             style={{ left: X(SPOT.emilAvatar.x), top: Y(SPOT.emilAvatar.y), width: X(SPOT.emilAvatar.w) }}
@@ -644,84 +538,34 @@ export function GelateriaScene({
             data-reveal
             style={{ '--l': X(92), '--r': X(830), '--t': Y(3650) } as React.CSSProperties}
           >
-            <p className="scene-eyebrow">{COPY.project.eyebrow}</p>
-            <h2 className="scene-title">{COPY.project.title}</h2>
-            <p className="scene-note">
-              {COPY.project.note}{' '}
-              <span className="scene-project-expert">{COPY.project.expertNote}</span>
-            </p>
+            <h2 className="scene-title">{COPY.process.title}</h2>
+            <ol className="scene-list scene-list--steps">
+              {COPY.process.items.map((item) => <li key={item}>{item}</li>)}
+            </ol>
+            <p className="scene-note">{COPY.process.note}</p>
           </div>
 
-          <Bubble x={SPOT.dogBubble.x} y={SPOT.dogBubble.y} tail="left" className="scene-bubble--dog">
-            {COPY.bubbles.dog}
-          </Bubble>
-
           <div
-            className="scene-copy scene-pains-copy"
+            className="scene-copy scene-results"
             data-plate
             data-reveal
             style={{ '--l': X(104), '--r': X(760), '--t': Y(4480) } as React.CSSProperties}
           >
-            <p className="scene-eyebrow">{COPY.pains.eyebrow}</p>
-            <h2 className="scene-title">{COPY.pains.title}</h2>
-            <ul className="scene-pains">
-              {COPY.pains.items.map((item, index) => (
-                <li key={item}>
-                  {index === 1 ? (
-                    <>Объясняете задачу, получаете не&nbsp;то&nbsp;—<br className="scene-mobile-break" /> и&nbsp;переделываете по&nbsp;кругу.</>
-                  ) : item}
-                </li>
-              ))}
+            <h2 className="scene-title">{COPY.results.title}</h2>
+            <ul className="scene-list">
+              {COPY.results.items.map((item) => <li key={item}>{item}</li>)}
             </ul>
-            <p className="scene-kicker">{COPY.pains.note}</p>
           </div>
 
-          {offer ? (
-            // Карточки курсов с ценой-от на месте плашки «Новичкам»: левый край
-            // отодвинут от тропинки (x≈950), по которой катится лимон
-            <div
-              id="courses"
-              className="scene-copy scene-course-cards"
-              data-reveal
-              style={{ '--l': X(980), '--r': X(72), '--t': Y(4860) } as React.CSSProperties}
-            >
-              <p className="scene-eyebrow">{COPY.courses.eyebrow}</p>
-              <h2 className="scene-title">{COPY.courses.title}</h2>
-              <div className="scene-course-list">
-                {COPY.courses.items.map((item, i) => {
-                  const card = COURSE_CARDS[item.id];
-                  const Icon = card.icon;
-                  return (
-                    <Link
-                      key={item.id}
-                      href={card.href}
-                      className="scene-course-card"
-                      data-reveal
-                      style={{ '--d': `${i * 0.1}s` } as React.CSSProperties}
-                      onClick={() => track(EVENTS.homeCourseClicked, { course: item.id, place: 'scene_cards' })}
-                    >
-                      <span className="scene-course-icon" data-course={item.id} aria-hidden>
-                        <Icon />
-                      </span>
-                      <span className="scene-course-text">
-                        <span className="scene-course-title">{item.title}</span>
-                        <span className="scene-course-note">{item.note}</span>
-                      </span>
-                      <span className="scene-course-price">{nbsp(card.price(offer))}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          ) : (
+          {refund && (
             <div
               className="scene-copy scene-side-note"
               data-plate
               data-reveal
               style={{ '--l': X(950), '--r': X(72), '--t': Y(4860) } as React.CSSProperties}
             >
-              <h3 className="scene-card-title">{COPY.painsSide.title}</h3>
-              <p className="scene-card-note">{COPY.painsSide.note}</p>
+              <h2 className="scene-card-title">{COPY.refund}</h2>
+              <p className="scene-card-note">{nbsp(refund)}</p>
             </div>
           )}
 
@@ -745,20 +589,6 @@ export function GelateriaScene({
             </picture>
           </div>
 
-          {/* В варианте offer «IT + вайбкодинг» живёт карточкой курса выше */}
-          {!offer && (
-            <div
-              className="scene-copy scene-water-copy"
-              data-plate
-              data-reveal
-              style={{ '--l': X(90), '--r': X(1020), '--t': Y(5500) } as React.CSSProperties}
-            >
-              <p className="scene-eyebrow">{COPY.water.eyebrow}</p>
-              <h2 className="scene-title">{COPY.water.title}</h2>
-              <p className="scene-note">{COPY.water.note}</p>
-            </div>
-          )}
-
           {/* ── лимон прыгает на кораблик, отскакивает и летит бить кнопку ──
               позиция считается из того же «focus», что и катящийся лимон
               (см. placeHit/TRACK.hit) — скраббится скроллом в обе стороны. */}
@@ -774,30 +604,17 @@ export function GelateriaScene({
             aria-hidden
           />
           <div className="scene-finale" data-reveal style={{ top: Y(6450) }}>
-            <p className="scene-eyebrow">{COPY.finale.eyebrow}</p>
-            <h2 className="scene-title">{COPY.finale.title}</h2>
-            <p className="scene-note">{COPY.finale.note}</p>
+            <h2 className="scene-title">{COPY.course.title}</h2>
+            {course && <p className="scene-price">{rub(course.price)}</p>}
             <div className="scene-actions">
-              <button
-                type="button"
-                ref={finaleBtnRef}
-                className="scene-btn scene-btn--ghost"
-                onClick={() => {
-                  track(EVENTS.quizStarted, { place: 'scene' });
-                  setQuizOpen(true);
-                }}
-              >
-                <span className="scene-btn-splash" aria-hidden />
-                <span className="scene-btn-label">
-                  <Sparkles className="size-4" aria-hidden />
-                  Пройти тест
-                </span>
-              </button>
+              <BuyLink course={course} place="scene_finale" ref={finaleBtnRef} />
             </div>
           </div>
 
           <div className="scene-legal" style={{ top: Y(6930) }}>
             <span>© GELATO</span>
+            <Link href="/courses">{COPY.courses}</Link>
+            <Link href="/free">{COPY.freeLessons}</Link>
             {LEGAL_NAV.map((item) => (
               <Link key={item.href} href={item.href}>
                 {item.label}
