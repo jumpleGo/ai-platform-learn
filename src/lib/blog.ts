@@ -9,6 +9,7 @@ import { CLAUDE_OPUS_SONNET_56_POST } from '@/lib/blog/claude-opus-5-6-i-sonnet-
 import { LONG_INSTRUCTIONS_POST } from '@/lib/blog-long-instructions';
 import { CHATGPT_LOGIN_POST } from '@/lib/blog-chatgpt-login';
 import { CLAUDE_INSTALL_POST } from '@/lib/blog-claude-install';
+import { CHATGPT_FREE_POST } from '@/lib/blog-chatgpt-free';
 
 export type BlogFaq = {
   question: string;
@@ -5263,6 +5264,7 @@ check.mjs — проверки; package.json — команды запуска.
   LONG_INSTRUCTIONS_POST,
   CHATGPT_LOGIN_POST,
   CLAUDE_INSTALL_POST,
+  CHATGPT_FREE_POST,
 ];
 
 export function getBlogPost(slug: string): BlogPost | null {
