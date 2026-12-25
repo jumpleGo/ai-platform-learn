@@ -11,7 +11,7 @@ import { SectionHead } from '@/components/section-head';
 export const metadata: Metadata = {
   title: 'Курсы по работе с ИИ — обучения школы GELATO',
   description:
-    'Программы GELATO под разный уровень: Claude Code с нуля для новичков без опыта, инженерный вайбкодинг для разработчиков и ИИ-мультфильмы. Пройдите тест — подберём подходящую.',
+    'Программы GELATO под разный уровень: Claude Code с нуля для новичков без опыта, инженерный вайбкодинг для разработчиков и ИИ-мультфильмы. Пройдите тест — подберу подходящую.',
   alternates: { canonical: '/courses' },
 };
 
@@ -23,10 +23,10 @@ export default async function CoursesPage() {
     <div className="space-y-20 sm:space-y-24">
       <section className="animate-rise pt-6 sm:pt-10">
         <h1 className="font-heading text-[clamp(2.6rem,7vw,5.25rem)]/[0.98] font-bold tracking-[-0.035em] text-balance text-brand-navy">
-          Наши <TitleAccent>обучения</TitleAccent>
+          <TitleAccent>Обучения</TitleAccent> по&nbsp;ИИ
         </h1>
         <p className="mt-2.5 max-w-2xl text-lg leading-[1.35] text-muted-foreground text-pretty sm:text-xl">
-          Актуальные программы на сегодняшний день. Каждая, включает в себя домашки, разборы и максимальную отдачу нашего преподавателя.
+          Актуальные программы на сегодняшний день. В каждой — домашки, разборы и моя максимальная отдача.
         </p>
       </section>
 

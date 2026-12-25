@@ -104,7 +104,7 @@ export function FreeLessonAfterVideo({ content, materials, ctaHref, fromLanding,
           </h2>
           <p className="mt-4 max-w-xl text-base leading-snug font-medium text-pretty text-brand-charcoal/80 sm:text-lg">
             {isFromVibe
-              ? 'На курсе «Инженерный вайбкодинг» мы превращаем хаос в систему: настроим правила проекта, автотесты, линтеры и покроем задачи агентами.'
+              ? 'Курс «Инженерный вайбкодинг» превращает хаос в систему: вы настроите правила проекта, автотесты, линтеры и покроете задачи агентами.'
               : content.bridgeText}
           </p>
           <div className="mt-6 flex flex-col items-start gap-3">

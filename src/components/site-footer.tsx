@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { Send } from 'lucide-react';
 import { GelatoLogo } from '@/components/gelato-logo';
-import { LEGAL_NAV, navItems, TELEGRAM_CHANNEL, TELEGRAM_DM } from '@/lib/site';
+import { LEGAL_NAV, navItems, TELEGRAM_DM, TELEGRAM_HANDLE } from '@/lib/site';
 import { hasPublishedReels } from '@/lib/reels-availability';
 
-// Подвал по эскизу: разделы сайта, два телеграма (личка и канал школы) и юр. документы.
+// Подвал по эскизу: разделы сайта, личка Эмиля и юр. документы.
 // Фон — тёмно-синий бренда: подвал читается как отдельная плита, а не как
 // продолжение кремовой страницы.
 export async function SiteFooter() {
@@ -60,23 +60,12 @@ export async function SiteFooter() {
                 className="inline-flex items-center gap-2 text-sm text-brand-cream/80 transition-colors hover:text-brand-sky"
               >
                 <Send className="size-3.5 text-brand-sky" aria-hidden />
-                Написать лично
-              </a>
-            </li>
-            <li>
-              <a
-                href={TELEGRAM_CHANNEL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm text-brand-cream/80 transition-colors hover:text-brand-sky"
-              >
-                <Send className="size-3.5 text-brand-sky" aria-hidden />
-                Канал школы
+                Написать лично: {TELEGRAM_HANDLE}
               </a>
             </li>
           </ul>
           <p className="text-xs leading-relaxed text-brand-cream/60">
-            Отвечаем сами, без рассылок и&nbsp;автоответчиков.
+            Отвечаю сам, без рассылок и&nbsp;автоответчиков.
           </p>
         </div>
 

@@ -4,20 +4,19 @@
 
 export const SITE_URL = 'https://gelato.education';
 
-// Личка — сюда ведут все кнопки «написать»: продажи идут через диалог, не через корзину
-export const TELEGRAM_DM = 'https://t.me/gelato_ai';
+// Личка Эмиля — сюда ведут все кнопки «написать»: продажи идут через диалог, не через корзину
+export const TELEGRAM_DM = 'https://t.me/rrotatew';
+// Видимое имя той же лички
+export const TELEGRAM_HANDLE = '@rrotatew';
 // Оплата из-за рубежа и не банковской картой: личка автора, он присылает способ оплаты
 export const FOREIGN_PAYMENT_URL = 'https://t.me/rrotatew';
-// Канал школы: анонсы, бесплатные разборы. Поменять на реальный хендл канала,
-// пока стоит та же ссылка, что и в личку — чтобы не вести в пустоту.
-export const TELEGRAM_CHANNEL = 'https://t.me/gelato_ai';
 // Внутренний лендинг курса вайбкодинга
 export const PROGRAM_URL = '/courses/vibecoding';
 // Лендинг курса для новичков: Claude Code с нуля, без опыта в коде
 export const BEGINNER_URL = '/courses/claude-code-agents';
 
 // Курс-хаб бесплатных материалов: его уроки не продаются, а работают входом
-// в воронку. В витрине «Наши обучения» он не участвует.
+// в воронку. В витрине «Обучения» он не участвует.
 export const FREE_HUB_SLUGS: readonly string[] = ['claude-code'];
 
 export function isFreeHub(course: { slug?: string | null; id: string }): boolean {
@@ -26,11 +25,11 @@ export function isFreeHub(course: { slug?: string | null; id: string }): boolean
 
 export type NavItem = { href: string; label: string };
 
-// Шапка. «О нас» — якорь на главной: рассказ о школе живёт там же, где первый контакт.
+// Шапка. «О школе» — якорь на главной: рассказ о школе живёт там же, где первый контакт.
 export const NAV: readonly NavItem[] = [
-  { href: '/#about', label: 'О нас' },
+  { href: '/#about', label: 'О школе' },
   { href: '/free', label: 'Бесплатные материалы' },
-  { href: '/courses', label: 'Наши обучения' },
+  { href: '/courses', label: 'Обучения' },
   { href: '/reviews', label: 'Отзывы' },
   { href: '/faq', label: 'Вопрос-ответ' },
   { href: '/reels', label: 'Короткие видео' },

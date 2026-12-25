@@ -1,6 +1,6 @@
 export const SITE_URL = 'https://gelato.education';
 export const PROGRAM_URL = '/courses/vibecoding';
-export const TELEGRAM_URL = 'https://t.me/gelato_ai';
+export const TELEGRAM_URL = 'https://t.me/rrotatew';
 
 export type FreeLessonFaq = {
   question: string;
@@ -91,7 +91,7 @@ const LESSONS: Record<number, FreeLessonContent> = {
       'Научитесь объяснять задачу так, чтобы ИИ понял с первого раза.',
     ],
     bridgeTitle: 'Хороший промпт помогает всего один раз',
-    bridgeText: 'Если каждый раз заново рассказывать про проект, качество будет зависеть от удачи. Научим настраивать контекст и правила.',
+    bridgeText: 'Если каждый раз заново рассказывать про проект, качество будет зависеть от удачи. Научу настраивать контекст и правила.',
     ctaLabel: 'Как правильно настроить проект?',
     seoTitle: 'Промпт-инжиниринг простым языком: как объяснить задачу ИИ — GELATO',
     seoDescription: 'Бесплатный урок по промпт-инжинирингу: почему секретного промпта не существует, что на самом деле решает контекст и как объяснить задачу ИИ с первого раза.',
