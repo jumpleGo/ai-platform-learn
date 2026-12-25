@@ -10,6 +10,7 @@ import { LONG_INSTRUCTIONS_POST } from '@/lib/blog-long-instructions';
 import { CHATGPT_LOGIN_POST } from '@/lib/blog-chatgpt-login';
 import { CLAUDE_INSTALL_POST } from '@/lib/blog-claude-install';
 import { CHATGPT_FREE_POST } from '@/lib/blog-chatgpt-free';
+import { SKILL_CHECK_POST } from '@/lib/blog-skill-check';
 
 export type BlogFaq = {
   question: string;
@@ -5265,6 +5266,7 @@ check.mjs — проверки; package.json — команды запуска.
   CHATGPT_LOGIN_POST,
   CLAUDE_INSTALL_POST,
   CHATGPT_FREE_POST,
+  SKILL_CHECK_POST,
 ];
 
 export function getBlogPost(slug: string): BlogPost | null {
