@@ -70,7 +70,7 @@ export function TestimonialCarousel({ quotes }: { quotes: readonly ReviewQuote[]
               aria-label={`Отзыв ${index + 1} из ${quotes.length}`}
               className={`relative flex w-[78%] shrink-0 snap-start flex-col rounded-2xl border-2 border-brand-navy bg-card px-5 pb-5 pt-10 text-lg font-bold leading-relaxed text-brand-navy shadow-[0_4px_0_0_rgba(16,38,71,0.14)] sm:w-[46%] sm:text-xl lg:w-[31%] ${index % 2 === 0 ? 'sm:-rotate-1' : 'sm:rotate-1'}`}
             >
-              <span className="absolute left-5 top-3 font-marker text-5xl leading-none text-brand-navy/50" aria-hidden>“</span>
+              <span className="absolute left-5 top-3 font-marker text-5xl leading-none text-brand-navy" aria-hidden>“</span>
               <span className="flex-1">«{quote.text}»</span>
               {quote.author && (
                 <footer className="mt-4 border-t border-brand-navy/15 pt-3 font-mono text-xs font-medium text-brand-navy/70">

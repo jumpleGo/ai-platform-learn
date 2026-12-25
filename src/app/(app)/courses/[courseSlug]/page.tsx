@@ -615,7 +615,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
               {/* На лендинге для новичков плагины не нужны: они уводят от понятного первого шага. */}
               {!isAgents && (
               <div className="pt-2">
-                <div className="text-xs font-mono font-black uppercase tracking-wider text-brand-navy/60 mb-2.5">
+                <div className="text-xs font-mono font-black uppercase tracking-wider text-brand-navy/70 mb-2.5">
                   Мои opensource инструменты:
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
