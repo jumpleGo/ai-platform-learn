@@ -48,7 +48,7 @@ function oldSnippets(): Snippet[] {
 
 function currentSnippets(): Snippet[] {
   // Read the static export without executing the async home page or its services.
-  const home = readFileSync(new URL('../src/app/gelateria/page.tsx', import.meta.url), 'utf8')
+  const home = readFileSync(new URL('../src/app/(app)/(home)/page.tsx', import.meta.url), 'utf8')
     .split('export const metadata: Metadata = {')[1]?.split('\n};')[0];
   if (!home) throw new Error('Home metadata export is missing');
   const course = getCourseLanding('vibecoding');

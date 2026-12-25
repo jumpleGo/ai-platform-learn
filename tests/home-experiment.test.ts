@@ -13,9 +13,10 @@ describe('A/B главной', () => {
     expect(pickHomeVariant('c0ffee-1234')).toBe(first);
   });
 
-  it('отдаёт сцену всем посетителям при SCENE_SHARE = 1.0', () => {
-    const scene = ids.filter((id) => pickHomeVariant(id) === 'scene').length;
-    expect(scene).toBe(ids.length);
+  // #2306: Эмиль попросил не показывать лендинг гостям, раньше здесь ждали сцену для всех
+  it('отдаёт обычную главную всем посетителям, пока сцена выключена', () => {
+    const classic = ids.filter((id) => pickHomeVariant(id) === 'classic').length;
+    expect(classic).toBe(ids.length);
   });
 
   it('признаёт только известные варианты', () => {

@@ -3,6 +3,7 @@ import { trackCrawlerVisit } from '@/lib/analytics/crawler-visit';
 import {
   HOME_VARIANT_PARAM,
   SCENE_PATH,
+  SCENE_SHARE,
   isHomeVariant,
   pickHomeVariant,
 } from '@/lib/home-experiment';
@@ -62,7 +63,11 @@ export function proxy(req: NextRequest, event?: NextFetchEvent) {
   const asked = searchParams.get(HOME_VARIANT_PARAM);
   const forced = isHomeVariant(asked) ? asked : null;
   const remembered = req.cookies.get(HOME_VARIANT_PARAM)?.value;
-  const variant = forced ?? (isHomeVariant(remembered) ? remembered : pickHomeVariant(valid ?? vid!));
+  // Выключенную сцену (SCENE_SHARE = 0) не возвращают ни параметр, ни старая cookie
+  const sceneOff = SCENE_SHARE <= 0;
+  const variant = sceneOff
+    ? 'classic'
+    : forced ?? (isHomeVariant(remembered) ? remembered : pickHomeVariant(valid ?? vid!));
 
   // Вариант лендинга вайбкода (ступень 2, пары блоков): жребий бросаем здесь, чтобы
   // запомнить его на сутки. Свежий вариант, как и vid, прокидываем в заголовок —
@@ -97,7 +102,10 @@ export function proxy(req: NextRequest, event?: NextFetchEvent) {
   const authed = req.cookies.has('session');
   // сцена — не отдельная страница, а второй вариант главной: адрес остаётся '/'
   const res = pathname.startsWith(SCENE_PATH)
-    ? NextResponse.redirect(new URL(authed ? '/' : `/?${HOME_VARIANT_PARAM}=scene`, req.url))
+    ? sceneOff && !authed
+      // сцена выключена: гость на её адресе видит обычную главную без перехода
+      ? NextResponse.rewrite(new URL(`/${req.nextUrl.search}`, req.url), { request })
+      : NextResponse.redirect(new URL(authed ? '/' : `/?${HOME_VARIANT_PARAM}=scene`, req.url))
     : !isPublic && !authed
       ? NextResponse.redirect(new URL('/login', req.url))
       : pathname === '/' && variant === 'scene' && !authed

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { getPublishedCoursesWithLessons } from '@/lib/db/courses';
@@ -21,6 +22,14 @@ import { StudentLink } from '@/components/student-link';
 import { StudyStreak } from '@/components/study-streak';
 import { nbspDeep } from '@/lib/typography';
 import { hasPublishedReels } from '@/lib/reels-availability';
+
+// Описание говорит, чему тут учат и кого ждут: в выдаче видно именно его
+export const metadata: Metadata = {
+  title: 'GELATO — обучение работе с ИИ: от нуля до своих ИИ-агентов',
+  description:
+    'Онлайн-школа GELATO с бесплатными уроками и личной проверкой домашних работ: Claude Code для новичков, разработка с ИИ и создание мультфильмов.',
+  alternates: { canonical: '/' },
+};
 
 // Лента ролей в хиро — показывает охват, не перечисляя всех в заголовке
 const AUDIENCE = [
