@@ -88,7 +88,6 @@ export default function OfferPage() {
   return (
     <LegalDoc
       title="Публичная оферта"
-      lead="\n"
       sections={SECTIONS}
       other={{ href: '/legal/privacy', label: 'политика конфиденциальности' }}
     />
