@@ -9,6 +9,7 @@ import {
 } from '@/lib/home-experiment';
 import { parseTestRub } from '@/lib/payments/tariffs';
 import { BLOG_POSTS } from '@/lib/blog';
+import { hasBlogMarkdown } from '@/lib/blog-markdown';
 import {
   LANDING_PAIRS_COOKIE,
   LANDING_PAIRS_TTL,
@@ -40,6 +41,14 @@ export function proxy(req: NextRequest, event?: NextFetchEvent) {
   const { pathname, searchParams } = req.nextUrl;
   trackCrawlerVisit(req, event);
   const blogSlug = /^\/blog\/([^/]+)\/?$/.exec(pathname)?.[1];
+  // Текстовая версия статьи: на маршрут её переводит rewrites в next.config.ts. Рерайт отсюда
+  // прошёл бы через proxy второй раз и удвоил crawler_visit. Остальным .md отвечаем 404 сразу,
+  // без рерайта на список статей: в нём код ответа может потеряться
+  if (blogSlug?.endsWith('.md')) {
+    return hasBlogMarkdown(blogSlug.slice(0, -3))
+      ? NextResponse.next()
+      : new NextResponse('Not found', { status: 404 });
+  }
   if (blogSlug && !BLOG_SLUGS.has(blogSlug)) {
     // человеку показываем список статей, роботу — код 404
     return NextResponse.rewrite(new URL('/blog', req.url), { status: 404 });
