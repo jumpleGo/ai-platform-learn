@@ -31,7 +31,7 @@
     /* Абсолютный финал выходит ниже рисованного полотна. Запас в vw, а не в
        rem: он должен расти вместе с полотном, иначе на узком экране кнопка
        упирается в край зелёного. */
-    padding-bottom: 61.5vw;
+    padding-bottom: 71vw;
     background: #324f3d;
   }
 
@@ -112,6 +112,10 @@
   --plate-tone: var(--color-brand-red);
 }
 
+.scene-results {
+  --plate-tone: var(--color-brand-green);
+}
+
 .scene-side-note {
   --plate-tone: var(--color-brand-sky);
 }
@@ -123,6 +127,7 @@
 /* Компактные карточки вокруг таксы: оставляем больше воздуха иллюстрации. */
 .scene-project,
 .scene-pains-copy,
+.scene-results,
 .scene-side-note {
   padding: 1.35cqw 1.55cqw;
   border-radius: 1cqw;
@@ -414,16 +419,24 @@
   font-size: clamp(0.8rem, 1.25cqw, 1.3rem);
 }
 
+/* Кнопка покупки — единственная залитая красным: её видно и на кремовой плашке,
+   и на тёмных горах, и спутать её с другими ссылками нельзя. */
 .scene-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 0.72em 1.5em;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.72em 2em;
+  border: 2px solid var(--navy);
   border-radius: 999px;
-  font-weight: 500;
-  border: 1.5px solid transparent;
+  background: var(--red);
+  color: #fff;
+  font-size: clamp(1rem, 1.35cqw, 1.45rem);
+  font-weight: 700;
   text-shadow: none;
-  transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+  box-shadow: 0 0.22cqw 0 var(--navy);
+  transition: transform 0.25s ease, background-color 0.25s ease;
 }
 
 .scene-btn-label {
@@ -481,11 +494,113 @@
 
 .scene-btn:hover {
   transform: translateY(-0.15em);
+  background: color-mix(in oklab, var(--red) 88%, black);
 }
 
 .scene-btn--ghost:hover {
   border-color: var(--cream);
   background: rgba(253, 252, 238, 0.12);
+}
+
+/* ── первый экран: товар, цена, кнопка ───────────────────────────────────── */
+
+/* Плашка почти непрозрачная и стоит поверх маркизы: текст первого экрана
+   не должен зависеть от рисунка под ним. */
+.scene-copy.scene-hero[data-plate] {
+  padding: 1.8cqw 2.2cqw;
+  background: var(--cream);
+}
+
+.scene-hero-school {
+  font-size: clamp(0.85rem, 1.15cqw, 1.2rem);
+  font-weight: 700;
+  color: var(--red);
+}
+
+.scene-hero .scene-title {
+  margin-top: 0.15em;
+  color: var(--navy);
+}
+
+.scene-hero .scene-note {
+  margin-top: 0.55em;
+}
+
+.scene-product {
+  margin-top: 1.1cqw;
+  padding-top: 1cqw;
+  border-top: 1px solid color-mix(in oklab, var(--navy) 25%, transparent);
+}
+
+.scene-product-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.1em 1em;
+}
+
+.scene-price {
+  font-size: clamp(1.1rem, 1.85cqw, 1.9rem);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.scene-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5cqw 1.2cqw;
+  margin-top: 1.2cqw;
+}
+
+.scene-btn-note {
+  flex: 1 1 9em;
+  font-size: clamp(0.8rem, 1cqw, 1.05rem);
+  line-height: 1.3;
+}
+
+/* Второе действие тише первого: просто подчёркнутая ссылка */
+.scene-free-link {
+  display: inline-flex;
+  flex-basis: 100%;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: clamp(0.9rem, 1.15cqw, 1.2rem);
+  font-weight: 600;
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.scene-free-link:hover {
+  color: var(--red);
+}
+
+/* ── списки на плашках ───────────────────────────────────────────────────── */
+
+.scene-list {
+  display: grid;
+  gap: 0.4em;
+  margin-top: 0.6em;
+  padding-left: 1.2em;
+  list-style: disc;
+  font-weight: 500;
+  font-size: clamp(0.85rem, 1.25cqw, 1.3rem);
+  line-height: 1.4;
+}
+
+.scene-list li::marker {
+  color: var(--red);
+}
+
+.scene-list--steps {
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+
+.scene-list--steps li::marker {
+  font-weight: 700;
 }
 
 /* ── вывеска-наклейка на маркизе ─────────────────────────────────────────── */
@@ -934,11 +1049,6 @@
   background: rgba(16, 38, 71, 0.09);
 }
 
-.scene-nav a:last-child {
-  background: var(--navy);
-  color: var(--cream);
-}
-
 /* учебный набор — лимонная кнопка с лимоном */
 .scene-nav a.scene-nav-student {
   display: inline-flex;
@@ -1056,6 +1166,14 @@
   }
 }
 
+/* Планшет: колонка справа от окна слишком узкая, плашка первого экрана шире */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .scene-copy.scene-hero {
+    left: 6.5%;
+    top: 3.6%;
+  }
+}
+
 /* ── Узкий экран: мобильная раскадровка ──────────────────────────────────────
    Один блок на всю мобильную версию: и шкала типов, и позиции. Раньше их было
    четыре, они переопределяли друг друга фиксированными rem — и на маленьком
@@ -1075,20 +1193,21 @@
 @media (max-width: 700px) {
   /* ── шкала типов ── */
   .scene-title {
-    font-size: 3.2cqw;
+    font-size: 3.4cqw;
     line-height: 1.1;
   }
 
   .scene-note,
   .scene-card-note,
   .scene-pains,
-  .scene-kicker {
-    font-size: 1.95cqw;
-    line-height: 1.42;
+  .scene-kicker,
+  .scene-list {
+    font-size: 2.3cqw;
+    line-height: 1.38;
   }
 
   .scene-card-title {
-    font-size: 2.45cqw;
+    font-size: 2.8cqw;
     line-height: 1.14;
   }
 
@@ -1104,7 +1223,7 @@
   .scene-project .scene-title,
   .scene-pains-copy .scene-title,
   .scene-water-copy .scene-title {
-    font-size: 3cqw;
+    font-size: 3.4cqw;
     line-height: 1.1;
   }
 
@@ -1114,12 +1233,12 @@
   .scene-side-note .scene-card-note,
   .scene-water-copy .scene-note,
   .scene-wall-cards .scene-card-note {
-    font-size: 1.95cqw;
-    line-height: 1.42;
+    font-size: 2.3cqw;
+    line-height: 1.38;
   }
 
   .scene-side-note .scene-card-title {
-    font-size: 2.45cqw;
+    font-size: 2.8cqw;
     line-height: 1.14;
   }
 
@@ -1131,8 +1250,8 @@
   }
 
   .scene-copy[data-plate] {
-    padding: 1.5cqw 1.9cqw;
-    border-radius: 1.1cqw;
+    padding: 1.8cqw 2.2cqw;
+    border-radius: 1.6cqw;
   }
 
   /* Безопасная зона: 23.75% широкого полотна — это ~16 px от края экрана
@@ -1142,14 +1261,11 @@
     right: 23.75%;
   }
 
-  /* ── первый экран: портрет слева, текст на свободной стене справа ──
-     Выше рисованной точки: между маркизой и окном стены хватает, а ниже
-     начинаются карточки на фасаде. */
-  .scene-copy.scene-hero {
-    top: 6.1%;
-    left: 44.5%;
-    right: 23.75%;
-    text-shadow: none;
+  /* ── первый экран: плашка во всю безопасную ширину сразу под вывеской ──
+     Целиком помещается в 640 px высоты уже при ширине 360 px. */
+  .scene-copy.scene-hero[data-plate] {
+    top: 3.9%;
+    padding: 2cqw 2.4cqw 1cqw;
   }
 
   .scene-hero .scene-eyebrow {
@@ -1159,12 +1275,41 @@
   }
 
   .scene-hero .scene-title {
-    font-size: 3cqw;
+    font-size: 4.3cqw;
     line-height: 1.06;
   }
 
   .scene-hero .scene-note {
-    font-size: 1.95cqw;
+    font-size: 2.3cqw;
+  }
+
+  .scene-hero-school {
+    font-size: 2.2cqw;
+  }
+
+  .scene-product {
+    margin-top: 1.5cqw;
+    padding-top: 1.4cqw;
+  }
+
+  .scene-price {
+    font-size: 3cqw;
+  }
+
+  .scene-hero-actions {
+    gap: 0.6cqw;
+    margin-top: 1.6cqw;
+  }
+
+  .scene-btn-note {
+    flex-basis: 100%;
+    font-size: 2.1cqw;
+    text-align: center;
+  }
+
+  .scene-free-link {
+    justify-content: center;
+    font-size: 2.4cqw;
   }
 
   .scene-hero-cta {
@@ -1173,7 +1318,9 @@
 
   /* ── карточки на фасаде ── */
   .scene-copy.scene-wall-cards {
-    top: 16.06%;
+    top: 22%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.8cqw;
   }
 
   .scene-cards {
@@ -1184,30 +1331,24 @@
   .scene-wall-cards > div {
     min-height: 0;
     justify-content: flex-start;
-    padding: 1.7cqw;
-  }
-
-  .scene-wall-cards .scene-card-note {
-    font-size: 1.85cqw;
-    line-height: 1.36;
+    padding: 1.8cqw 2.2cqw;
   }
 
   /* ── двор: карточки колонкой слева, справа стол с Эмилем ── */
   .scene-copy.scene-yard-cards {
-    top: 31.1%;
+    top: 35.9%;
     display: block;
   }
 
+  /* Правее 80% ширины — портрет Эмиля, карточки его не закрывают */
   .scene-yard-card {
-    width: 62%;
-    padding: 2cqw;
+    width: 80%;
+    padding: 1.8cqw 2.2cqw;
   }
 
-  /* Отступ большой намеренно: в разрыв между карточками встаёт облачко
-     «Ciao! Это я — Эмиль» рядом с портретом. */
   .scene-yard-card--emil {
-    width: 64%;
-    margin: 9cqw 0 0;
+    width: 62%;
+    margin: 2cqw 0 0;
   }
 
   /* ── арка входа ── */
@@ -1228,7 +1369,7 @@
 
   /* ── домашки на брусчатке ── */
   .scene-copy.scene-project {
-    top: 49.4%;
+    top: 63.8%;
   }
 
   .scene-project-expert {
@@ -1309,6 +1450,12 @@
     display: initial;
   }
 
+  .scene-copy.scene-results {
+    top: 73.2%;
+    /* кораблик проплывает за плашкой, а не по тексту */
+    z-index: 1;
+  }
+
   /* ── море и горы ── */
   .scene-boat {
     margin-left: 17cqw;
@@ -1316,7 +1463,7 @@
   }
 
   .scene-copy.scene-side-note {
-    top: 86%;
+    top: 87%;
   }
 
   .scene-copy.scene-water-copy {
@@ -1339,7 +1486,7 @@
   /* Финал уходит ниже полотна — на зелёный запас .scene, чтобы кнопка стояла
      на чистом фоне, а не на изломе гор. */
   .scene-finale[data-reveal] {
-    top: 100.8% !important;
+    top: 99% !important;
     left: 23.75%;
     right: 23.75%;
   }
@@ -1349,23 +1496,25 @@
   }
 
   .scene-actions {
-    display: grid;
-    margin-top: 2.6cqw;
+    margin-top: 1.8cqw;
     gap: 1.4cqw;
     font-size: 2cqw;
   }
 
+  /* Кнопка — исключение из правила «ни одного rem на полотне»: тач-таргет
+     должен оставаться не ниже 48 px и на 320 px */
   .scene-btn {
     justify-content: center;
     width: 100%;
-    padding: 0.7em 1em;
+    padding: 0.5em 1em;
+    font-size: max(1rem, 2.6cqw);
   }
 
   .scene-legal {
-    top: 106.6% !important;
+    top: 104.8% !important;
     left: 21.4%;
     right: 21.4%;
-    font-size: 1.7cqw;
+    font-size: 2cqw;
   }
 
   /* ── наклейки и облачка ── */

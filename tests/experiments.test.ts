@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { EXPERIMENTS, getExperiment, pickVariant, type Experiment } from '../src/lib/experiments';
 import GelateriaPage from '../src/app/gelateria/page';
 import { GelateriaScene } from '../src/components/scene/gelateria-scene';
+import { ExperimentExposure } from '../src/components/experiment-exposure';
 import {
   AGENTS_LANDING_BLOCKS,
   VIBE_GUEST_BLOCKS,
@@ -89,28 +90,33 @@ describe('Остановка A/B по задачам #152 и #2105', () => {
 const runningHomeOffer = { ...EXPERIMENTS.homeOffer, status: 'running' as const };
 
 describe('Главная после закрытия home_offer (#2105)', () => {
-  async function sceneOffer(cookies: Record<string, string>) {
+  // Вариант уходит в аналитику, а сцена у всех одна: товар и цена от варианта не зависят (#2276)
+  async function home(cookies: Record<string, string>) {
     cookieJar.clear();
     for (const [name, value] of Object.entries(cookies)) cookieJar.set(name, value);
     const page = await GelateriaPage({ searchParams: Promise.resolve({}) });
-    const children = React.Children.toArray(page.props.children) as React.ReactElement<{ offer: unknown }>[];
+    const children = React.Children.toArray(page.props.children) as React.ReactElement<{ course?: unknown; variant?: string }>[];
     const scene = children.find((child) => child.type === GelateriaScene);
     expect(scene).toBeDefined();
-    return scene!.props.offer;
+    const exposure = children.find((child) => child.type === ExperimentExposure);
+    return { variant: exposure!.props.variant, course: scene!.props.course };
   }
 
   it('новый посетитель получает control', async () => {
-    expect(await sceneOffer({})).toBeNull();
-    expect(await sceneOffer({ vid: 'new-visitor' })).toBeNull();
+    const first = await home({});
+    expect(first.variant).toBe('control');
+    expect(first.course).toBeTruthy();
+    expect(await home({ vid: 'new-visitor' })).toEqual(first);
   });
 
   it('посетитель с сохранённым offer получает control', async () => {
     // Вариант закреплён за cookie vid: берём тех, кому до закрытия показывали offer
     const saved = visitors.filter((visitor) => pickVariant(runningHomeOffer, visitor) === 'offer').slice(0, 20);
     expect(saved).toHaveLength(20);
+    const first = await home({});
     for (const vid of saved) {
       expect(pickVariant(EXPERIMENTS.homeOffer, vid)).toBe('control');
-      expect(await sceneOffer({ vid })).toBeNull();
+      expect(await home({ vid })).toEqual(first);
     }
   });
 });

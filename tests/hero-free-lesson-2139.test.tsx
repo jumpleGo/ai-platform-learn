@@ -13,7 +13,6 @@ vi.mock('@/lib/db/courses', () => ({ getPublishedCoursesWithLessons: catalog }))
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
 vi.mock('@/components/home-variant-analytics', () => ({ HomeVariantAnalytics: () => null }));
 vi.mock('@/components/experiment-exposure', () => ({ ExperimentExposure: () => null }));
-vi.mock('@/components/lesson-quiz', () => ({ LessonQuizDialog: () => null }));
 
 const VARIANTS = ['control', 'offer'] as const;
 const LINK_TEXT = 'Бесплатный урок без регистрации';
@@ -46,14 +45,11 @@ async function hero(variant: (typeof VARIANTS)[number]) {
 
 const hrefs = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
 
-function expectOldContent(html: string, variant: (typeof VARIANTS)[number]) {
-  if (variant === 'offer') {
-    expect(html).toMatch(/<button[^>]*>.*Пройти тест за минуту.*<\/button>/);
-    expect(html).toMatch(/<a href="#courses"[^>]*>.*Курсы.*<\/a>/);
-  } else {
-    expect(html).toContain('И вот тогда это происходит...');
-    expect(html).toContain('Листай дальше');
-  }
+// С #2276 первый экран один для всех вариантов: товар и кнопка покупки
+const BUY = '/courses/claude-code-agents#pricing';
+function expectOffer(html: string) {
+  expect(html).toContain('Курсы по ИИ для новичков');
+  expect(html).toMatch(new RegExp(`<a[^>]*href="${BUY}"[^>]*>Купить курс</a>`));
 }
 
 beforeEach(() => {
@@ -65,18 +61,18 @@ describe('Бесплатный урок с первого экрана глав�
     catalog.mockResolvedValue([hub()]);
     const html = await hero(variant);
     const expected = lessonPath('claude-code', 3);
-    expect(hrefs(html).filter((href) => href !== '#courses')).toEqual([expected]);
+    expect(hrefs(html).filter((href) => href !== BUY)).toEqual([expected]);
     expect(html).toMatch(new RegExp(`<a[^>]*href="${expected}"[^>]*>.*${LINK_TEXT}.*</a>`));
-    expectOldContent(html, variant);
+    expectOffer(html);
   });
 
   it.each(VARIANTS)('без бесплатных уроков ссылки нет, остальное на месте (%s)', async (variant) => {
     for (const courses of [[], [hub('paid')]]) {
       catalog.mockResolvedValue(courses);
       const html = await hero(variant);
-      expect(hrefs(html).filter((href) => href !== '#courses')).toEqual([]);
+      expect(hrefs(html).filter((href) => href !== BUY)).toEqual([]);
       expect(html).not.toContain(LINK_TEXT);
-      expectOldContent(html, variant);
+      expectOffer(html);
     }
   });
 
@@ -85,16 +81,17 @@ describe('Бесплатный урок с первого экрана глав�
     catalog.mockRejectedValue(new Error('Firestore недоступен'));
     const html = await hero(variant);
     expect(html).not.toContain(LINK_TEXT);
-    expectOldContent(html, variant);
+    expectOffer(html);
     expect(log).toHaveBeenCalledOnce();
     log.mockRestore();
   });
 
-  it.each(VARIANTS)('ссылка видна до скролла: она стоит раньше скрытого блока data-reveal (%s)', async (variant) => {
+  it.each(VARIANTS)('ссылка видна до скролла: на первом экране нет скрытых блоков data-reveal (%s)', async (variant) => {
     catalog.mockResolvedValue([hub()]);
     const html = await hero(variant);
     expect(html.indexOf(LINK_TEXT)).toBeGreaterThan(-1);
-    expect(html.indexOf('data-reveal')).toBeGreaterThan(html.indexOf(LINK_TEXT));
+    // срез hero() кончается внутри открывающего тега следующего блока
+    expect(html).not.toContain('data-reveal');
   });
 
   it('обещание «без регистрации» верно: бесплатный урок открыт гостю', () => {
