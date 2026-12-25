@@ -23,6 +23,11 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // текстовые версии статей (#2321): какие слаги открыты, решает src/lib/blog-markdown.ts,
+  // остальные адреса .md отбивает кодом 404 src/proxy.ts ещё до этого правила
+  async rewrites() {
+    return [{ source: '/blog/:slug([^/]+)\\.md', destination: '/blog/:slug/markdown' }];
+  },
   // файлы из public/ Next по умолчанию отдаёт без кеша (max-age=0) — сцена
   // весит ~2.7 МБ и без этого качается заново при каждом визите
   async headers() {

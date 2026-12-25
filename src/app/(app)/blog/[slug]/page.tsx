@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, PlayCircle } from 'lucide-react';
 import { BLOG_POSTS, blogPostUrl, getBlogPost, readingMinutes } from '@/lib/blog';
 import { BLOG_ANSWER_BLOCKS } from '@/lib/blog-answer-blocks';
+import { blogMarkdownUrl, hasBlogMarkdown } from '@/lib/blog-markdown';
 import { SITE_URL } from '@/lib/site';
 import { BLOG_CRUMB, breadcrumbNodes, HOME_CRUMB } from '@/lib/breadcrumbs';
 import { Markdown } from '@/components/markdown';
@@ -48,7 +49,10 @@ export async function generateMetadata({ params }: {
   return {
     title: post.seoTitle,
     description: post.seoDescription,
-    alternates: { canonical },
+    alternates: {
+      canonical,
+      ...(hasBlogMarkdown(post.slug) && { types: { 'text/markdown': blogMarkdownUrl(post.slug) } }),
+    },
     openGraph: {
       type: 'article',
       url: canonical,
