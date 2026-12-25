@@ -391,8 +391,8 @@ export default async function CourseLandingPage({ params, searchParams }: {
             </p>
 
             {landing.offer && !cont && (
-              <div className="mt-6 flex w-fit flex-col gap-2.5 rounded-2xl border-2 border-brand-navy/15 bg-brand-yellow p-4 sm:flex-row sm:items-center sm:gap-3.5">
-                <span className="font-marker text-3xl leading-none text-brand-red shrink-0">{landing.offer.badge}</span>
+              <div className="mt-6 flex w-fit flex-col gap-2.5 rounded-2xl border-2 border-brand-navy/15 bg-card p-4 sm:flex-row sm:items-center sm:gap-3.5">
+                <span className="font-marker text-3xl leading-none text-brand-navy shrink-0">{landing.offer.badge}</span>
                 {/* Таймер спеццены здесь не показываем: цены в хиро нет, отсчёт без неё давит,
                     а не помогает. Он стоит рядом с ценой в блоке форматов. */}
                 <span className="max-w-md text-sm leading-snug font-medium text-brand-charcoal/85 text-pretty whitespace-pre-line">
@@ -571,7 +571,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
               </div>
               <div className="flex flex-col sm:items-center">
                 <span className="font-marker text-xl sm:text-2xl text-brand-navy leading-none">Эмиль</span>
-                <span className="mt-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-brand-forest">
+                <span className="mt-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-brand-navy">
                   Ваш личный репетитор
                 </span>
                 <div className="mt-2 flex items-center gap-1.5">
@@ -581,7 +581,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 rounded-md border border-brand-navy/20 bg-brand-cream/80 px-2 py-0.5 font-mono text-[10px] font-bold text-brand-navy hover:border-brand-navy/60 transition-colors"
                   >
-                    <Send className="size-2.5 text-brand-forest" />
+                    <Send className="size-2.5 text-brand-navy" />
                     TG
                   </a>
                   <a
@@ -590,7 +590,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 rounded-md border border-brand-navy/20 bg-brand-cream/80 px-2 py-0.5 font-mono text-[10px] font-bold text-brand-navy hover:border-brand-navy/60 transition-colors"
                   >
-                    <ArrowUpRight className="size-2.5 text-brand-forest" />
+                    <ArrowUpRight className="size-2.5 text-brand-navy" />
                     In
                   </a>
                 </div>
@@ -615,7 +615,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
               {/* На лендинге для новичков плагины не нужны: они уводят от понятного первого шага. */}
               {!isAgents && (
               <div className="pt-2">
-                <div className="text-xs font-mono font-black uppercase tracking-wider text-brand-navy/60 mb-2.5">
+                <div className="text-xs font-mono font-black uppercase tracking-wider text-brand-navy/70 mb-2.5">
                   Мои opensource инструменты:
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -640,7 +640,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                       </p>
                     </div>
                     <div className="mt-3 flex items-center gap-1.5">
-                      <span className="inline-flex items-center rounded-md border border-brand-forest/25 bg-brand-forest/10 px-2.5 py-1 font-mono text-xs font-black text-brand-forest sm:text-sm">
+                      <span className="inline-flex items-center rounded-md border border-brand-navy/15 bg-secondary px-2.5 py-1 font-mono text-xs font-black text-brand-navy sm:text-sm">
                         параллельная работа нескольких моделей
                       </span>
                     </div>
@@ -667,7 +667,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                       </p>
                     </div>
                     <div className="mt-3 flex items-center gap-1.5">
-                      <span className="inline-flex items-center rounded-md border border-brand-forest/25 bg-brand-forest/10 px-2.5 py-1 font-mono text-xs font-black text-brand-forest sm:text-sm">
+                      <span className="inline-flex items-center rounded-md border border-brand-navy/15 bg-secondary px-2.5 py-1 font-mono text-xs font-black text-brand-navy sm:text-sm">
                         сложные решения
                       </span>
                     </div>
@@ -706,19 +706,11 @@ export default async function CourseLandingPage({ params, searchParams }: {
                     {/* Кривенькая маркерная надпись «killer» над карточкой */}
                     <DoodleWord
                       text="killer"
-                      color="#1B449C"
+                      color="var(--color-brand-navy)"
                       className="z-20 -top-4 right-6 text-xl -rotate-6 sm:-top-5 sm:right-8 sm:text-2xl"
                     />
 
-                    <div className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border-2 border-brand-navy bg-[#F0F5FC] p-6 sm:p-8 shadow-[0_6px_0_0_rgba(16,38,71,0.12)] transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_0_0_rgba(16,38,71,0.18)]">
-                      {/* Верхняя фирменная сине-белая полоска (шезлонг / тельняшка) */}
-                      <div
-                        className="absolute top-0 left-0 right-0 h-3.5 border-b-2 border-brand-navy/25"
-                        style={{
-                          backgroundImage: 'repeating-linear-gradient(90deg, #1B449C 0px, #1B449C 16px, #F0F5FC 16px, #F0F5FC 32px)',
-                        }}
-                      />
-
+                    <div className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border-2 border-brand-navy bg-card p-6 sm:p-8 shadow-[0_6px_0_0_rgba(16,38,71,0.12)] transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_0_0_rgba(16,38,71,0.18)]">
                       <div className="pt-2">
                         <div className="flex items-start justify-between gap-4 border-b-2 border-brand-navy/15 pb-4">
                           <h3 className="font-heading text-2xl font-black leading-tight text-brand-navy sm:text-3xl">
@@ -731,7 +723,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                         <div className="mt-4 text-lg font-bold leading-relaxed text-brand-navy/90 text-pretty sm:text-xl">
                           <RichText text={item.note} />
                         </div>
-                        {/* В выделенной карточке логотипы не показываем: полоска сверху уже акцент */}
+                        {/* В выделенной карточке логотипы не показываем: надпись и плотная рамка уже акцент */}
                       </div>
                     </div>
                   </div>
@@ -748,7 +740,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                       <h3 className="font-heading text-2xl font-black leading-tight text-brand-navy sm:text-3xl">
                         {item.title}
                       </h3>
-                      <span className="font-marker text-3xl sm:text-4xl leading-none text-brand-forest shrink-0">
+                      <span className="font-marker text-3xl sm:text-4xl leading-none text-brand-navy shrink-0">
                         0{idx + 1}
                       </span>
                     </div>
@@ -768,7 +760,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
 
           {/* Промежуточный сочный CTA после результатов */}
           {!cont && !isAgents && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border-2 border-brand-navy/15 bg-brand-forest/10 p-5 sm:p-6">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border-2 border-brand-navy/15 bg-secondary p-5 sm:p-6">
               <div>
                 <h4 className="font-heading text-lg font-extrabold text-brand-navy">
                   Хотите так настроить свой проект под ИИ?
@@ -800,15 +792,15 @@ export default async function CourseLandingPage({ params, searchParams }: {
               title="Что может быть на выходе"
               accent="на выходе"
             />
-            <div className="hidden w-fit grid-cols-[auto_8.5rem] items-center gap-3 border-l-4 border-brand-yellow pl-4 sm:grid sm:justify-self-end">
-              <span className="font-marker text-6xl leading-none text-brand-red sm:text-7xl">99+</span>
+            <div className="hidden w-fit grid-cols-[auto_8.5rem] items-center gap-3 border-l-4 border-brand-navy/20 pl-4 sm:grid sm:justify-self-end">
+              <span className="font-marker text-6xl leading-none text-brand-navy sm:text-7xl">99+</span>
               <span className="text-base font-bold leading-tight text-brand-navy sm:text-lg">других идей под вашу работу</span>
             </div>
           </div>
           <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
             {landing.examples.map((item, idx) => (
               <article key={item.title} className="flex gap-5 border-t-2 border-brand-navy/12 pt-5">
-                <span className="font-marker text-5xl leading-none text-brand-forest sm:text-6xl">0{idx + 1}</span>
+                <span className="font-marker text-5xl leading-none text-brand-navy sm:text-6xl">0{idx + 1}</span>
                 <div className="min-w-0 wrap-anywhere">
                   <h3 className="font-heading text-2xl font-black leading-tight text-brand-navy sm:text-3xl">{item.title}</h3>
                   <div className="mt-2 text-lg font-medium leading-relaxed text-brand-charcoal/90 sm:text-xl">
@@ -818,22 +810,22 @@ export default async function CourseLandingPage({ params, searchParams }: {
               </article>
             ))}
           </div>
-          <div className="grid w-fit grid-cols-[auto_8.5rem] items-center gap-3 border-l-4 border-brand-yellow pl-4 sm:hidden">
-            <span className="font-marker text-6xl leading-none text-brand-red">99+</span>
+          <div className="grid w-fit grid-cols-[auto_8.5rem] items-center gap-3 border-l-4 border-brand-navy/20 pl-4 sm:hidden">
+            <span className="font-marker text-6xl leading-none text-brand-navy">99+</span>
             <span className="text-base font-bold leading-tight text-brand-navy">других идей под вашу работу</span>
           </div>
         </section>
       )}
 
       {landing.testimonial && showsAgents('testimonials') && (
-        <section id="testimonials" className="animate-rise relative isolate scroll-mt-24 overflow-visible rounded-3xl border-2 border-brand-navy bg-brand-yellow p-6 shadow-[0_7px_0_0_rgba(16,38,71,0.18)] sm:p-8">
+        <section id="testimonials" className="animate-rise relative isolate scroll-mt-24 overflow-visible rounded-3xl border-2 border-brand-navy bg-secondary p-6 shadow-[0_7px_0_0_rgba(16,38,71,0.18)] sm:p-8">
           <DoodleWord
             text={landing.testimonial.label}
-            color="var(--color-brand-red)"
+            color="var(--color-brand-navy)"
             className="z-50 -top-5 right-5 text-xl -rotate-6 sm:right-9 sm:text-2xl"
           />
           <div className="max-w-3xl border-b-2 border-brand-navy/20 pb-6">
-            <p className="font-mono text-xs font-black uppercase tracking-wider text-brand-red">
+            <p className="font-mono text-xs font-black uppercase tracking-wider text-brand-navy">
               Отзывы
             </p>
             <h2 className="mt-2 font-heading text-3xl font-black leading-none text-brand-navy sm:text-5xl">
@@ -849,7 +841,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
           <div className="mt-6 flex justify-center">
             <Link
               href="/reviews"
-              className="font-mono text-sm font-bold text-brand-navy underline underline-offset-4 hover:text-brand-red"
+              className="font-mono text-sm font-bold text-brand-navy underline underline-offset-4 hover:text-foreground"
             >
               Все отзывы учеников →
             </Link>
@@ -879,7 +871,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
             {landing.scenarios.map((scenario, idx) => (
               <article key={scenario.before} className="rounded-3xl border-2 border-brand-navy/15 bg-card p-5 shadow-[0_4px_0_0_rgba(16,38,71,0.06)] sm:p-7">
                 <div className="mb-5 flex items-center gap-3 border-b-2 border-brand-navy/10 pb-4">
-                  <span className="font-marker text-4xl leading-none text-brand-red">0{idx + 1}</span>
+                  <span className="font-marker text-4xl leading-none text-brand-navy">0{idx + 1}</span>
                   <h3 className="font-heading text-xl font-black text-brand-navy sm:text-2xl">Один законченный рабочий цикл</h3>
                 </div>
                 <div className="grid gap-5 md:grid-cols-3 md:divide-x-2 md:divide-brand-navy/10">
@@ -889,12 +881,12 @@ export default async function CourseLandingPage({ params, searchParams }: {
                     ['На выходе', scenario.after],
                   ].map(([label, value]) => (
                     <div key={label} className="md:px-5 md:first:pl-0 md:last:pr-0">
-                      <p className="font-mono text-sm font-black uppercase tracking-wider text-brand-forest">{label}</p>
+                      <p className="font-mono text-sm font-black uppercase tracking-wider text-brand-navy">{label}</p>
                       <p className="mt-2 text-lg font-medium leading-relaxed text-brand-charcoal sm:text-xl">{value}</p>
                     </div>
                   ))}
                 </div>
-                <p className="mt-5 border-l-4 border-brand-yellow px-4 py-2 text-base font-bold leading-relaxed text-brand-navy sm:text-lg">
+                <p className="mt-5 border-l-4 border-brand-navy/20 px-4 py-2 text-base font-bold leading-relaxed text-brand-navy sm:text-lg">
                   Контроль человека: {scenario.control}
                 </p>
               </article>
@@ -911,7 +903,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
           <ul className="divide-y-2 divide-dashed divide-brand-navy/10 rounded-2xl border-2 border-brand-navy bg-card px-4 py-1 shadow-[0_5px_0_0_rgba(16,38,71,0.12)] sm:grid sm:grid-cols-2 sm:gap-x-8 sm:divide-y-0 sm:px-6 sm:py-4">
             {landing.audience.map((item) => (
               <li key={item.title} className="flex gap-3 py-3.5 sm:py-3">
-                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-forest/15 text-brand-forest">
+                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-brand-navy">
                   <Check className="size-3.5" aria-hidden strokeWidth={3} />
                 </span>
                 <span className="min-w-0">
@@ -949,37 +941,28 @@ export default async function CourseLandingPage({ params, searchParams }: {
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-5">
             {landing.audience.map((item, idx) => {
               // Две выделенные карточки — вайбкодеры и разработчики — стоят рядом в первом ряду,
-              // у каждой своя полоска и маркерная надпись
+              // у каждой своя маркерная надпись и плотная рамка
               const title = item.title.toLowerCase();
-              const accent = isVibe
+              const doodle = isVibe
                 ? title.includes('вайбкодер') || idx === 0
-                  ? { doodle: 'vibe', color: '#C2410C', bg: '#FFF1E8' }
+                  ? 'vibe'
                   : title.includes('разработчик') || idx === 1
-                    ? { doodle: 'JS, PHP', color: '#1F6E43', bg: '#EDF6F0' }
+                    ? 'JS, PHP'
                     : null
                 : null;
 
-              if (accent) {
+              if (doodle) {
                 return (
                   <div key={item.title} className="relative">
                     <DoodleWord
-                      text={accent.doodle}
-                      color={accent.color}
+                      text={doodle}
+                      color="var(--color-brand-navy)"
                       className="z-20 -top-4 right-6 text-xl -rotate-6 sm:-top-5 sm:right-8 sm:text-2xl"
                     />
 
                     <div
-                      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border-2 border-brand-navy px-4 py-3.5 shadow-[0_6px_0_0_rgba(16,38,71,0.12)] sm:p-7 transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_0_0_rgba(16,38,71,0.18)]"
-                      style={{ backgroundColor: accent.bg }}
+                      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border-2 border-brand-navy bg-card px-4 py-3.5 shadow-[0_6px_0_0_rgba(16,38,71,0.12)] sm:p-7 transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_0_0_rgba(16,38,71,0.18)]"
                     >
-                      {/* Верхняя фирменная полоска с пляжного зонтика в цвете карточки */}
-                      <div
-                        className="absolute top-0 left-0 right-0 h-3.5 border-b-2 border-brand-navy/25"
-                        style={{
-                          backgroundImage: `repeating-linear-gradient(90deg, ${accent.color} 0px, ${accent.color} 16px, ${accent.bg} 16px, ${accent.bg} 32px)`,
-                        }}
-                      />
-
                       <div className="pt-2">
                         <div className="flex items-center justify-between border-b-2 border-brand-navy/15 pb-2.5 sm:pb-3.5">
                           <h3 className="font-heading text-lg font-black text-brand-navy sm:text-2xl">
@@ -1008,7 +991,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                       <h3 className="font-heading text-lg font-black text-brand-navy sm:text-3xl">
                         {item.title}
                       </h3>
-                      <span className="font-marker text-2xl leading-none text-brand-forest sm:text-3xl">
+                      <span className="font-marker text-2xl leading-none text-brand-navy sm:text-3xl">
                         0{idx + 1}
                       </span>
                     </div>
@@ -1052,7 +1035,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                       key={item.label}
                       className="flex flex-col rounded-2xl border-2 border-brand-navy bg-card p-4 shadow-[0_4px_0_0_rgba(16,38,71,0.12)] sm:p-5"
                     >
-                      <span className="flex size-9 items-center justify-center rounded-xl bg-brand-yellow text-brand-navy sm:size-10">
+                      <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-brand-navy sm:size-10">
                         <Icon className="size-5" aria-hidden />
                       </span>
                       <span className="mt-3 font-heading text-lg font-black leading-none text-brand-navy sm:text-xl">
@@ -1069,13 +1052,13 @@ export default async function CourseLandingPage({ params, searchParams }: {
             {landing.requirements.filter((item) => isGiftLabel(item.label)).map((item) => (
               <div
                 key={item.label}
-                className="flex items-center gap-3 rounded-2xl border-2 border-brand-navy bg-brand-yellow px-4 py-3.5 shadow-[0_4px_0_0_rgba(16,38,71,0.12)] sm:gap-4 sm:px-6 sm:py-4"
+                className="flex items-center gap-3 rounded-2xl border-2 border-brand-navy bg-secondary px-4 py-3.5 shadow-[0_4px_0_0_rgba(16,38,71,0.12)] sm:gap-4 sm:px-6 sm:py-4"
               >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-brand-navy/20 bg-brand-cream text-brand-red sm:size-10">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-brand-navy/20 bg-brand-cream text-brand-navy sm:size-10">
                   <Gift className="size-5" aria-hidden />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-mono text-xs font-black uppercase tracking-wider text-brand-red">{item.label}</span>
+                  <span className="block font-mono text-xs font-black uppercase tracking-wider text-brand-navy">{item.label}</span>
                   <span className="mt-0.5 block font-heading text-base font-black leading-snug text-brand-navy sm:text-xl">{item.value}</span>
                 </span>
               </div>
@@ -1091,8 +1074,8 @@ export default async function CourseLandingPage({ params, searchParams }: {
             {landing.requirements.map((item) => {
               const isGift = isGiftLabel(item.label);
               return (
-              <div key={item.label} className={`grid gap-0.5 py-2.5 sm:grid-cols-[10rem_1fr] sm:items-baseline sm:gap-8 sm:py-5 ${isGift ? 'my-1.5 rounded-2xl bg-brand-yellow px-4 sm:my-2 sm:px-6' : ''}`}>
-                <dt className={`font-mono text-xs font-black uppercase tracking-wider sm:text-sm ${isGift ? 'text-brand-red' : 'text-brand-navy/55'}`}>{item.label}</dt>
+              <div key={item.label} className={`grid gap-0.5 py-2.5 sm:grid-cols-[10rem_1fr] sm:items-baseline sm:gap-8 sm:py-5 ${isGift ? 'my-1.5 rounded-2xl bg-secondary px-4 sm:my-2 sm:px-6' : ''}`}>
+                <dt className={`font-mono text-xs font-black uppercase tracking-wider sm:text-sm ${isGift ? 'text-brand-navy' : 'text-brand-navy/70'}`}>{item.label}</dt>
                 <dd className="font-heading text-base font-black leading-snug text-brand-navy sm:text-2xl">{item.value}</dd>
               </div>
               );
@@ -1111,7 +1094,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
             <dl className={isAgents ? 'grid border-t-2 border-brand-navy/10 pb-1 pt-6 sm:grid-cols-3 sm:py-7' : 'divide-y-2 divide-dashed divide-brand-navy/10 border-y-2 border-dashed border-brand-navy/10'}>
               {landing.terms.map((t) => (
                 <div key={t.label} className={isAgents ? 'flex flex-col items-center border-t-2 border-brand-navy/10 px-5 py-5 text-center first:border-t-0 sm:border-l-2 sm:border-t-0 sm:py-1 sm:first:border-l-0' : 'grid grid-cols-1 gap-x-8 gap-y-1 py-4 sm:grid-cols-[12rem_1fr] sm:items-baseline sm:py-5'}>
-                  <dt className={isAgents ? 'font-marker text-5xl leading-none text-brand-navy sm:text-6xl' : 'font-mono text-xs font-black uppercase tracking-wider text-brand-navy/55 sm:text-sm'}>{t.label}</dt>
+                  <dt className={isAgents ? 'font-marker text-5xl leading-none text-brand-navy sm:text-6xl' : 'font-mono text-xs font-black uppercase tracking-wider text-brand-navy/70 sm:text-sm'}>{t.label}</dt>
                   <dd className={isAgents ? 'mt-2 max-w-64 text-base font-bold leading-snug text-brand-charcoal sm:text-lg' : 'font-heading text-xl font-black leading-snug text-brand-navy text-pretty sm:text-2xl'}>{t.value}</dd>
                 </div>
               ))}
@@ -1128,19 +1111,11 @@ export default async function CourseLandingPage({ params, searchParams }: {
                     {/* Кривенькая маркерная надпись «OMG!» над карточкой */}
                     <DoodleWord
                       text="OMG!"
-                      color="#D4447E"
+                      color="var(--color-brand-navy)"
                       className="z-20 -top-4 right-6 text-xl -rotate-6 sm:-top-5 sm:right-8 sm:text-2xl"
                     />
 
-                    <div className="group relative flex items-start gap-4 overflow-hidden rounded-2xl border-2 border-brand-navy bg-[#FCEDF3] p-5 pt-6 sm:gap-6 sm:p-6 sm:pt-7 shadow-[0_6px_0_0_rgba(16,38,71,0.12)] transition-all hover:shadow-[0_8px_0_0_rgba(16,38,71,0.18)]">
-                      {/* Верхняя фирменная розово-фиолетовая полоска с пляжного зонтика */}
-                      <div
-                        className="absolute top-0 left-0 right-0 h-3.5 border-b-2 border-brand-navy/25"
-                        style={{
-                          backgroundImage: 'repeating-linear-gradient(90deg, #D4447E 0px, #D4447E 16px, #FCEDF3 16px, #FCEDF3 32px)',
-                        }}
-                      />
-
+                    <div className="group relative flex items-start gap-4 overflow-hidden rounded-2xl border-2 border-brand-navy bg-card p-5 pt-6 sm:gap-6 sm:p-6 sm:pt-7 shadow-[0_6px_0_0_rgba(16,38,71,0.12)] transition-all hover:shadow-[0_8px_0_0_rgba(16,38,71,0.18)]">
                       <span className="font-marker text-3xl sm:text-5xl leading-none text-brand-navy shrink-0 mt-0.5">
                         {i + 1}.
                       </span>
@@ -1161,7 +1136,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
 
               return isAgents ? (
                 <article key={item.title} className="grid grid-cols-[4rem_1fr] gap-4 border-t-2 border-brand-navy/10 py-6 sm:grid-cols-[5rem_1fr]">
-                  <span className="font-marker text-5xl leading-none text-brand-forest sm:text-6xl">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="font-marker text-5xl leading-none text-brand-navy sm:text-6xl">{String(i + 1).padStart(2, '0')}</span>
                   <div>
                     <h3 className="font-heading text-xl font-black leading-tight text-brand-navy sm:text-2xl">{item.title.replace(/^\d+\.\s*/, '')}</h3>
                     <div className="mt-2 text-base font-medium leading-relaxed text-brand-charcoal/85 sm:text-lg">
@@ -1174,7 +1149,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                   key={item.title}
                   className="group flex items-start gap-4 rounded-2xl border-2 border-brand-navy/15 bg-card p-5 sm:gap-6 sm:p-6 shadow-xs transition-all hover:border-brand-navy hover:shadow-[0_4px_0_0_rgba(16,38,71,0.08)]"
                 >
-                  <span className="font-marker text-3xl sm:text-5xl leading-none text-brand-forest shrink-0 mt-0.5">
+                  <span className="font-marker text-3xl sm:text-5xl leading-none text-brand-navy shrink-0 mt-0.5">
                     {i + 1}.
                   </span>
                   <div className="min-w-0 flex-1">
@@ -1233,7 +1208,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
             )}
           </>
         )}
-        {/* Бумажная текстура и рамка-тельняшка. С тарифами выше — «не знаешь, какой формат»,
+        {/* Бумажная текстура и тихая рамка. С тарифами выше — «не знаешь, какой формат»,
             без них — прежний оффер с кнопкой, у оплатившего — вход в уроки */}
         <div className="banner-marine-frame grid grid-cols-1 items-center gap-8 overflow-hidden rounded-3xl px-6 py-9 sm:px-10 sm:py-11 md:grid-cols-[1.25fr_0.75fr]">
           <div className="flex flex-col gap-4">
@@ -1306,7 +1281,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
         <section className="animate-rise relative space-y-8">
           <DoodleWord
             text="почему именно мы"
-            color="oklch(0.535 0.1893 28.3)"
+            color="var(--color-brand-navy)"
             className="z-10 -top-4 left-5 text-lg -rotate-6 sm:-top-5 sm:left-9 sm:text-xl"
           />
           <SectionHead
@@ -1320,21 +1295,13 @@ export default async function CourseLandingPage({ params, searchParams }: {
                 return (
                   <div
                     key={item.title}
-                    className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-brand-navy bg-[#FFF6F2] p-6 sm:p-8 shadow-[0_6px_0_0_rgba(16,38,71,0.12)] transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_0_0_rgba(16,38,71,0.18)]"
+                    className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-brand-navy bg-card p-6 sm:p-8 shadow-[0_6px_0_0_rgba(16,38,71,0.12)] transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_0_0_rgba(16,38,71,0.18)]"
                   >
-                    {/* Верхняя фирменная красно-белая полоска тента джелатерии */}
-                    <div
-                      className="absolute top-0 left-0 right-0 h-3.5 border-b-2 border-brand-navy/25"
-                      style={{
-                        backgroundImage: 'repeating-linear-gradient(90deg, #CE3D31 0px, #CE3D31 16px, #FFF6F2 16px, #FFF6F2 32px)',
-                      }}
-                    />
-
                     <div className="pt-3">
                       <div className="flex items-start justify-between gap-4 border-b-2 border-brand-navy/15 pb-4">
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-yellow border-2 border-brand-navy/40 pl-2 pr-3 py-0.5 font-mono text-[11px] font-black uppercase tracking-wider text-brand-navy shadow-2xs">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary border-2 border-brand-navy/40 pl-2 pr-3 py-0.5 font-mono text-[11px] font-black uppercase tracking-wider text-brand-navy shadow-2xs">
                               <Lemon className="size-4 shrink-0 -rotate-12" />
                               Gelato Метод
                             </span>
@@ -1365,7 +1332,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                       <h3 className="font-heading text-xl sm:text-2xl font-black text-brand-navy leading-tight">
                         {item.title}
                       </h3>
-                      <span className="font-marker text-3xl sm:text-4xl leading-none shrink-0 text-brand-forest">
+                      <span className="font-marker text-3xl sm:text-4xl leading-none shrink-0 text-brand-navy">
                         0{idx + 1}
                       </span>
                     </div>
