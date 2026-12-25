@@ -5,16 +5,8 @@ import { nbsp } from '@/lib/typography';
 
 // «Обложка цепляющая» из эскиза: крупная карточка-плитка для витрин бесплатных
 // материалов и обучений. Картинка — фон под текстом: название маркерным шрифтом лежит
-// поверх неё. Обложки есть не у всех, без картинки фоном служит бумажная плашка бренда.
-
-// Цвета плиток идут по кругу: рядом стоящие карточки не повторяются.
-const TONES = [
-  { bg: 'bg-brand-sky', ink: 'text-brand-navy' },
-  { bg: 'bg-brand-yellow', ink: 'text-brand-charcoal' },
-  { bg: 'bg-brand-green', ink: 'text-brand-cream' },
-  { bg: 'bg-brand-red', ink: 'text-brand-cream' },
-  { bg: 'bg-brand-navy', ink: 'text-brand-cream' },
-] as const;
+// поверх неё. Обложки есть не у всех, без картинки фоном служит нейтральная бумажная плашка,
+// одинаковая у всех карточек.
 
 export type CoverCardProps = {
   href: string;
@@ -26,7 +18,7 @@ export type CoverCardProps = {
   imageUrl?: string | null;
   // Стикер в углу обложки: «Бесплатно», «Скоро»
   badge?: string | null;
-  // Индекс в сетке — им выбирается цвет плашки и задержка появления
+  // Индекс в сетке — от него зависит только задержка появления
   index?: number;
   // Соотношение сторон обложки: уроки — как видео, обучения — квадрат
   ratio?: 'video' | 'square' | 'wide';
@@ -50,7 +42,6 @@ export function CoverCard({
   coverCaption,
   meta,
 }: CoverCardProps) {
-  const tone = TONES[index % TONES.length];
   // Что лежит поверх обложки: у обучений — название карточки, у уроков с чистым превью —
   // только своя надпись из админки. На пустой плашке надпись оставляем всегда, иначе
   // карточка выглядит недогруженной
@@ -64,7 +55,7 @@ export function CoverCard({
       <div
         className={`relative overflow-hidden rounded-2xl border border-border shadow-sm transition-all duration-200 group-hover:-translate-y-1 group-hover:border-primary/40 group-hover:shadow-lg motion-reduce:group-hover:translate-y-0 ${
           ratio === 'video' ? 'aspect-video' : ratio === 'wide' ? 'aspect-[4/3]' : 'aspect-square'
-        } ${tone.bg}`}
+        } bg-secondary`}
       >
         {imageUrl ? (
           <>
@@ -83,7 +74,7 @@ export function CoverCard({
             )}
           </>
         ) : (
-          /* бумажная текстура поверх цвета — плашка выглядит печатной, а не залитой */
+          /* бумажная текстура поверх подложки — плашка выглядит печатной, а не залитой */
           <span
             className="pointer-events-none absolute inset-0 bg-[url(/banner-home-paper.webp)] bg-cover bg-center opacity-45 mix-blend-multiply"
             aria-hidden
@@ -95,12 +86,12 @@ export function CoverCard({
               // на картинке текст тёмный с кремовым ореолом: читается без затемнения обложки
               imageUrl
                 ? 'text-brand-navy [text-shadow:0_1px_10px_oklch(0.9881_0.0184_103.4/0.95),0_0_2px_oklch(0.9881_0.0184_103.4)]'
-                : tone.ink
+                : 'text-primary'
             }`}
           >
-            {/* стикер-бейдж лежит в правом углу — метка обрезается, а не уезжает под него */}
+            {/* стикер-бейдж лежит в правом углу — метка переносится, а не уезжает под него */}
             {kicker && (
-              <p className={`truncate font-mono text-xs tracking-wide uppercase opacity-70 ${badge ? 'pr-20' : ''}`}>
+              <p className={`font-mono text-xs tracking-wide uppercase opacity-70 ${badge ? 'pr-20' : ''}`}>
                 {plainText(kicker)}
               </p>
             )}
@@ -129,7 +120,7 @@ export function CoverCard({
         {/* тех. строка (длительность, курс) — отдельный слой: линия и разрядка
             отбивают её от смыслового текста карточки */}
         {meta && (
-          <p className="mt-3 border-t border-border pt-2.5 font-mono text-[11px] tracking-[0.08em] text-muted-foreground/80 uppercase">
+          <p className="mt-3 border-t border-border pt-2.5 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
             {meta}
           </p>
         )}

@@ -40,12 +40,12 @@ export function CaseCycle({ data }: { data: CaseStudy }) {
                 )}
                 <span className="relative z-10 flex size-14 shrink-0 items-center justify-center rounded-2xl border-2 border-brand-navy bg-brand-cream text-brand-navy shadow-[0_3px_0_0_rgba(16,38,71,0.15)]">
                   <LandingIcon name={step.icon} className="size-6" />
-                  <span className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border-2 border-brand-navy bg-brand-yellow font-marker text-xs leading-none text-brand-navy">
+                  <span className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border-2 border-brand-navy bg-secondary font-marker text-xs leading-none text-brand-navy">
                     {i + 1}
                   </span>
                 </span>
                 <div className="min-w-0 pt-1 lg:pt-3">
-                  <p className="font-mono text-[11px] font-black uppercase tracking-wider text-brand-navy/55">{step.label}</p>
+                  <p className="font-mono text-[11px] font-black uppercase tracking-wider text-brand-navy/70">{step.label}</p>
                   <p className="mt-0.5 font-heading text-[17px] font-black leading-tight text-brand-navy text-balance sm:text-lg">{step.short}</p>
 
                   {isDiff && (
@@ -63,7 +63,7 @@ export function CaseCycle({ data }: { data: CaseStudy }) {
                   {isChecks && (
                     <div className="mt-2 flex flex-wrap gap-1.5 lg:justify-center">
                       {data.checks.map((c) => (
-                        <span key={c} className="inline-flex items-center gap-1 rounded-md border border-brand-forest/25 bg-brand-forest/10 px-1.5 py-0.5 font-mono text-[11px] font-bold text-brand-forest">
+                        <span key={c} className="inline-flex items-center gap-1 rounded-md border border-brand-navy/15 bg-secondary px-1.5 py-0.5 font-mono text-[11px] font-bold text-brand-navy">
                           <Check className="size-3" aria-hidden />
                           {c}
                         </span>
@@ -85,13 +85,13 @@ export function CaseCycle({ data }: { data: CaseStudy }) {
           <div className="flex flex-1 items-center gap-3">
             <span className="font-mono text-sm font-black text-brand-navy tabular-nums">{data.from}</span>
             <span className="relative h-2 flex-1 rounded-full bg-brand-navy/10" aria-hidden>
-              <span className="absolute inset-y-0 left-0 w-full rounded-full bg-brand-forest/70" />
-              <span className="absolute top-1/2 right-0 size-4 -translate-y-1/2 translate-x-1/2 rounded-full border-2 border-brand-navy bg-brand-yellow" />
+              <span className="absolute inset-y-0 left-0 w-full rounded-full bg-brand-navy/40" />
+              <span className="absolute top-1/2 right-0 size-4 -translate-y-1/2 translate-x-1/2 rounded-full border-2 border-brand-navy bg-card" />
             </span>
             <span className="font-mono text-sm font-black text-brand-navy tabular-nums">{data.to}</span>
           </div>
           <div className="flex items-center gap-3 sm:border-l-2 sm:border-brand-navy/10 sm:pl-6">
-            <span className="font-marker text-4xl leading-none text-brand-forest">{data.minutes}</span>
+            <span className="font-marker text-4xl leading-none text-brand-navy">{data.minutes}</span>
             <span className="max-w-[16rem] text-xs leading-snug font-bold text-brand-charcoal/70 text-pretty">
               с правкой и проверками
             </span>

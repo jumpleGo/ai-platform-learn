@@ -65,10 +65,10 @@ export function LeadCapture({ courseSlug, fromLanding }: { courseSlug: string; f
   }
 
   return (
-    <div ref={anchorRef} className="relative mt-6 rounded-3xl border-2 border-dashed border-brand-navy/40 bg-brand-yellow/20 p-5 sm:p-7">
+    <div ref={anchorRef} className="relative mt-6 rounded-3xl border-2 border-dashed border-brand-navy/40 bg-card p-5 sm:p-7">
       {done ? (
         <div className="flex items-start gap-4">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-brand-navy bg-brand-forest/20 text-brand-forest">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-brand-navy bg-secondary text-brand-navy">
             <Check className="size-6" aria-hidden />
           </span>
           <div>

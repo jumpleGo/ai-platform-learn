@@ -16,11 +16,11 @@ const PROMO_HOST = 'gelato.education';
 const PROMO_CTA_BASE =
   'inline-flex h-11 items-center gap-1.5 rounded-xl px-6 text-[15px] transition-all duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 cursor-pointer';
 
-// Вид кнопки главной — цвета гуся: заливка звёзд, тень цветом клюва
+// Вид кнопки главной
 const PROMO_CTA_GOOSE =
   'btn-goose border-2 border-brand-navy font-extrabold tracking-tight text-brand-navy shadow-[0_3px_0_0_var(--color-goose-red)] hover:shadow-[0_5px_0_0_var(--color-goose-red)]';
 
-// Вид кнопки в баннере урока — цвета платка таксы, как на бумажной рамке
+// Вид кнопки в баннере урока — крупнее
 const PROMO_CTA_SCARF =
   'btn-scarf h-12 border-2 border-brand-navy px-7 text-base font-extrabold tracking-tight text-brand-navy shadow-[0_3px_0_0_var(--color-scarf-green)] hover:shadow-[0_5px_0_0_var(--color-scarf-green)]';
 
@@ -60,7 +60,7 @@ export function PromoBanner() {
     <section className="animate-rise relative" style={{ '--rise-delay': '0.16s' } as React.CSSProperties}>
       <DoodleWord
         text="IT + вайбкодинг"
-        color="oklch(0.535 0.1893 28.3)"
+        color="var(--color-brand-navy)"
         className="z-10 -top-4 left-4 text-xl -rotate-6 sm:-top-6 sm:left-8 sm:text-2xl"
       />
       {/* фон — бумажная текстура; цвет под ней виден, пока картинка грузится */}
@@ -75,7 +75,7 @@ export function PromoBanner() {
           className="pointer-events-none absolute right-0 bottom-0 w-[150px] select-none sm:w-[290px] lg:w-[380px]"
         />
         <div className="relative max-w-xl space-y-4">
-          <h2 className="font-heading text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+          <h2 className="font-heading text-2xl font-bold tracking-tight text-balance text-brand-charcoal sm:text-3xl">
             Умный вайбкодинг для программистов и вайбкодеров. Код от ИИ проходит типы, тесты и линтер до ревью.
           </h2>
           <p className="leading-relaxed text-brand-charcoal/75 text-pretty">
