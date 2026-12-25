@@ -47,6 +47,14 @@ function answersBlock(html: string) {
   return block![1];
 }
 
+// #2337: ссылка на бесплатный урок стоит в блоке после тарифов
+function afterPricing(html: string) {
+  const block = html.match(/<section\b[^>]*id="after-pricing"[^>]*>([\s\S]*?)<\/section>/);
+  expect(block, 'Блок после тарифов должен быть на странице').not.toBeNull();
+  expect(block!.index).toBeGreaterThan(html.indexOf('id="pricing"'));
+  return block![1];
+}
+
 function faqPages(html: string) {
   return [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
     .flatMap((match) => {
@@ -84,10 +92,10 @@ describe('Свёрнутые ответы новичкам на лендинге
     expect(block).not.toMatch(/бесплатн\S* курс/iu);
   });
 
-  // Проверяем ссылку нового блока ответов; CTA первого экрана исправляет задача #71.
-  it('ссылка блока ответов ведёт к опубликованному бесплатному уроку текущего курса', async () => {
-    const block = answersBlock(await renderLanding());
-    const links = [...block.matchAll(/href="([^"]+)"[^>]*>\s*бесплатный вводный урок/g)];
+  it('ссылка после тарифов ведёт к опубликованному бесплатному уроку текущего курса', async () => {
+    const html = await renderLanding();
+    expect(answersBlock(html)).not.toContain('href=');
+    const links = [...afterPricing(html).matchAll(/href="([^"]+)"[^>]*>\s*Начать с бесплатного урока/g)];
     for (const [, href] of links) {
       const url = new URL(href, 'https://gelato.education');
       const [, slug, number] = url.pathname.match(/^\/courses\/([^/]+)\/lessons\/(\d+)$/)!;
@@ -100,10 +108,10 @@ describe('Свёрнутые ответы новичкам на лендинге
     expect(links).toHaveLength(1);
   });
 
-  it('блок ответов берёт номер бесплатного урока из данных, даже если это не первый урок', async () => {
+  it('ссылка после тарифов берёт номер бесплатного урока из данных, даже если это не первый урок', async () => {
     const course = courseFixture('claude-code-agents');
     course.lessons[0].number = 3;
-    const block = answersBlock(await renderLanding(course.slug, 'control', course));
+    const block = afterPricing(await renderLanding(course.slug, 'control', course));
     expect(block).toContain('href="/courses/claude-code-agents/lessons/3?from=course_landing"');
     expect(block).not.toContain('/lessons/1?from=course_landing');
   });

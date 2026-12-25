@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Check, Send, Sparkles } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { useIsStudent } from '@/components/funnel-context';
 import { DoodleWord } from '@/components/doodle-decor';
 import { QUIZ, pickQuizResult, type QuizResult } from '@/lib/quiz';
 import { TELEGRAM_DM } from '@/lib/site';
@@ -73,6 +74,7 @@ export function QuizDialog({ open, onOpenChange }: { open: boolean; onOpenChange
 }
 
 function QuizBody({ onDone }: { onDone: () => void }) {
+  const student = useIsStudent();
   const [answers, setAnswers] = useState<number[]>([]);
   const [result, setResult] = useState<QuizResult | null>(null);
   const step = answers.length;
@@ -112,15 +114,18 @@ function QuizBody({ onDone }: { onDone: () => void }) {
             Открыть программу
             <ArrowUpRight className="size-4" aria-hidden />
           </Link>
-          <a
-            href={TELEGRAM_DM}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border text-sm font-medium text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
-          >
-            <Send className="size-3.5" aria-hidden />
-            Сомневаюсь — обсудить лично
-          </a>
+          {/* гостю эта ссылка стоит на витрине после обучений */}
+          {student && (
+            <a
+              href={TELEGRAM_DM}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border text-sm font-medium text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
+            >
+              <Send className="size-3.5" aria-hidden />
+              Сомневаюсь — обсудить лично
+            </a>
+          )}
           <button
             type="button"
             onClick={() => {
