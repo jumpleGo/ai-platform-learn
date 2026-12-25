@@ -12,6 +12,7 @@ import { CLAUDE_INSTALL_POST } from '@/lib/blog-claude-install';
 import { CHATGPT_FREE_POST } from '@/lib/blog-chatgpt-free';
 import { SKILL_CHECK_POST } from '@/lib/blog-skill-check';
 import { PLAN_CHECK_POST } from '@/lib/blog-plan-check';
+import { DESIGN_RULES_POST } from '@/lib/blog-design-rules';
 
 export type BlogFaq = {
   question: string;
@@ -5269,6 +5270,7 @@ check.mjs — проверки; package.json — команды запуска.
   CHATGPT_FREE_POST,
   SKILL_CHECK_POST,
   PLAN_CHECK_POST,
+  DESIGN_RULES_POST,
 ];
 
 export function getBlogPost(slug: string): BlogPost | null {
