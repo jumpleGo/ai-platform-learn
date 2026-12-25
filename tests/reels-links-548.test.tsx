@@ -70,14 +70,16 @@ describe.each([
     expect(html).toContain('Аккаунт');
   });
 
-  it('gates the home link beside the existing hero buttons', async () => {
+  it('gates the home link after the offer, never in the hero', async () => {
     const html = renderToStaticMarkup(await HomePage());
     const hero = html.match(/<section\b[\s\S]*?<\/section>/)?.[0] ?? '';
     expect(hero).toContain('href="/courses"');
-    expect(hero).toContain('href="/free"');
-    expect(feedLinks(hero)).toHaveLength(visible ? 1 : 0);
+    // #2337: до обучений гостя со страницы не уводим, обе ссылки стоят ниже
+    expect(hero).not.toContain('href="/free"');
+    expect(html).toContain('href="/free"');
+    expect(feedLinks(hero)).toHaveLength(0);
     expect(feedLinks(html)).toHaveLength(visible ? 1 : 0);
-    expect(hero.includes('Короткие видео')).toBe(visible);
+    expect(html.includes('Короткие видео')).toBe(visible);
   });
 
   it('gates the llms.txt feed entry without losing other sections', async () => {

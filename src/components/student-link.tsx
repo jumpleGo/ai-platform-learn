@@ -25,7 +25,7 @@ export function StudentLink({ place, className = '' }: { place: 'classic' | 'sce
         <Lemon className="h-auto w-[1.6em] transition-transform duration-200 group-hover:-rotate-12 motion-reduce:transition-none" />
       </span>
       <span className="min-w-0 leading-tight">
-        <span className="block text-[0.8em] font-bold opacity-70">Бесплатно для учёбы</span>
+        <span className="block text-[0.8em] font-bold opacity-70">Для тех, кто хочет научиться программировать</span>
         <span className="block font-extrabold text-balance">
           Gelato Student
           <span className="font-semibold max-[700px]:hidden"> — ИИшка подсказывает, а код пишешь ты</span>

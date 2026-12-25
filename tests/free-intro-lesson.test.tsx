@@ -31,16 +31,21 @@ async function render(from?: string) {
   return renderToStaticMarkup(await FreePage({ searchParams: Promise.resolve({ from }) }));
 }
 
-it.each([undefined, 'vibecoding'])('links directly to lesson 1 below the hero description (from=%s)', async (from) => {
+it.each([undefined, 'vibecoding'])('links directly to lesson 1 right after the offer, not in the hero (from=%s)', async (from) => {
   const html = await render(from);
   const hero = html.match(/<section\b[^>]*>([\s\S]*?)<\/section>/)![1];
-  const links = [...hero.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
+  // #2337: просмотр урока стоит только после блока обучений
+  expect(hero).not.toContain(`href="${href}"`);
+  const offer = html.indexOf('id="pricing"');
+  expect(offer).toBeGreaterThan(-1);
+  const [afterOffer] = html.slice(html.indexOf('</section>', offer)).match(/<section\b[^>]*>[\s\S]*?<\/section>/)!;
+  expect(html.split(`href="${href}"`)).toHaveLength(2);
+  const links = [...afterOffer.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
     .filter(([, , content]) => content.replace(/<[^>]*>/g, '').trim() === label);
 
   expect(links).toHaveLength(1);
   expect(links[0][1]).toContain(`href="${href}"`);
   expect(links[0][1]).not.toMatch(/\bhidden\b|\binvisible\b|display:\s*none/);
-  expect(hero).toMatch(new RegExp(`</p>\\s*<a\\b[^>]*href="${href}"`));
   expect(track).not.toHaveBeenCalled();
 });
 

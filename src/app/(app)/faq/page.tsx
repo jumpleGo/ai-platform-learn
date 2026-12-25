@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Briefcase, Send } from 'lucide-react';
+import { ArrowRight, Briefcase, Send } from 'lucide-react';
 import { FAQ_GROUPS } from '@/lib/faq-content';
 import { SITE_URL, TELEGRAM_DM } from '@/lib/site';
 import { StickerTag, TitleAccent } from '@/components/accent';
 import { FaqAccordion } from '@/components/faq-accordion';
+import { GuestOnly, StudentOnly } from '@/components/funnel-context';
 import { DoodleWord } from '@/components/doodle-decor';
 import { SectionHead } from '@/components/section-head';
 
@@ -75,6 +76,20 @@ export default function FaqPage() {
         </section>
       ))}
 
+      {/* Гостю переход к обучениям стоит раньше личных сообщений */}
+      <GuestOnly>
+        <section id="pricing" className="animate-rise scroll-mt-24">
+          <SectionHead title="Мои обучения и цены" />
+          <Link
+            href="/courses"
+            className="btn-goose mt-6 inline-flex h-12 items-center gap-1.5 rounded-xl border-2 border-brand-navy px-6 text-[15px] font-extrabold tracking-tight text-brand-navy shadow-[0_3px_0_0_var(--color-goose-red)]"
+          >
+            Посмотреть обучения
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </section>
+      </GuestOnly>
+
       {/* Осталось что-то — пишите. Отдельно вынесен запрос на внедрение и сотрудничество */}
       <section className="animate-rise grid grid-cols-1 gap-5 lg:grid-cols-[1.15fr_1fr]">
         {/* Главный CTA страницы — бумага, рамка-рубашка и гусь: блок должен
@@ -91,7 +106,7 @@ export default function FaqPage() {
           <div className="relative">
             <StickerTag tone="navy">без бота</StickerTag>
             <h2 className="mt-4 max-w-md font-heading text-[1.8rem]/[1.06] font-extrabold tracking-[-0.025em] text-balance text-brand-navy sm:text-[2.2rem]/[1.03]">
-              Спросите напрямую — отвечает автор
+              Спросите меня напрямую — отвечаю сам
             </h2>
             <p className="mt-3 max-w-sm leading-relaxed font-medium text-brand-charcoal/80 text-pretty">
               Опишите свою ситуацию в&nbsp;одном абзаце. Если обучение вам не&nbsp;нужно — так
@@ -129,12 +144,14 @@ export default function FaqPage() {
               <Briefcase className="size-3.5" aria-hidden />
               Обсудить внедрение
             </a>
-            <Link
-              href="/courses"
-              className="inline-flex h-10 items-center rounded-xl px-3 text-sm font-bold text-brand-navy/70 transition-colors hover:text-brand-navy"
-            >
-              Посмотреть обучения
-            </Link>
+            <StudentOnly>
+              <Link
+                href="/courses"
+                className="inline-flex h-10 items-center rounded-xl px-3 text-sm font-bold text-brand-navy/70 transition-colors hover:text-brand-navy"
+              >
+                Посмотреть обучения
+              </Link>
+            </StudentOnly>
           </div>
         </div>
       </section>
