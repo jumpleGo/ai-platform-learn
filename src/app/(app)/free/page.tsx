@@ -41,7 +41,7 @@ export default async function FreePage({
       {/* Хиро. Наклейка стоит вплотную к заголовку — это одна смысловая группа,
           пояснение отходит дальше. */}
       <section className="pt-6 sm:pt-10">
-        <StickerTag tone="yellow">без карты и подписки</StickerTag>
+        <StickerTag tone="navy">без карты и подписки</StickerTag>
         <h1 className="mt-4 font-heading text-[clamp(2.6rem,7vw,5.25rem)]/[0.98] font-bold tracking-[-0.035em] text-balance text-brand-navy">
           <TitleAccent>Бесплатные</TitleAccent> уроки
         </h1>
@@ -61,9 +61,9 @@ export default async function FreePage({
         <FreeIntroLessonButton />
 
         {isFromVibe && (
-          <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border-2 border-brand-navy bg-brand-yellow/35 p-5 shadow-[0_4px_0_0_rgba(16,38,71,0.1)]">
+          <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border-2 border-brand-navy/15 bg-card p-5 shadow-[0_4px_0_0_rgba(16,38,71,0.1)]">
             <div className="flex items-start gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-navy text-brand-yellow mt-0.5">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-brand-navy mt-0.5">
                 <Sparkles className="size-5" />
               </span>
               <div>
@@ -125,16 +125,16 @@ export default async function FreePage({
             Практикумы: попробуйте сами
           </h2>
           <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-            {standaloneLessons.map((lesson, index) => (
+            {standaloneLessons.map((lesson) => (
               <li key={lesson.slug} className="min-w-0">
-                <PracticumCard lesson={lesson} index={index} />
+                <PracticumCard lesson={lesson} />
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      {/* Баннер-переход к платному: бумажная текстура, рамка-рубашка гуся и он сам
+      {/* Баннер-переход к платному: бумажная текстура, тихая рамка и гусь
           в углу — тот же приём, что у баннера главной, чтобы блок нельзя было
           пролистать взглядом. */}
       <section className="animate-rise relative">

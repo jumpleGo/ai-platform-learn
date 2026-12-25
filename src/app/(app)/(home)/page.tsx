@@ -76,23 +76,6 @@ const PAINS = nbspDeep([
   'Проект живёт на ноутбуке, потому что выложить его в интернет — отдельный страх.',
 ]);
 
-// Плитки блока «о нас» — в цветах бренда: польза не должна читаться как обычный абзац
-const ABOUT_TONES = [
-  'bg-brand-sky/45',
-  'bg-brand-yellow/55',
-  'bg-brand-green/25',
-  'bg-brand-red/12',
-] as const;
-
-// Тона плашек «для кого» — по кругу цветов ABOUT_TONES: иначе самый личный
-// блок (клик по своей роли) выглядит как нейтральный чужой список фильтров
-const FOR_WHOM_TONES = [
-  'bg-brand-sky/50 hover:bg-brand-sky/70',
-  'bg-brand-yellow/60 hover:bg-brand-yellow/80',
-  'bg-brand-green/30 hover:bg-brand-green/45',
-  'bg-brand-red/15 hover:bg-brand-red/25',
-] as const;
-
 // «Для кого»: кликабельные плашки — каждый уходит туда, где узнаёт себя
 const FOR_WHOM: { label: string; href: string }[] = [
   { label: 'Не программист', href: '/courses/claude-code-agents' },
@@ -153,7 +136,7 @@ export default async function HomePage() {
         <div className="relative flex flex-wrap items-center gap-3">
           <Link
             href="/courses"
-            className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-primary px-6 text-[15px] font-medium text-primary-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:hover:translate-y-0"
+            className="inline-flex h-11 items-center gap-1.5 btn-goose rounded-xl border-2 border-brand-navy px-6 text-[15px] font-extrabold tracking-tight text-brand-navy shadow-[0_3px_0_0_var(--color-goose-red)] hover:-translate-y-0.5 hover:shadow-[0_5px_0_0_var(--color-goose-red)] motion-reduce:hover:translate-y-0"
           >
             Обучения
             <ArrowRight className="size-4" aria-hidden />
@@ -255,11 +238,11 @@ export default async function HomePage() {
           {ABOUT.map((item, i) => (
             <li
               key={item.title}
-              className={`animate-float rounded-2xl border-2 border-brand-navy/12 p-6 sm:p-7 ${ABOUT_TONES[i % ABOUT_TONES.length]}`}
+              className="animate-float rounded-2xl border border-border bg-card p-6 sm:p-7"
               style={{ '--rise-delay': `${i * 0.06}s` } as React.CSSProperties}
             >
-              <p className="font-heading text-xl font-extrabold tracking-tight text-brand-navy">{item.title}</p>
-              <p className="mt-2.5 text-[15px] leading-relaxed text-brand-charcoal/80 text-pretty whitespace-pre-line">{item.note}</p>
+              <p className="font-heading text-xl font-extrabold tracking-tight text-primary">{item.title}</p>
+              <p className="mt-2.5 text-[15px] leading-relaxed text-muted-foreground text-pretty whitespace-pre-line">{item.note}</p>
             </li>
           ))}
         </ul>
@@ -269,10 +252,10 @@ export default async function HomePage() {
       <section className="animate-rise relative">
         <DoodleWord
           text="узнаёте себя?"
-          color="oklch(0.535 0.1893 28.3)"
+          color="var(--color-brand-navy)"
           className="z-10 -top-4 left-4 text-lg -rotate-6 sm:-top-5 sm:left-8 sm:text-xl"
         />
-        <div className="rounded-3xl border-2 border-dashed border-primary/25 bg-brand-yellow/60 px-6 py-9 sm:px-10 sm:py-11">
+        <div className="rounded-3xl border-2 border-dashed border-border bg-card px-6 py-9 sm:px-10 sm:py-11">
           <SectionHead
             title="Скорее всего, вы уже пробовали"
             accent="уже пробовали"
@@ -281,14 +264,14 @@ export default async function HomePage() {
           <ul className="mt-7 grid grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2">
             {PAINS.map((pain) => (
               <li key={pain} className="flex gap-3 text-[15px] leading-snug text-balance">
-                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-navy/12 text-brand-navy">
+                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
                   <Check className="size-3" aria-hidden />
                 </span>
                 {pain}
               </li>
             ))}
           </ul>
-          <p className="mt-7 text-sm text-brand-charcoal/70">
+          <p className="mt-7 text-sm text-muted-foreground">
             Хотя&nbsp;бы один пункт про вас — значит, вы по&nbsp;адресу.
           </p>
         </div>
@@ -302,11 +285,11 @@ export default async function HomePage() {
           note="Нажмите на свою роль — покажем, с чего начинать именно вам."
         />
         <ul className="flex flex-wrap gap-3">
-          {FOR_WHOM.map((item, i) => (
+          {FOR_WHOM.map((item) => (
             <li key={item.label}>
               <Link
                 href={item.href}
-                className={`group inline-flex items-center gap-1.5 rounded-full border border-brand-navy/15 px-5 py-2.5 text-[15px] font-medium text-brand-navy shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-navy/30 hover:shadow-md motion-reduce:hover:translate-y-0 ${FOR_WHOM_TONES[i % FOR_WHOM_TONES.length]}`}
+                className="group inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-5 py-2.5 text-[15px] font-medium text-primary shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md motion-reduce:hover:translate-y-0"
               >
                 {item.label}
                 <ArrowUpRight

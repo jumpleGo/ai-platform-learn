@@ -24,10 +24,10 @@ export function CourseQuizBanner() {
     <section className="animate-rise relative">
       <DoodleWord
         text="30 секунд"
-        color="oklch(0.535 0.1893 28.3)"
+        color="var(--color-brand-navy)"
         className="z-10 -top-4 left-5 text-xl -rotate-6 sm:-top-5 sm:left-9 sm:text-2xl"
       />
-      {/* та же бумажная рамка-тельняшка, что у баннера урока — витрина не выбивается из бренда */}
+      {/* та же бумажная подложка с тихой рамкой, что у баннера урока — витрина не выбивается из бренда */}
       <div className="banner-goose-frame relative overflow-hidden rounded-3xl px-6 pt-9 pb-32 sm:px-12 sm:py-12">
         <Image
           src="/banner-home-goose.webp"

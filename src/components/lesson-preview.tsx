@@ -28,9 +28,9 @@ export function LessonPreview({
     return (
       <>
         <div className="flex h-6 items-center gap-1.5 border-b border-border/70 bg-secondary px-2.5">
-          <span className="size-2 rounded-full bg-destructive/50" aria-hidden />
-          <span className="size-2 rounded-full bg-chart-2/60" aria-hidden />
-          <span className="size-2 rounded-full bg-chart-3/60" aria-hidden />
+          <span className="size-2 rounded-full bg-muted-foreground/40" aria-hidden />
+          <span className="size-2 rounded-full bg-muted-foreground/40" aria-hidden />
+          <span className="size-2 rounded-full bg-muted-foreground/40" aria-hidden />
           <span className="ml-1.5 font-mono text-[10px] text-muted-foreground">lesson_{num}</span>
         </div>
         <div className="flex h-[calc(100%-1.5rem)] flex-col justify-between p-3">

@@ -80,7 +80,8 @@ describe('раскладка практикумов #610', () => {
     const teasers = [...practice!.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/g)];
     expect(teasers).toHaveLength(published.length);
     for (const [, attributes, content] of teasers) {
-      expect(attributes).toContain('truncate');
+      // #2309: на 320–390 px многоточие съедало конец подписи, теперь она переносится целиком
+      expect(attributes).not.toContain('truncate');
       expect(textContent(content).length).toBeLessThan(60);
     }
     const titles = [...practice!.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/g)];
