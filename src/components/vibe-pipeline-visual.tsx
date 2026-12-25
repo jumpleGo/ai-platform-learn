@@ -23,15 +23,15 @@ const CHAOS = [
 const SYSTEM = [
   {
     title: '1. Контекст вшит в репозиторий',
-    note: <><strong className="font-black text-brand-navy">CLAUDE.md, rules и skills</strong> загружаются агентом автоматически.</>,
+    note: <><strong className="font-black text-brand-forest">CLAUDE.md, rules и skills</strong> загружаются агентом автоматически.</>,
   },
   {
     title: '2. Автопроверки до коммита',
-    note: <>TypeScript, линтер и тесты запускаются локально. <strong className="font-black text-brand-navy">Модель чинит упавшие тесты сама</strong>.</>,
+    note: <>TypeScript, линтер и тесты запускаются локально. <strong className="font-black text-brand-forest">Модель чинит упавшие тесты сама</strong>.</>,
   },
   {
     title: '3. Чистый дифф и ревью',
-    note: <>Изолированный патч без шума, проверка сабагентом-ревьюером. <strong className="font-black text-brand-navy">В репозиторий идёт чистый коммит</strong>.</>,
+    note: <>Изолированный патч без шума, проверка сабагентом-ревьюером. <strong className="font-black text-brand-forest">В репозиторий идёт чистый коммит</strong>.</>,
   },
 ];
 
@@ -58,14 +58,14 @@ export function VibeComparisonSection() {
             <div className={`${CARD_GRID} rounded-3xl border-2 border-brand-navy/15 bg-card p-6 sm:p-8 shadow-[0_4px_0_0_rgba(16,38,71,0.06)] transition-all hover:border-brand-navy`}>
               <div className="flex items-center justify-between border-b-2 border-brand-navy/10 pb-4">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center justify-center rounded-lg bg-secondary border border-brand-navy/15 px-2.5 py-1 font-mono text-xs font-black uppercase text-brand-navy">
+                  <span className="inline-flex items-center justify-center rounded-lg bg-brand-red/10 border border-brand-red/25 px-2.5 py-1 font-mono text-xs font-black uppercase text-brand-red">
                     хаос
                   </span>
                   <span className="font-heading text-lg sm:text-xl font-black text-brand-navy">
                     Проект без настройки
                   </span>
                 </div>
-                <span className="font-marker text-2xl text-brand-navy">01</span>
+                <span className="font-marker text-2xl text-brand-red">01</span>
               </div>
 
               {CHAOS.map((item, i) => (
@@ -78,24 +78,24 @@ export function VibeComparisonSection() {
               ))}
 
               <div className="mt-auto pt-6 sm:pt-8">
-                <div className="rounded-2xl border-2 border-brand-navy/15 bg-secondary p-4 text-sm sm:text-base font-bold text-brand-navy leading-snug">
-                  <strong>Итог:</strong> часы ручного дебага вместо новых фич.
+                <div className="rounded-2xl border-2 border-brand-navy/15 bg-brand-red/10 p-4 text-sm sm:text-base font-bold text-brand-navy leading-snug">
+                  <strong className="text-brand-red">Итог:</strong> часы ручного дебага вместо новых фич.
                 </div>
               </div>
             </div>
 
             {/* Правая сторона: проект, настроенный под ИИ */}
-            <div className={`${CARD_GRID} rounded-3xl border-2 border-brand-navy bg-card p-6 sm:p-8 shadow-[0_6px_0_0_rgba(16,38,71,0.12)] transition-all`}>
+            <div className={`${CARD_GRID} rounded-3xl border-2 border-brand-navy bg-brand-yellow/30 p-6 sm:p-8 shadow-[0_6px_0_0_rgba(16,38,71,0.12)] transition-all`}>
               <div className="flex items-center justify-between border-b-2 border-brand-navy/15 pb-4">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center justify-center rounded-lg bg-secondary border border-brand-navy px-2.5 py-1 font-mono text-xs font-black uppercase text-brand-navy">
+                  <span className="inline-flex items-center justify-center rounded-lg bg-brand-forest/20 border border-brand-forest/30 px-2.5 py-1 font-mono text-xs font-black uppercase text-brand-forest">
                     система
                   </span>
                   <span className="font-heading text-lg sm:text-xl font-black text-brand-navy">
                     Проект, настроенный под ИИ
                   </span>
                 </div>
-                <span className="font-marker text-2xl text-brand-navy">02</span>
+                <span className="font-marker text-2xl text-brand-forest">02</span>
               </div>
 
               {SYSTEM.map((item, i) => (
@@ -108,8 +108,8 @@ export function VibeComparisonSection() {
               ))}
 
               <div className="mt-auto pt-6 sm:pt-8">
-                <div className="rounded-2xl border-2 border-brand-navy bg-secondary text-brand-navy p-4 text-sm sm:text-base font-black leading-snug shadow-2xs">
-                  <strong>Результат:</strong> проверяемый цикл от задачи до чистого коммита.
+                <div className="rounded-2xl border-2 border-brand-navy bg-brand-forest text-brand-cream p-4 text-sm sm:text-base font-black leading-snug shadow-2xs">
+                  <strong className="text-brand-yellow">Результат:</strong> проверяемый цикл от задачи до чистого коммита.
                 </div>
               </div>
             </div>
