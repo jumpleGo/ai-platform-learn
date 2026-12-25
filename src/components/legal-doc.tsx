@@ -37,7 +37,7 @@ export function LegalDoc({
   other,
 }: {
   title: string;
-  lead: string;
+  lead?: string;
   sections: readonly LegalSection[];
   // Ссылка на парный документ — из подвала одного удобно перейти в другой
   other: { href: string; label: string };
@@ -47,7 +47,7 @@ export function LegalDoc({
     <article className="animate-rise mx-auto max-w-3xl space-y-10 pt-4 sm:pt-8">
       <header className="space-y-4">
         <h1 className="font-heading text-3xl font-bold tracking-tight text-balance sm:text-4xl">{title}</h1>
-        <p className="leading-relaxed text-muted-foreground text-pretty">{lead}</p>
+        {lead ? <p className="leading-relaxed text-muted-foreground text-pretty">{lead}</p> : null}
         <p className="font-mono text-xs text-muted-foreground">Редакция от&nbsp;{LEGAL_UPDATED}</p>
       </header>
 
