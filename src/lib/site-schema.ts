@@ -16,7 +16,7 @@ export const SITE_JSON_LD = {
       image: "https://gelato.education/og-gelato.png",
       description: SITE_DESCRIPTION,
       inLanguage: "ru-RU",
-      sameAs: ["https://t.me/gelato_ai"],
+      sameAs: ["https://t.me/rrotatew"],
       knowsAbout: [
         "работа с ИИ",
         "промпт-инжиниринг",

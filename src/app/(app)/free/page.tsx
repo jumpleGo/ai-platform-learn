@@ -148,13 +148,13 @@ export default async function FreePage({
             className="pointer-events-none absolute right-0 bottom-0 w-[160px] select-none sm:w-[280px] lg:w-[360px]"
           />
           <div className="relative max-w-xl space-y-5">
-            <StickerTag tone="navy">мы ждём тебя</StickerTag>
+            <StickerTag tone="navy">жду тебя</StickerTag>
             <h2 className="font-heading text-[1.9rem]/[1.05] font-extrabold tracking-[-0.025em] text-balance text-brand-navy sm:text-[2.6rem]/[1.02]">
-              Не только научим — <Accent>проверим</Accent> ваш результат
+              Не только научу — <Accent>проверю</Accent> ваш результат
             </h2>
             <p className="max-w-lg text-base leading-snug font-medium text-brand-charcoal/80 text-pretty sm:text-lg">
               В&nbsp;обучениях эти кусочки складываются в&nbsp;рабочий процесс: правила проекта,
-              проверки, свои агенты и&nbsp;деплой. Каждый шаг разбираем лично.
+              проверки, свои агенты и&nbsp;деплой. Каждый шаг разбираю лично.
             </p>
             <div className="flex flex-col items-start gap-3 pt-2">
               <Link

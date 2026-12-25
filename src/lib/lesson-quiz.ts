@@ -90,7 +90,7 @@ const RESULTS: readonly LessonQuizResult[] = [
     id: 'prompting',
     verdict: 'Вам не нужен «секретный промпт»',
     explanation:
-      'ИИ не хватает контекста и чёткого результата. Научим ставить задачу так, чтобы он не угадывал.',
+      'ИИ не хватает контекста и чёткого результата. Научу ставить задачу так, чтобы он не угадывал.',
     lessonTitle: 'Промпт-инжиниринг простым языком',
     lessonNumber: 2,
     href: '/courses/claude-code/lessons/2?source=pain_quiz&match=prompting',
@@ -99,7 +99,7 @@ const RESULTS: readonly LessonQuizResult[] = [
     id: 'tokens',
     verdict: 'У вас утекают не токены, а лишняя работа',
     explanation:
-      'ИИ тратит лимиты, когда ищет слишком широко. Покажем, как ограничить задачу и убрать лишнюю работу.',
+      'ИИ тратит лимиты, когда ищет слишком широко. Покажу, как ограничить задачу и убрать лишнюю работу.',
     lessonTitle: 'Почему лимиты уходят впустую',
     lessonNumber: 3,
     href: '/courses/claude-code/lessons/3?source=pain_quiz&match=tokens',
@@ -108,7 +108,7 @@ const RESULTS: readonly LessonQuizResult[] = [
     id: 'hallucinations',
     verdict: 'Вам нужна страховка от уверенных выдумок',
     explanation:
-      'ИИ не умеет вовремя остановиться. Покажем, как снизить количество выдумок с помощью правил и проверок.',
+      'ИИ не умеет вовремя остановиться. Покажу, как снизить количество выдумок с помощью правил и проверок.',
     lessonTitle: 'Почему ИИ выдумывает ответы',
     lessonNumber: 4,
     href: '/courses/claude-code/lessons/4?source=pain_quiz&match=hallucinations',
