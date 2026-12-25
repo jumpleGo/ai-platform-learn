@@ -50,7 +50,7 @@ export function freeLessonCards(courses: readonly CourseWithLessons[]): FreeLess
   );
 }
 
-// Витрина «Наши обучения»: всё, кроме курса-хаба бесплатных материалов.
+// Витрина «Обучения»: всё, кроме курса-хаба бесплатных материалов.
 export function trainingCourses(courses: readonly CourseWithLessons[]): CourseWithLessons[] {
   return courses.filter((c) => !isFreeHub(c));
 }

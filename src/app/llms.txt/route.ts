@@ -2,7 +2,7 @@ import { getPublishedCoursesWithLessons, type CourseWithLessons } from '@/lib/db
 import { freeLessonCards, trainingCourses } from '@/lib/catalog';
 import { getCourseLanding } from '@/lib/course-landings';
 import { courseKey, lessonPath } from '@/lib/slug';
-import { SITE_URL, TELEGRAM_CHANNEL } from '@/lib/site';
+import { SITE_URL, TELEGRAM_DM, TELEGRAM_HANDLE } from '@/lib/site';
 import { BLOG_POSTS, blogPostUrl } from '@/lib/blog';
 import { AGENTS_INTRO_LESSON, STANDALONE_FREE_LESSONS, standaloneFreeLessonPath } from '@/lib/free-lessons';
 import { hasPublishedReels } from '@/lib/reels-availability';
@@ -47,7 +47,7 @@ export async function GET(): Promise<Response> {
   const lines: string[] = [
     '# GELATO',
     '',
-    '> Школа осмысленной работы с ИИ на русском языке. Учим не «нажимать кнопки в нейросети», ',
+    '> Школа осмысленной работы с ИИ на русском языке. Это школа одного человека: учу я, Эмиль. Учу не «нажимать кнопки в нейросети», ',
     '> а работать системно: объяснять задачу словами, держать контекст, проверять результат ',
     '> и собирать своих ИИ-агентов. Бесплатные уроки открыты без регистрации, платные обучения ',
     '> идут с личной проверкой работ.',
@@ -103,12 +103,12 @@ export async function GET(): Promise<Response> {
     '',
     `- [Главная](${SITE_URL}/): о школе, преподавателе и подходе`,
     `- [Бесплатные материалы](${SITE_URL}/free): открытые уроки про принципы работы с ИИ`,
-    `- [Наши обучения](${SITE_URL}/courses): каталог программ`,
+    `- [Обучения](${SITE_URL}/courses): каталог программ`,
     `- [Вопрос-ответ](${SITE_URL}/faq): кому подойдёт, как проходит, сколько стоит, возврат`,
     `- [Блог](${SITE_URL}/blog): разборы про работу с ИИ текстом`,
     ...(hasReels ? [`- [Короткие видео](${SITE_URL}/reels): короткие ролики про работу с ИИ`] : []),
     `- [Подробная карта для ИИ](${SITE_URL}/llms-full.txt): программы, стоимость и бесплатный вводный урок`,
-    `- [Телеграм](${TELEGRAM_CHANNEL}): анонсы и разборы`,
+    `- [Написать Эмилю в Telegram](${TELEGRAM_DM}): личные сообщения ${TELEGRAM_HANDLE}, вопросы об обучении`,
     '',
   );
 

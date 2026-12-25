@@ -143,7 +143,7 @@ export async function sendSelfPacedAccessEmail({
     </div>
 
     <div class="footer">
-      <p>Если возникнут вопросы или потребуется помощь, просто ответьте на это письмо или напишите в Telegram <strong>@gelato_ai</strong>.</p>
+      <p>Если возникнут вопросы или потребуется помощь, просто ответьте на это письмо или напишите мне в Telegram <strong>@rrotatew</strong>.</p>
       <p>© GELATO — Маленькая школа ИИ</p>
     </div>
   </div>
@@ -250,13 +250,13 @@ export async function sendSupportStreamEnrollmentEmail({
         </ol>
       </div>
 
-      <a href="https://t.me/gelato_ai" class="btn">
-        Написать в Telegram @gelato_ai →
+      <a href="https://t.me/rrotatew" class="btn">
+        Написать мне в Telegram @rrotatew →
       </a>
     </div>
 
     <div class="footer">
-      <p>Если у вас изменился Telegram или есть срочный вопрос, напишите нам в Telegram <strong>@gelato_ai</strong>.</p>
+      <p>Если у вас изменился Telegram или есть срочный вопрос, напишите мне в Telegram <strong>@rrotatew</strong>.</p>
       <p>© GELATO — Маленькая школа ИИ</p>
     </div>
   </div>

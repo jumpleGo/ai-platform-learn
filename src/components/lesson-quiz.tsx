@@ -80,16 +80,16 @@ function LessonQuizBody({ onDone }: { onDone: () => void }) {
           <div className="relative mb-4 flex size-20 items-center justify-center">
             <Lemon className="animate-bounce h-auto w-16 -rotate-6" />
           </div>
-          <p className="font-marker text-2xl font-bold text-brand-red">Нашли подходящий урок</p>
+          <p className="font-marker text-2xl font-bold text-brand-red">Есть подходящий урок</p>
           <DialogTitle className="mt-2 font-heading text-2xl leading-tight font-extrabold text-brand-navy sm:text-3xl">
-            Секунду, открываем урок...
+            Секунду, открываю урок...
           </DialogTitle>
           <p className="mt-2 max-w-sm text-[15px] leading-relaxed font-semibold text-brand-charcoal/80">
-            Переносим вас к персональной подборке
+            Уже веду вас к персональной подборке
           </p>
           <div className="mt-6 flex items-center gap-2 text-xs font-extrabold text-brand-navy/60">
             <Loader2 className="size-4 animate-spin text-brand-navy" />
-            <span>Загружаем материалы...</span>
+            <span>Загружаю материалы...</span>
           </div>
         </div>
       </QuizShell>
@@ -103,7 +103,7 @@ function LessonQuizBody({ onDone }: { onDone: () => void }) {
     <QuizShell>
       <div className="mb-5 flex items-center justify-between gap-5 pr-8">
         <div>
-          <p className="font-marker text-2xl leading-none font-bold text-brand-red">Найдём, что мешает</p>
+          <p className="font-marker text-2xl leading-none font-bold text-brand-red">Узнайте, что мешает</p>
           <p className="mt-1 text-[13px] font-extrabold tracking-wide text-brand-navy/75 uppercase">3 вопроса · меньше минуты</p>
         </div>
         <div className="flex gap-1.5" aria-label={`Вопрос ${step + 1} из ${LESSON_QUIZ_QUESTIONS.length}`}>

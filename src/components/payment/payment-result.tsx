@@ -170,7 +170,7 @@ export function PaymentResult({
                   rel="noopener noreferrer"
                   className={cn(buttonVariants(), 'rounded-xl h-12 text-sm font-bold bg-brand-navy hover:bg-brand-navy/90 text-brand-cream')}
                 >
-                  Связаться с нами в Telegram
+                  Написать мне в Telegram
                 </a>
                 <Link
                   href={courseHref}

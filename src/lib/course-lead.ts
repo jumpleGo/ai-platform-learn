@@ -15,7 +15,7 @@ export function getCourseLeadParts(slug: string): readonly LeadPart[] | null {
   }
   if (slug === 'vibecoding' || slug === 'it-vibecoding') {
     return [
-      { text: 'Обучаем ИИ правилам твоего репозитория: ' },
+      { text: 'Научишь ИИ правилам своего репозитория: ' },
       { text: 'CLAUDE.md, rules, линтер, типы и тесты', underline: 'green' },
       { text: '.\nМодель сама исправляет ошибки по тестам и предлагает ' },
       { text: 'чистые изолированные коммиты', underline: 'green' },

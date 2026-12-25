@@ -52,7 +52,7 @@ export default function FaqPage() {
           Вопрос-<TitleAccent>ответ</TitleAccent>
         </h1>
         <p className="-mt-2.5 max-w-xl text-lg leading-[1.35] text-muted-foreground text-balance sm:text-xl">
-          Собрали всё, о чём спрашивают до покупки.
+          Собрал всё, о чём спрашивают до покупки.
         </p>
         {/* Быстрые переходы: страница длинная, а вопросы у всех разные */}
         <nav aria-label="Разделы вопросов" className="flex flex-wrap gap-2 pt-1">
@@ -95,7 +95,7 @@ export default function FaqPage() {
             </h2>
             <p className="mt-3 max-w-sm leading-relaxed font-medium text-brand-charcoal/80 text-pretty">
               Опишите свою ситуацию в&nbsp;одном абзаце. Если обучение вам не&nbsp;нужно — так
-              и&nbsp;скажем, это нормальный ответ.
+              и&nbsp;скажу, это нормальный ответ.
             </p>
             <a
               href={TELEGRAM_DM}

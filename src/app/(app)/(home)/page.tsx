@@ -46,7 +46,7 @@ const AUDIENCE = [
   'Разработчикам',
 ];
 
-// Блок «о нас»: чем школа отличается от платформы-конвейера
+// Блок «о школе»: чем школа отличается от платформы-конвейера
 const ABOUT = nbspDeep([
   {
     title: 'Учит практик',
@@ -57,8 +57,8 @@ const ABOUT = nbspDeep([
     note: 'Уроки обновляются под изменения рынка.\nВы всегда получаете самую актуальную информацию.',
   },
   {
-    title: 'Работаем лично',
-    note: 'Застряли — пишете в чат и получаете ответ от автора. Все просто.',
+    title: 'Работаю лично',
+    note: 'Застряли — пишете в чат, и я сам вам отвечаю. Все просто.',
   },
   {
     title: 'На выходе — ВАШ проект',
@@ -227,12 +227,12 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* О нас */}
+      {/* О школе */}
       <section id="about" className="animate-rise scroll-mt-24 space-y-10">
         <SectionHead
           title="Маленькая школа ИИ"
           accent="школа ИИ"
-          note="Долой учебные проекты! Наша цель обучить вас на вашем же проекте."
+          note={'Это школа одного человека: учу я, Эмиль.\nДолой учебные проекты! Моя цель — обучить вас на вашем же проекте.'}
         />
         <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           {ABOUT.map((item, i) => (
@@ -282,7 +282,7 @@ export default async function HomePage() {
         <SectionHead
           title="Выберите то, что про вас"
           accent="что про вас"
-          note="Нажмите на свою роль — покажем, с чего начинать именно вам."
+          note="Нажмите на свою роль — покажу, с чего начинать именно вам."
         />
         <ul className="flex flex-wrap gap-3">
           {FOR_WHOM.map((item) => (
@@ -302,7 +302,7 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      {/* Наши обучения */}
+      {/* Обучения */}
       {trainings.length > 0 && (
         <section className="animate-rise space-y-10">
           <SectionHead
@@ -338,7 +338,7 @@ export default async function HomePage() {
         <section className="animate-rise space-y-10">
           <SectionHead
             title="Начните с бесплатных уроков"
-            note="Настоящие уроки. Посмотрите, как мы объясняем, прежде чем платить."
+            note="Настоящие уроки. Посмотрите, как я объясняю, прежде чем платить."
             action={{ href: '/free', label: 'Все материалы' }}
           />
           <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
