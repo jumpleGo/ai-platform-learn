@@ -58,7 +58,7 @@ export default async function ReelsPage() {
             <section className="rounded-2xl border border-border p-6 text-center sm:p-10">
               <p className="text-lg font-semibold">Первые короткие видео скоро появятся</p>
               <p className="mt-2 text-muted-foreground">
-                А пока можно познакомиться с ИИ на наших курсах.
+                А пока можно познакомиться с ИИ на курсах GELATO.
               </p>
               <Link
                 href="/courses"
