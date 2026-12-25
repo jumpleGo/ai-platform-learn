@@ -6,8 +6,8 @@ import { hashSeed } from './banners';
 export const HOME_VARIANTS = ['classic', 'scene'] as const;
 export type HomeVariant = (typeof HOME_VARIANTS)[number];
 
-// Внутренний путь варианта «сцена»: наружу не показывается, прямые заходы
-// прокси уводит на главную с принудительным вариантом
+// Внутренний путь варианта «сцена»: наружу не показывается, на прямых заходах
+// прокси тоже отдаёт главную
 export const SCENE_PATH = '/gelateria';
 
 // Cookie и query-параметр для ручного выбора варианта (QA, ссылки на сцену)
@@ -19,9 +19,11 @@ export function isHomeVariant(value: unknown): value is HomeVariant {
 
 // Доля посетителей, которым достаётся сцена. Здесь же тест и сворачивается:
 // 1 — сцена становится главной для всех гостей, 0 — остаётся только привычная витрина.
-export const SCENE_SHARE = 1.0;
+// #2306: сцена выключена, её не открывают ни cookie, ни ?home=scene, ни прямой адрес.
+// Вернуть показ гостям — поставить 1.0.
+export const SCENE_SHARE: number = 0;
 
-// Делим показы детерминированно: при SCENE_SHARE = 1.0 все гости видят сцену-джелатерию
+// Делим показы детерминированно: один и тот же посетитель всегда видит один вариант
 export function pickHomeVariant(visitorId: string): HomeVariant {
   if (SCENE_SHARE >= 1.0) return 'scene';
   if (SCENE_SHARE <= 0.0) return 'classic';
