@@ -31,6 +31,7 @@ import { TestimonialCarousel } from '@/components/testimonial-carousel';
 import { LANDING_PAIRS_COOKIE, pickLandingPairs, type LandingBlock } from '@/lib/landing-blocks';
 import { AGENTS_BLOCKS_COOKIE, pickAgentsBlocks, type AgentsLandingBlock } from '@/lib/landing-blocks';
 import { BeginnerQuestions } from '@/components/beginner-questions';
+import { nextLessonIndex } from '@/components/continue-learning';
 import { LandingLessonCta } from '@/components/landing-lesson-cta';
 
 // Подпись приходит с неразрывными пробелами — сравниваем по обычному тексту
@@ -168,7 +169,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
   const owned =
     !course.isTest && course.lessons.length > 0 && hasCourseAccess(course.id, sub, Date.now());
   // первый непройденный урок; всё пройдено — возвращаем к началу курса
-  const nextIndex = owned ? Math.max(0, course.lessons.findIndex((l) => !completed.has(l.id))) : 0;
+  const nextIndex = owned ? Math.max(0, nextLessonIndex(course.lessons, completed)) : 0;
   const doneCount = owned ? course.lessons.filter((l) => completed.has(l.id)).length : 0;
   const cont: Continue | null = owned
     ? {

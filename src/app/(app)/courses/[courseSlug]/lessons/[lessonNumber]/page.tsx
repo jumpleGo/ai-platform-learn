@@ -28,6 +28,7 @@ import { BannerSlotView } from '@/components/banner-slot';
 import { FreeLessonAnalytics } from '@/components/free-lesson-analytics';
 import { FreeLessonAfterVideo, FreeLessonMarker } from '@/components/free-lesson-funnel';
 import { AgentsIntroNextStep } from '@/components/agents-intro-next-step';
+import { isCourseStarted, nextUncompletedLesson } from '@/components/continue-learning';
 import { NextLessonLink } from '@/components/next-lesson-link';
 import { LessonQuizMatchModal } from '@/components/lesson-quiz-modal';
 import { EVENTS } from '@/lib/analytics/events';
@@ -189,12 +190,15 @@ export default async function LessonPage({ params, searchParams }: {
   const courseId = course.id;
   const lessonId = lesson.id;
   const publishedCourses = await getPublishedCoursesWithLessons();
-  const nextLesson = publishedCourses.find((item) => item.id === courseId)
-    ?.lessons.find((item) => item.number > number);
+  const now = Date.now();
+  const publishedCourse = publishedCourses.find((item) => item.id === courseId);
+  // Ученику с начатым курсом — первый непройденный урок, остальным — следующий по порядку
+  const nextLesson = publishedCourse && isCourseStarted(publishedCourse, completedIds, sub, now)
+    ? nextUncompletedLesson(publishedCourse, completedIds, lessonId)
+    : publishedCourse?.lessons.find((item) => item.number > number);
   const isAgentsIntro = lesson.access === 'free' && courseKey(course) === AGENTS_INTRO_LESSON.courseSlug
     && number === AGENTS_INTRO_LESSON.number;
   const isVibecodingIntro = lesson.access === 'free' && courseKey(course) === 'vibecoding' && number === 1;
-  const now = Date.now();
   const nextLessonLink = nextLesson ? (
     <NextLessonLink
       courseSlug={courseKey(course)}

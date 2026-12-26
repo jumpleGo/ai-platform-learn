@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
 import { Send } from 'lucide-react';
 import { getPublishedCoursesWithLessons } from '@/lib/db/courses';
+import { getCompletedLessonIds } from '@/lib/db/progress';
+import { getSubscription } from '@/lib/db/subscriptions';
+import { getSession } from '@/lib/session';
 import { courseMeta, trainingCourses } from '@/lib/catalog';
 import { getCourseLanding } from '@/lib/course-landings';
 import { courseKey } from '@/lib/slug';
 import { TELEGRAM_DM } from '@/lib/site';
 import { TitleAccent } from '@/components/accent';
+import { ContinueLearning } from '@/components/continue-learning';
 import { CoverCard } from '@/components/cover-card';
 import { CourseQuizBanner } from '@/components/course-quiz';
 import { GuestOnly } from '@/components/funnel-context';
@@ -19,7 +23,14 @@ export const metadata: Metadata = {
 };
 
 export default async function CoursesPage() {
-  const courses = await getPublishedCoursesWithLessons();
+  const [courses, session] = await Promise.all([getPublishedCoursesWithLessons(), getSession()]);
+  // Без ответа базы каталог остаётся прежним, просто без ссылки на следующий урок
+  const [sub, completed] = session
+    ? await Promise.all([getSubscription(session.uid), getCompletedLessonIds(session.uid)]).catch(error => {
+        console.error('Failed to read lesson progress:', error);
+        return [null, new Set<string>()] as const;
+      })
+    : [null, new Set<string>()] as const;
   const trainings = trainingCourses(courses);
 
   return (
@@ -31,6 +42,7 @@ export default async function CoursesPage() {
         <p className="mt-2.5 max-w-2xl text-lg leading-[1.35] text-muted-foreground text-pretty sm:text-xl">
           Актуальные программы на сегодняшний день. В каждой — домашки, разборы и моя максимальная отдача.
         </p>
+        <ContinueLearning courses={trainings} completed={completed} sub={sub} now={Date.now()} className="mt-6" />
       </section>
 
       <CourseQuizBanner />
