@@ -145,10 +145,11 @@ export default async function CourseLandingPage({ params, searchParams }: {
   const key = courseKey(course);
   if (courseSlug !== key) permanentRedirect(`/courses/${key}`);
   // Каталог уже отфильтровал неопубликованные уроки, сохранив их номера в URL.
-  const firstFreeLesson = course.lessons.find((lesson) => lesson.access === 'free');
+  const firstFreeLesson = course.lessons.find((lesson) => isLessonPublished(lesson) && lesson.access === 'free');
   const freeLessonHref = firstFreeLesson
     ? `${lessonPath(key, firstFreeLesson.number)}?from=course_landing`
     : null;
+  const hasFirstLesson = course.lessons.some((lesson) => lesson.number === 1);
   const landing = landingFor(course);
   const isVibe = key === 'it-vibecoding' || key === 'vibecoding';
   const isAgents = key === 'claude-code-agents';
@@ -228,19 +229,19 @@ export default async function CourseLandingPage({ params, searchParams }: {
   const beginnerAnswers = isAgents ? [
     {
       question: 'Я новичок: с чего начать ИИ с нуля?',
-      answer: 'Начните с одной понятной задачи: подготовить текст или сделать страницу для своей идеи. На курсе Gelato для новичков вы устанавливаете Claude Code и учитесь давать ему задания обычными словами. Опыт программирования не нужен, но важно разобраться в папках и проверять результат. Курс платный; познакомиться с обучением можно через бесплатный вводный урок.',
+      answer: 'Начните с одной понятной задачи: подготовить текст или сделать страницу для своей идеи. На моём курсе для новичков вы устанавливаете Claude Code и учитесь давать ему задания обычными словами. Опыт программирования не нужен, но важно разобраться в папках и проверять результат. Курс платный; познакомиться с обучением можно через бесплатный вводный урок.',
     },
     {
       question: 'Как научиться пользоваться ChatGPT и нейросетями для работы, если я не программист?',
-      answer: 'Начните с понятного описания задачи: объясните, какой результат нужен, приложите материалы и проверьте ответ. На этом курсе Gelato вы практикуетесь в Claude Code: создаёте страницу и помощников для повторяющейся работы без ручного написания кода. Программа посвящена Claude Code, отдельное обучение ChatGPT в ней не заявлено. Курс платный, вводный урок можно посмотреть бесплатно.',
+      answer: 'Начните с понятного описания задачи: объясните, какой результат нужен, приложите материалы и проверьте ответ. На этом курсе я учу работать в Claude Code: вы создаёте страницу и помощников для повторяющейся работы без ручного написания кода. Отдельно ChatGPT я здесь не учу. Курс платный, вводный урок можно посмотреть бесплатно.',
     },
     {
       question: 'Где простым языком объясняют, как работают нейросети?',
-      answer: 'На курсе Gelato для новичков работу с ИИ объясняют через практику: как поставить понятную задачу, дать нужные сведения, разделить работу на шаги и проверить результат. Вы учитесь пользоваться Claude Code на своей идее. Отдельная теория устройства нейросетей в программе не заявлена. Курс платный; сначала можно посмотреть бесплатный вводный урок и оценить формат.',
+      answer: 'На курсе для новичков я объясняю работу с ИИ через практику: как поставить понятную задачу, дать нужные сведения, разделить работу на шаги и проверить результат. Вы учитесь пользоваться Claude Code на своей идее. Отдельной теории устройства нейросетей в программе нет. Курс платный; сначала можно посмотреть бесплатный вводный урок и оценить формат.',
     },
     {
       question: 'Можно ли попробовать обучение ИИ до покупки курса?',
-      answer: `Да, перед покупкой можно посмотреть бесплатный вводный урок и понять, подходит ли вам объяснение автора. Курс платный: стоимость составляет от ${agentsMinPrice!.toLocaleString('ru-RU')} до ${Math.max(...agentsPrices).toLocaleString('ru-RU')} ₽ в зависимости от тарифа. В программе введение и восемь практических уроков с видео, конспектами и домашними заданиями. Доступ к урокам и конспектам сохраняется два месяца.`,
+      answer: `Да, перед покупкой можно посмотреть бесплатный вводный урок и понять, подходит ли вам, как я объясняю. Курс платный: стоимость составляет от ${agentsMinPrice!.toLocaleString('ru-RU')} до ${Math.max(...agentsPrices).toLocaleString('ru-RU')} ₽ в зависимости от тарифа. В программе введение и восемь практических уроков с видео, конспектами и домашними заданиями. Доступ к урокам и конспектам сохраняется два месяца.`,
     },
   ] : [];
   const faqItems = isAgents
@@ -271,7 +272,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
         },
         {
           question: 'Как устроена поддержка?',
-          answer: 'Это **личный чат с автором в Telegram: 3 недели на тарифе с поддержкой, 4 недели на расширенном**. Можно прислать вопрос, скриншот или запись экрана — автор поможет найти причину ошибки и поправить настройку, а также проверит домашние задания. В самостоятельном тарифе поддержки нет.',
+          answer: 'Это **личный чат со мной в Telegram: 3 недели на тарифе с поддержкой, 4 недели на расширенном**. Пришлите вопрос, скриншот или запись экрана — я помогу найти причину ошибки и поправить настройку. Домашние задания тоже проверяю я. В самостоятельном тарифе поддержки нет.',
         },
         {
           question: 'Какие дополнительные расходы понадобятся?',
@@ -285,11 +286,11 @@ export default async function CourseLandingPage({ params, searchParams }: {
         },
         {
           question: 'Курс привязан к Claude Code?',
-          answer: '**Нет.** Автор показывает процесс на примере Claude Code, но вы можете использовать Codex, Kimi или другой кодовый агент и настраивать свой проект под себя.',
+          answer: '**Нет.** Я показываю процесс на примере Claude Code, но вы можете использовать Codex, Kimi или другой кодовый агент и настраивать свой проект под себя.',
         },
         {
-          question: 'Как устроена обратная связь и помощь автора?',
-          answer: 'В тарифе с поддержкой Эмиль **проверяет домашние задания**, а у вас есть 3 недели личного чата. Можно задавать любые вопросы по ходу обучения: если что-то не получается, не работает или вы хотите понять, правильно ли всё сделали.',
+          question: 'Как вы помогаете во время учёбы?',
+          answer: 'В тарифе с поддержкой я **проверяю домашние задания**, а у вас есть 3 недели личного чата со мной. Можно задавать любые вопросы по ходу обучения: если что-то не получается, не работает или вы хотите понять, правильно ли всё сделали.',
         },
         {
           question: 'Не сожгу ли я все лимиты и токены?',
@@ -304,6 +305,71 @@ export default async function CourseLandingPage({ params, searchParams }: {
           answer: 'ИИ работает по правилам проекта, а результат проверяется типами, линтерами и автотестами до ревью.',
         },
       ];
+
+  // Ученику — в блоке автора, гостю — после тарифов
+  const authorTools = (
+    <div className="pt-2">
+      <div className="text-xs font-mono font-black uppercase tracking-wider text-brand-navy/70 mb-2.5">
+        Мои opensource инструменты:
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <a
+          href="https://github.com/bubli-mubli/swarm-search"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group relative flex flex-col justify-between rounded-2xl border-2 border-brand-navy/15 bg-brand-cream/60 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-navy hover:bg-brand-cream hover:shadow-[0_4px_0_0_rgba(16,38,71,0.12)]"
+        >
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <BrandLogo name="github" size="sm" />
+                <span className="font-heading font-black text-brand-navy group-hover:text-brand-navy transition-colors text-base">
+                  swarm-search
+                </span>
+              </div>
+              <ArrowUpRight className="size-4 text-brand-navy/40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-navy" />
+            </div>
+            <p className="mt-2 text-base leading-relaxed text-brand-charcoal/80 sm:text-[17px]">
+              Параллельный swarm research для Claude, GPT и Gemini: N дешёвых воркеров исследуют тему, один синтезирует выжимку с источниками.
+            </p>
+          </div>
+          <div className="mt-3 flex items-center gap-1.5">
+            <span className="inline-flex items-center rounded-md border border-brand-navy/15 bg-secondary px-2.5 py-1 font-mono text-xs font-black text-brand-navy sm:text-sm">
+              параллельная работа нескольких моделей
+            </span>
+          </div>
+        </a>
+
+        <a
+          href="https://github.com/bubli-mubli/llm-council"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group relative flex flex-col justify-between rounded-2xl border-2 border-brand-navy/15 bg-brand-cream/60 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-navy hover:bg-brand-cream hover:shadow-[0_4px_0_0_rgba(16,38,71,0.12)]"
+        >
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <BrandLogo name="github" size="sm" />
+                <span className="font-heading font-black text-brand-navy group-hover:text-brand-navy transition-colors text-base">
+                  llm-council
+                </span>
+              </div>
+              <ArrowUpRight className="size-4 text-brand-navy/40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-navy" />
+            </div>
+            <p className="mt-2 text-base leading-relaxed text-brand-charcoal/80 sm:text-[17px]">
+              Совет моделей — независимое второе мнение от других LLM-семейств (Gemini, Codex, DeepSeek) для cross-check важных решений.
+            </p>
+          </div>
+          <div className="mt-3 flex items-center gap-1.5">
+            <span className="inline-flex items-center rounded-md border border-brand-navy/15 bg-secondary px-2.5 py-1 font-mono text-xs font-black text-brand-navy sm:text-sm">
+              сложные решения
+            </span>
+          </div>
+        </a>
+      </div>
+    </div>
+  );
+  const showsAuthor = shows('author') && showsAgents('author');
 
   return (
     <div className="space-y-24 sm:space-y-32">
@@ -405,30 +471,19 @@ export default async function CourseLandingPage({ params, searchParams }: {
               {(isVibe || isAgents) && !cont ? (
                 isAgents ? (
                   <>
-                    {freeLessonHref && (
-                      <Link
-                        href={freeLessonHref}
-                        className="btn-goose inline-flex h-12 items-center gap-2 rounded-xl border-2 border-brand-navy px-6 text-base font-extrabold tracking-tight text-brand-navy shadow-[0_3px_0_0_var(--color-goose-red)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_5px_0_0_var(--color-goose-red)] motion-reduce:hover:translate-y-0"
-                      >
-                        Начать с бесплатного урока
-                        <ArrowRight className="size-4" aria-hidden />
-                      </Link>
-                    )}
+                    <a
+                      href="#pricing"
+                      className="btn-goose inline-flex h-12 items-center gap-2 rounded-xl border-2 border-brand-navy px-6 text-base font-extrabold tracking-tight text-brand-navy shadow-[0_3px_0_0_var(--color-goose-red)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_5px_0_0_var(--color-goose-red)] motion-reduce:hover:translate-y-0"
+                    >
+                      Посмотреть тарифы
+                      <ArrowDown className="size-4" aria-hidden />
+                    </a>
                     <a
                       href="#testimonials"
                       className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-brand-navy/25 bg-brand-cream/80 px-5 text-[15px] font-bold text-brand-navy transition-colors hover:border-brand-navy/60"
                     >
                       Посмотреть отзывы
                       <ArrowDown className="size-4" aria-hidden />
-                    </a>
-                    <a
-                      href={TELEGRAM_DM}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-brand-navy/25 bg-brand-cream/80 px-5 text-[15px] font-bold text-brand-navy transition-colors hover:border-brand-navy/60"
-                    >
-                      <Send className="size-4" aria-hidden />
-                      Написать в Telegram
                     </a>
                   </>
                 ) : (
@@ -444,15 +499,17 @@ export default async function CourseLandingPage({ params, searchParams }: {
                     courseTitle={course.title}
                     className="btn-goose inline-flex h-12 items-center gap-1.5 rounded-xl border-2 border-brand-navy px-6 text-[15px] font-extrabold tracking-tight text-brand-navy shadow-[0_3px_0_0_var(--color-goose-red)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_5px_0_0_var(--color-goose-red)] motion-reduce:hover:translate-y-0"
                   />
-                  <a
-                    href={TELEGRAM_DM}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-brand-navy/20 bg-card/60 px-6 text-[15px] font-bold text-brand-navy transition-colors hover:border-brand-navy/60"
-                  >
-                    <Send className="size-4" aria-hidden />
-                    Написать в личку
-                  </a>
+                  {cont && (
+                    <a
+                      href={TELEGRAM_DM}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-brand-navy/20 bg-card/60 px-6 text-[15px] font-bold text-brand-navy transition-colors hover:border-brand-navy/60"
+                    >
+                      <Send className="size-4" aria-hidden />
+                      Написать в личку
+                    </a>
+                  )}
                 </>
               )}
             </div>
@@ -525,7 +582,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
           </dl>
         )}
 
-        {course.lessons.some((lesson) => lesson.number === 1) && (
+        {cont && hasFirstLesson && (
           <LandingLessonCta courseSlug={key} />
         )}
 
@@ -533,7 +590,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
 
       {isAgents && (
         <section id="beginner-answers" className="rounded-3xl border-2 border-brand-navy/15 bg-card p-5 sm:p-8">
-          <BeginnerQuestions course={course} answers={beginnerAnswers} />
+          <BeginnerQuestions course={cont ? course : undefined} answers={beginnerAnswers} />
         </section>
       )}
 
@@ -550,7 +607,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
       )}
 
       {/* Блок об авторе */}
-      {shows('author') && showsAgents('author') && (
+      {showsAuthor && (
       <section className="animate-rise relative" id="about">
         <DoodleWord
           text="кто я"
@@ -574,26 +631,28 @@ export default async function CourseLandingPage({ params, searchParams }: {
                 <span className="mt-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-brand-navy">
                   Ваш личный репетитор
                 </span>
-                <div className="mt-2 flex items-center gap-1.5">
-                  <a
-                    href="https://t.me/rrotatew"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-md border border-brand-navy/20 bg-brand-cream/80 px-2 py-0.5 font-mono text-[10px] font-bold text-brand-navy hover:border-brand-navy/60 transition-colors"
-                  >
-                    <Send className="size-2.5 text-brand-navy" />
-                    TG
-                  </a>
-                  <a
-                    href="https://www.linkedin.com/in/rrotatew"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-md border border-brand-navy/20 bg-brand-cream/80 px-2 py-0.5 font-mono text-[10px] font-bold text-brand-navy hover:border-brand-navy/60 transition-colors"
-                  >
-                    <ArrowUpRight className="size-2.5 text-brand-navy" />
-                    In
-                  </a>
-                </div>
+                {cont && (
+                  <div className="mt-2 flex items-center gap-1.5">
+                    <a
+                      href="https://t.me/rrotatew"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-md border border-brand-navy/20 bg-brand-cream/80 px-2 py-0.5 font-mono text-[10px] font-bold text-brand-navy hover:border-brand-navy/60 transition-colors"
+                    >
+                      <Send className="size-2.5 text-brand-navy" />
+                      TG
+                    </a>
+                    <a
+                      href="https://www.linkedin.com/in/rrotatew"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-md border border-brand-navy/20 bg-brand-cream/80 px-2 py-0.5 font-mono text-[10px] font-bold text-brand-navy hover:border-brand-navy/60 transition-colors"
+                    >
+                      <ArrowUpRight className="size-2.5 text-brand-navy" />
+                      In
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -613,68 +672,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
               </div>
 
               {/* На лендинге для новичков плагины не нужны: они уводят от понятного первого шага. */}
-              {!isAgents && (
-              <div className="pt-2">
-                <div className="text-xs font-mono font-black uppercase tracking-wider text-brand-navy/70 mb-2.5">
-                  Мои opensource инструменты:
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <a
-                    href="https://github.com/bubli-mubli/swarm-search"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group relative flex flex-col justify-between rounded-2xl border-2 border-brand-navy/15 bg-brand-cream/60 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-navy hover:bg-brand-cream hover:shadow-[0_4px_0_0_rgba(16,38,71,0.12)]"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <BrandLogo name="github" size="sm" />
-                          <span className="font-heading font-black text-brand-navy group-hover:text-brand-navy transition-colors text-base">
-                            swarm-search
-                          </span>
-                        </div>
-                        <ArrowUpRight className="size-4 text-brand-navy/40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-navy" />
-                      </div>
-                      <p className="mt-2 text-base leading-relaxed text-brand-charcoal/80 sm:text-[17px]">
-                        Параллельный swarm research для Claude, GPT и Gemini: N дешёвых воркеров исследуют тему, один синтезирует выжимку с источниками.
-                      </p>
-                    </div>
-                    <div className="mt-3 flex items-center gap-1.5">
-                      <span className="inline-flex items-center rounded-md border border-brand-navy/15 bg-secondary px-2.5 py-1 font-mono text-xs font-black text-brand-navy sm:text-sm">
-                        параллельная работа нескольких моделей
-                      </span>
-                    </div>
-                  </a>
-
-                  <a
-                    href="https://github.com/bubli-mubli/llm-council"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group relative flex flex-col justify-between rounded-2xl border-2 border-brand-navy/15 bg-brand-cream/60 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-navy hover:bg-brand-cream hover:shadow-[0_4px_0_0_rgba(16,38,71,0.12)]"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <BrandLogo name="github" size="sm" />
-                          <span className="font-heading font-black text-brand-navy group-hover:text-brand-navy transition-colors text-base">
-                            llm-council
-                          </span>
-                        </div>
-                        <ArrowUpRight className="size-4 text-brand-navy/40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-navy" />
-                      </div>
-                      <p className="mt-2 text-base leading-relaxed text-brand-charcoal/80 sm:text-[17px]">
-                        Совет моделей — независимое второе мнение от других LLM-семейств (Gemini, Codex, DeepSeek) для cross-check важных решений.
-                      </p>
-                    </div>
-                    <div className="mt-3 flex items-center gap-1.5">
-                      <span className="inline-flex items-center rounded-md border border-brand-navy/15 bg-secondary px-2.5 py-1 font-mono text-xs font-black text-brand-navy sm:text-sm">
-                        сложные решения
-                      </span>
-                    </div>
-                  </a>
-                </div>
-              </div>
-              )}
+              {cont && !isAgents && authorTools}
             </div>
           </div>
         </div>
@@ -838,14 +836,16 @@ export default async function CourseLandingPage({ params, searchParams }: {
             )}
           </div>
           <TestimonialCarousel quotes={landing.testimonial.quotes} />
-          <div className="mt-6 flex justify-center">
-            <Link
-              href="/reviews"
-              className="font-mono text-sm font-bold text-brand-navy underline underline-offset-4 hover:text-foreground"
-            >
-              Все отзывы учеников →
-            </Link>
-          </div>
+          {cont && (
+            <div className="mt-6 flex justify-center">
+              <Link
+                href="/reviews"
+                className="font-mono text-sm font-bold text-brand-navy underline underline-offset-4 hover:text-foreground"
+              >
+                Все отзывы учеников →
+              </Link>
+            </div>
+          )}
           {!cont && (
             <div className="mt-8 flex justify-center">
               <a
@@ -1276,18 +1276,68 @@ export default async function CourseLandingPage({ params, searchParams }: {
         </div>
       </section>
 
-      {/* Почему мы */}
+      {/* Всё, что уводит со страницы, гость видит только после тарифов */}
+      {!cont && (isVibe || freeLessonHref || hasFirstLesson || showsAuthor) && (
+        <section id="after-pricing" className="animate-rise space-y-8">
+          <SectionHead size="lg" title="Познакомьтесь со мной до покупки" />
+          <div className="flex flex-wrap items-center gap-3">
+            {isVibe && (
+              <Link
+                href="/courses/claude-code/lessons/4?from=vibe_landing"
+                className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-brand-navy/25 bg-brand-cream/80 px-5 text-[15px] font-bold text-brand-navy transition-colors hover:border-brand-navy/60"
+              >
+                Смотреть бесплатный урок
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            )}
+            {isAgents && freeLessonHref && (
+              <Link
+                href={freeLessonHref}
+                className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-brand-navy/25 bg-brand-cream/80 px-5 text-[15px] font-bold text-brand-navy transition-colors hover:border-brand-navy/60"
+              >
+                Начать с бесплатного урока
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            )}
+            {landing.testimonial && showsAgents('testimonials') && (
+              <Link
+                href="/reviews"
+                className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-brand-navy/25 bg-brand-cream/80 px-5 text-[15px] font-bold text-brand-navy transition-colors hover:border-brand-navy/60"
+              >
+                Все отзывы учеников
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            )}
+            {showsAuthor && (
+              <a
+                href="https://www.linkedin.com/in/rrotatew"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-brand-navy/25 bg-brand-cream/80 px-5 text-[15px] font-bold text-brand-navy transition-colors hover:border-brand-navy/60"
+              >
+                Мой LinkedIn
+                <ArrowUpRight className="size-4" aria-hidden />
+              </a>
+            )}
+          </div>
+          {hasFirstLesson && <LandingLessonCta courseSlug={key} />}
+          {showsAuthor && !isAgents && authorTools}
+        </section>
+      )}
+
+      {/* Почему я: кто такой Эмиль и почему учиться у него */}
       {landing.why.length > 0 && shows('why') && showsAgents('why') && (
         <section className="animate-rise relative space-y-8">
           <DoodleWord
-            text="почему именно мы"
+            text="почему именно я"
             color="var(--color-brand-navy)"
             className="z-10 -top-4 left-5 text-lg -rotate-6 sm:-top-5 sm:left-9 sm:text-xl"
           />
           <SectionHead
             size="lg"
-            title="Чем это отличается от других курсов"
-            accent="отличается"
+            title="Почему учиться у меня"
+            accent="у меня"
+            note="Меня зовут Эмиль. Я инженер, 8 лет в разработке. Работал над проектами для Сбербанка и Северстали, руковожу командой разработки. Учу тому, чем сам пользуюсь каждый день."
           />
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {landing.why.map((item, idx) => {
@@ -1303,7 +1353,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                           <div className="flex items-center gap-2">
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary border-2 border-brand-navy/40 pl-2 pr-3 py-0.5 font-mono text-[11px] font-black uppercase tracking-wider text-brand-navy shadow-2xs">
                               <Lemon className="size-4 shrink-0 -rotate-12" />
-                              Gelato Метод
+                              Мой метод
                             </span>
                           </div>
                           <h3 className="font-heading text-xl sm:text-2xl font-black text-brand-navy leading-tight">
@@ -1402,14 +1452,14 @@ export default async function CourseLandingPage({ params, searchParams }: {
               </summary>
               <div className="mt-3.5 border-t border-dashed border-brand-navy/10 pt-3.5 text-[17px] font-medium leading-relaxed sm:text-lg text-brand-charcoal/90">
                 <p>
-                  <RichText text="**Нет.** Автор показывает процесс на примере Claude Code, но принципы курса не привязаны к конкретной модели или агенту. Вы можете использовать Codex, Kimi или другой инструмент и настраивать свой проект под себя." />
+                  <RichText text="**Нет.** Я показываю процесс на примере Claude Code, но принципы курса не привязаны к конкретной модели или агенту. Вы можете использовать Codex, Kimi или другой инструмент и настраивать свой проект под себя." />
                 </p>
               </div>
             </details>
 
             <details className="group rounded-3xl border-2 border-brand-navy/15 bg-card p-5 sm:p-6 shadow-[0_4px_0_0_rgba(16,38,71,0.06)] transition-all hover:border-brand-navy open:shadow-[0_6px_0_0_rgba(16,38,71,0.1)]">
               <summary className="flex cursor-pointer items-center justify-between gap-4 font-heading text-lg sm:text-xl font-black text-brand-navy list-none select-none">
-                <span>Как устроена обратная связь и помощь автора?</span>
+                <span>Как вы помогаете во время учёбы?</span>
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-navy/5 border border-brand-navy/10 text-brand-navy transition-transform duration-200 group-open:rotate-180">
                   <ChevronDown className="size-4" />
                 </span>
@@ -1417,7 +1467,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
               <div className="mt-3.5 border-t border-dashed border-brand-navy/10 pt-3.5 text-[17px] font-medium leading-relaxed sm:text-lg text-brand-charcoal/90">
                 <ul className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
                   <li className="min-w-0 rounded-xl bg-brand-navy/5 p-3 sm:p-4">
-                    В тарифе с поддержкой Эмиль <strong>проверяет домашние задания</strong>.
+                    В тарифе с поддержкой я <strong>проверяю домашние задания</strong>.
                   </li>
                   <li className="min-w-0 rounded-xl bg-brand-navy/5 p-3 sm:p-4">
                     {getTariffsForCourse(key).find((tariff) => tariff.hasSupport)?.features.find((feature) => feature.includes('Telegram'))}
@@ -1477,15 +1527,6 @@ export default async function CourseLandingPage({ params, searchParams }: {
                 courseTitle={course.title}
                 className="btn-scarf inline-flex h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-2xl border-2 border-brand-navy px-8 text-base font-extrabold text-brand-navy shadow-[0_4px_0_0_var(--color-scarf-green)] transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_0_0_var(--color-scarf-green)]"
               />
-              <a
-                href="https://t.me/rrotatew"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-2xl border-2 border-brand-navy/20 bg-card px-6 font-mono text-sm font-bold text-brand-navy hover:border-brand-navy/60 transition-colors shadow-2xs"
-              >
-                <Send className="size-4 text-brand-forest" />
-                Спросить автора в Telegram
-              </a>
             </div>
           )}
         </section>
@@ -1494,9 +1535,9 @@ export default async function CourseLandingPage({ params, searchParams }: {
       <p className="text-sm text-muted-foreground pt-2">
         Остались вопросы?{' '}
         <Link href="/faq" className="font-medium text-primary underline underline-offset-4 hover:text-foreground">
-          Посмотрите полный FAQ
+          Посмотрите все ответы
         </Link>{' '}
-        — там подробно разобраны оплата и возврат. Или{' '}
+        — там я подробно разобрал оплату и возврат. Или{' '}
         <Link href="/free" className="font-medium text-primary underline underline-offset-4 hover:text-foreground">
           начните с&nbsp;бесплатных уроков
         </Link>

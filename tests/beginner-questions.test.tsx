@@ -100,7 +100,12 @@ describe('GEO: прямые ответы Q1–Q3 на вводном курсе 
   it.each(['agents-control'])('ссылка берёт slug и номер опубликованного бесплатного урока из каталога (%s)', async (page) => {
     const course = fixture('claude-code-agents', 3);
     course.lessons.unshift({ ...course.lessons[0], id: 'draft', number: 1, published: false });
-    const href = block(await render(page, course)).match(/href="([^"]+)"/)![1];
+    // #2337: до тарифов ссылок на урок нет, она стоит в блоке после них
+    const html = await render(page, course);
+    expect(block(html)).not.toContain('href=');
+    const after = html.slice(html.indexOf('id="after-pricing"'));
+    expect(html.indexOf('id="after-pricing"')).toBeGreaterThan(html.indexOf('id="pricing"'));
+    const href = after.match(/href="([^"]+)"[^>]*>\s*Начать с бесплатного урока/)![1];
     const url = new URL(href, 'https://gelato.education');
     expect(url.pathname).toBe(`/courses/${course.slug}/lessons/3`);
     expect(url.searchParams.get('from')).toBe('course_landing');

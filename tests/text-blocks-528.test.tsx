@@ -58,7 +58,7 @@ function freeAnswer(html: string) {
 
 function homeworkAnswer(html: string) {
   const details = [...html.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/g)]
-    .find((match) => match[1].includes('Как устроена обратная связь и помощь автора?'));
+    .find((match) => match[1].includes('Как вы помогаете во время учёбы?'));
   expect(details).toBeDefined();
   return visibleText(details![1].split('</summary>')[1]);
 }
@@ -84,14 +84,14 @@ describe('task 528: readable text blocks', () => {
     const support = tariffData.getTariffsForCourse('vibecoding')
       .find((tariff) => tariff.hasSupport)!.features.find((feature) => feature.includes('Telegram'))!;
     expect(support).toBeTruthy();
-    for (const fact of ['В тарифе с поддержкой', 'Эмиль', 'проверяет домашние задания', support, 'настройка', 'проверить решение', 'Пишите в чат', 'любые вопросы по учёбе']) {
+    for (const fact of ['В тарифе с поддержкой', 'проверяю домашние задания', support, 'настройка', 'проверить решение', 'Пишите в чат', 'любые вопросы по учёбе']) {
       expect(text).toContain(fact);
     }
   });
 
   it('renders the support period from course data', async () => {
     const original = tariffData.getTariffsForCourse;
-    const changedSupport = '5 недель личной поддержки Эмиля в Telegram';
+    const changedSupport = '5 недель личной поддержки в Telegram: отвечаю я сам';
     vi.spyOn(tariffData, 'getTariffsForCourse').mockImplementation((slug, options) =>
       original(slug, options).map((tariff) => ({
         ...tariff,
