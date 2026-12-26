@@ -20,6 +20,7 @@ import { PromoBanner } from '@/components/promo-banner';
 import { SectionHead } from '@/components/section-head';
 import { StudentLink } from '@/components/student-link';
 import { StudyStreak } from '@/components/study-streak';
+import { PRICING_ANCHOR } from '@/lib/site';
 import { nbspDeep } from '@/lib/typography';
 import { hasPublishedReels } from '@/lib/reels-availability';
 
@@ -49,12 +50,12 @@ const AUDIENCE = [
 // Блок «о школе»: чем школа отличается от платформы-конвейера
 const ABOUT = nbspDeep([
   {
-    title: 'Учит практик',
-    note: 'Преподаватель с опытом 8 лет в инженерстве. Уроки записывает тот, кто сам строит большие системы.',
+    title: 'Учу тому, чем пользуюсь сам',
+    note: 'Я инженер с опытом 8 лет. Сам строю большие системы и сам записываю уроки.',
   },
   {
     title: 'Актуальные программы',
-    note: 'Уроки обновляются под изменения рынка.\nВы всегда получаете самую актуальную информацию.',
+    note: 'Меняется инструмент — я переписываю уроки.\nУ вас всегда свежая версия.',
   },
   {
     title: 'Работаю лично',
@@ -88,6 +89,12 @@ const FOR_WHOM: { label: string; href: string }[] = [
   { label: 'Пока только присматриваюсь', href: '/free' },
 ];
 
+// Подпись под ссылкой на Gelato Student: что это и что будет после установки.
+// Факты — со страницы /student, обращение на «ты» — как в самой ссылке
+const STUDENT_NOTE = nbspDeep(
+  'Это бесплатный набор для ИИ-помощника на твоём компьютере: OpenCode, Claude Code или Codex. Ставится одной командой, она есть на странице набора. После установки помощник станет наставником: даст подсказку, проверит решение, разберёт ошибку. Код за тебя он не пишет.',
+);
+
 export default async function HomePage() {
   const session = await getSession();
   const [courses, sub, hasReels, streakDays] = await Promise.all([
@@ -104,8 +111,36 @@ export default async function HomePage() {
   const myCourses = session ? courses.filter((c) => hasCourseAccess(c.id, sub, now)) : [];
   const trainings = trainingCourses(courses);
   const freeLessons = freeLessonCards(courses);
-  // маркетинговые баннеры — всем, у кого нет действующей подписки (включая гостей)
-  const promo = !isSubscriptionActive(sub, now);
+  // Ученику с действующей подпиской — прежняя главная. Остальным (включая гостей) баннер,
+  // а всё, что уводит со страницы, — только после блока обучений
+  const student = isSubscriptionActive(sub, now);
+  const programsHref = !student && trainings.length > 0 ? PRICING_ANCHOR : '/courses';
+  const extraLinks = (
+    <>
+      <Link
+        href="/free"
+        className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-border bg-card/60 px-6 text-[15px] font-medium transition-colors hover:border-primary/40 hover:text-primary"
+      >
+        Сначала бесплатно
+      </Link>
+      {hasReels && (
+        <Link
+          href="/reels"
+          className="inline-flex h-11 items-center gap-1.5 px-2 text-[15px] font-medium text-primary underline underline-offset-4 transition-colors hover:text-brand-navy"
+        >
+          Короткие видео
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      )}
+    </>
+  );
+  // из рилсов приходят по «ссылке в профиле» за учебным набором
+  const studentLink = (
+    <div className="relative space-y-3">
+      <StudentLink place="classic" />
+      <p className="max-w-2xl text-[15px] leading-relaxed text-muted-foreground text-pretty">{STUDENT_NOTE}</p>
+    </div>
+  );
 
   return (
     <div className="space-y-20 font-medium sm:space-y-24">
@@ -128,34 +163,20 @@ export default async function HomePage() {
                 иначе на второй строке остаётся обрывок в пару слов */}
             <p className="text-balance">Практика, практика и еще раз практика.</p>
             <p className="text-balance">
-              Актуальные программы, поддержка и обучение на проектах, которые интересны Вам.
+              Учу на проекте, который интересен вам, и помогаю, если застряли.
             </p>
           </div>
         </div>
 
         <div className="relative flex flex-wrap items-center gap-3">
           <Link
-            href="/courses"
+            href={programsHref}
             className="inline-flex h-11 items-center gap-1.5 btn-goose rounded-xl border-2 border-brand-navy px-6 text-[15px] font-extrabold tracking-tight text-brand-navy shadow-[0_3px_0_0_var(--color-goose-red)] hover:-translate-y-0.5 hover:shadow-[0_5px_0_0_var(--color-goose-red)] motion-reduce:hover:translate-y-0"
           >
             Обучения
             <ArrowRight className="size-4" aria-hidden />
           </Link>
-          <Link
-            href="/free"
-            className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-border bg-card/60 px-6 text-[15px] font-medium transition-colors hover:border-primary/40 hover:text-primary"
-          >
-            Сначала бесплатно
-          </Link>
-          {hasReels && (
-            <Link
-              href="/reels"
-              className="inline-flex h-11 items-center gap-1.5 px-2 text-[15px] font-medium text-primary underline underline-offset-4 transition-colors hover:text-brand-navy"
-            >
-              Короткие видео
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          )}
+          {student && extraLinks}
         </div>
 
         <div className="relative overflow-hidden">
@@ -175,8 +196,7 @@ export default async function HomePage() {
           <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-background to-transparent motion-reduce:hidden" aria-hidden />
         </div>
 
-        {/* из рилсов приходят по «ссылке в профиле» за учебным набором — тихо, под лентой ролей */}
-        <StudentLink place="classic" className="relative" />
+        {student && studentLink}
       </section>
 
       {/* Учебная витрина — только своим: гостю она конкурирует с офферами и путает.
@@ -288,7 +308,7 @@ export default async function HomePage() {
           {FOR_WHOM.map((item) => (
             <li key={item.label}>
               <Link
-                href={item.href}
+                href={item.href === '/free' && !student ? programsHref : item.href}
                 className="group inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-5 py-2.5 text-[15px] font-medium text-primary shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md motion-reduce:hover:translate-y-0"
               >
                 {item.label}
@@ -304,7 +324,7 @@ export default async function HomePage() {
 
       {/* Обучения */}
       {trainings.length > 0 && (
-        <section className="animate-rise space-y-10">
+        <section id="pricing" className="animate-rise scroll-mt-24 space-y-10">
           <SectionHead
             title="Программы"
             note="Три направления. Не уверены, какое ваше — на витрине есть тест на четыре вопроса."
@@ -332,6 +352,9 @@ export default async function HomePage() {
           </ul>
         </section>
       )}
+
+      {/* Предложение стоит до бесплатных материалов: просмотр уроков только после тарифов */}
+      {!student && <PromoBanner />}
 
       {/* Бесплатные материалы */}
       {freeLessons.length > 0 && (
@@ -361,7 +384,12 @@ export default async function HomePage() {
         </section>
       )}
 
-      {promo && <PromoBanner />}
+      {!student && (
+        <section className="animate-rise space-y-6">
+          <div className="flex flex-wrap items-center gap-3">{extraLinks}</div>
+          {studentLink}
+        </section>
+      )}
     </div>
   );
 }

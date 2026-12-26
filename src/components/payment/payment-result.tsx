@@ -141,7 +141,7 @@ export function PaymentResult({
                 Вы записаны на поток!
               </h1>
               <p className="mt-3 text-sm sm:text-base leading-relaxed text-brand-charcoal/80 text-pretty">
-                Оплата прошла успешно. Доступ откроется в день старта программы (<strong>{startDate || getStreamStartDate()}</strong>). Перед стартом мы свяжемся с вами в Telegram и добавим в закрытый чат потока.
+                Оплата прошла успешно. Доступ откроется в день старта программы (<strong>{startDate || getStreamStartDate()}</strong>). Перед стартом я свяжусь с вами в Telegram и добавлю в закрытый чат потока.
               </p>
 
               <div className="my-6 rounded-2xl border-2 border-brand-navy/10 bg-brand-cream/60 p-4 text-left text-sm space-y-2 font-medium">
@@ -187,7 +187,7 @@ export function PaymentResult({
                 Оплата прошла, доступ открыт!
               </h1>
               <p className="mt-3 text-sm sm:text-base leading-relaxed text-brand-charcoal/80 text-pretty">
-                Мы открыли доступ к материалам и отправили вам на почту {email ? <strong>{email}</strong> : 'указанную при оплате'} данные для входа (логин и пароль).
+                Доступ к материалам открыт. На почту {email ? <strong>{email}</strong> : 'указанную при оплате'} отправлены данные для входа (логин и пароль).
               </p>
               <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
                 <Link href={loginHref} className={cn(buttonVariants(), 'rounded-xl h-12 text-sm font-bold bg-brand-navy hover:bg-brand-navy/90 text-brand-cream')}>
@@ -211,11 +211,11 @@ export function PaymentResult({
           <>
             <LoaderCircle className="mx-auto size-14 animate-spin text-primary" aria-hidden />
             <h1 className="mt-5 text-3xl font-bold text-brand-navy">
-              {state === 'error' ? 'Не удалось проверить платёж' : 'Подтверждаем оплату'}
+              {state === 'error' ? 'Не удалось проверить платёж' : 'Оплата подтверждается'}
             </h1>
             <p className="mt-3 text-muted-foreground">
               {state === 'error'
-                ? 'Платёж мог пройти, но сейчас мы не получили его статус. Попробуйте проверить ещё раз.'
+                ? 'Платёж мог пройти, но сейчас не удалось получить его статус. Попробуйте проверить ещё раз.'
                 : 'Обычно это занимает несколько секунд. Не закрывайте страницу — статус обновится автоматически.'}
             </p>
             {state === 'error' || state === 'pending' ? (

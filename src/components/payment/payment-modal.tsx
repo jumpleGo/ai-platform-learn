@@ -388,7 +388,7 @@ export function PaymentModal({
                 />
                 <p className="text-[11px] text-brand-charcoal/60">
                   {selectedTariff.hasSupport
-                    ? 'Напишем вам в Telegram перед стартом и добавим в закрытый чат'
+                    ? 'Напишу вам в Telegram перед стартом и добавлю в закрытый чат'
                     : 'Можно указать для оперативной связи'}
                 </p>
               </div>
@@ -436,7 +436,7 @@ export function PaymentModal({
                 className="group relative flex h-13 w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-brand-navy font-heading text-base font-extrabold text-brand-cream transition-colors hover:bg-brand-navy/90 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 {loading ? (
-                  <span className="animate-pulse">Готовим оплату…</span>
+                  <span className="animate-pulse">Оплата готовится…</span>
                 ) : (
                   <>
                     <Image

@@ -132,7 +132,7 @@ export async function sendSelfPacedAccessEmail({
       <p class="note">
         ${
           isNewAccount && password
-            ? '💡 Мы создали для вас личный кабинет. Вы можете войти по указанному паролю или через Google (если почта привязана к аккаунту Google). Сменить пароль можно в профиле в любой момент.'
+            ? '💡 Для вас создан личный кабинет. Вы можете войти по указанному паролю или через Google (если почта привязана к аккаунту Google). Сменить пароль можно в профиле в любой момент.'
             : '💡 Доступ привязан к вашему аккаунту. Войдите со своим текущим паролем или через Google.'
         }
       </p>
@@ -174,7 +174,7 @@ export async function sendSupportStreamEnrollmentEmail({
   startDate?: string | null;
   telegram?: string | null;
 }): Promise<boolean> {
-  const tgDisplay = telegram ? telegram : 'уточним при связи';
+  const tgDisplay = telegram ? telegram : 'уточню при связи';
 
   const html = `
 <!DOCTYPE html>
@@ -209,7 +209,7 @@ export async function sendSupportStreamEnrollmentEmail({
     <div class="header">
       <div class="logo-badge">🍦</div>
       <h1 class="title">Место на потоке забронировано!</h1>
-      <p class="subtitle">Оплата прошла успешно. Мы свяжемся с вами в Telegram.</p>
+      <p class="subtitle">Оплата прошла успешно. Я свяжусь с вами в Telegram.</p>
     </div>
 
     <div class="content">
@@ -244,8 +244,8 @@ export async function sendSupportStreamEnrollmentEmail({
       <div class="timeline-card">
         <div class="timeline-title">📣 Как пройдёт запуск:</div>
         <ol class="timeline-list">
-          <li>${startDate ? `Перед стартом (<strong>${startDate}</strong>) мы` : 'Скоро мы'} напишем вам в Telegram и добавим в закрытый чат участников потока.</li>
-          <li>В день старта мы откроем доступ на платформе ко всем урокам и материалам.</li>
+          <li>${startDate ? `Перед стартом (<strong>${startDate}</strong>) я` : 'Скоро я'} напишу вам в Telegram и добавлю в закрытый чат участников потока.</li>
+          <li>В день старта на платформе откроется доступ ко всем урокам и материалам.</li>
           <li>В подарок включён 1 месяц <strong>Claude Pro</strong> — докупать ничего не нужно.</li>
         </ol>
       </div>
