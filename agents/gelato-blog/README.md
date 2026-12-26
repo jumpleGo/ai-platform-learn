@@ -9,10 +9,13 @@
 в `src/lib/blog.ts`, подбирает обложку из `pool/`, коммитит в main, ждёт сборку образа, деплоит,
 пингует IndexNow и шлёт ссылки в Telegram.
 
+На каждом запуске, даже без новой сводки, `scripts/indexnow.mjs --sync` сверяет карту сайта с `state/indexnow.json`
+(что уже принял каждый сервис) и шлёт Яндексу и Bing только новые и изменённые статьи; неудачные повторяет в следующий запуск.
+
 - `run.sh` — весь цикл; `prompt.md` — промпт автора статей
 - `pool/` — заранее сгенерированные обложки (`pool.tsv` — имя и описание), `pool/used/` — уже использованные
 - `cover/hf.py`, `cover/probe.py` — генерация обложек через Higgsfield (на VM сейчас на паузе)
 - `systemd/` — юниты `/etc/systemd/system/gelato-blog.{service,timer}`
 
 Не в репозитории (секреты и состояние): `~/x-agent/.env` (Telegram), `hf-state.json` и `hf-profile/` (сессия Higgsfield),
-`state/processed.txt`, `logs/`.
+`state/processed.txt`, `state/indexnow.json`, `logs/`.
