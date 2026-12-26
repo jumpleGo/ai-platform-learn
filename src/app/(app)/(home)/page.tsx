@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { getPublishedCoursesWithLessons } from '@/lib/db/courses';
-import { getStudyStreak } from '@/lib/db/progress';
+import { getCompletedLessonIds, getStudyStreak } from '@/lib/db/progress';
 import { getSubscription } from '@/lib/db/subscriptions';
 import { getSession } from '@/lib/session';
 import { hasCourseAccess, isLocked, isSubscriptionActive } from '@/lib/access';
@@ -12,6 +12,7 @@ import { courseMeta, freeLessonCards, trainingCourses } from '@/lib/catalog';
 import { getCourseLanding } from '@/lib/course-landings';
 import { localLessonPreview } from '@/lib/free-lessons';
 import { TitleAccent } from '@/components/accent';
+import { ContinueLearning } from '@/components/continue-learning';
 import { CourseCarousel } from '@/components/course-carousel';
 import { CoverCard } from '@/components/cover-card';
 import { HomeVariantAnalytics } from '@/components/home-variant-analytics';
@@ -109,6 +110,13 @@ export default async function HomePage() {
   const now = Date.now();
   // «Мои курсы» показываем только тем, у кого есть доступ хотя бы к одному купленному курсу
   const myCourses = session ? courses.filter((c) => hasCourseAccess(c.id, sub, now)) : [];
+  // Прогресс читаем только ученику; без него главная работает как раньше
+  const completed = session && myCourses.length > 0
+    ? await getCompletedLessonIds(session.uid).catch(error => {
+        console.error('Failed to read lesson progress:', error);
+        return new Set<string>();
+      })
+    : new Set<string>();
   const trainings = trainingCourses(courses);
   const freeLessons = freeLessonCards(courses);
   // Ученику с действующей подпиской — прежняя главная. Остальным (включая гостей) баннер,
@@ -167,6 +175,8 @@ export default async function HomePage() {
             </p>
           </div>
         </div>
+
+        <ContinueLearning courses={myCourses} completed={completed} sub={sub} now={now} />
 
         <div className="relative flex flex-wrap items-center gap-3">
           <Link
