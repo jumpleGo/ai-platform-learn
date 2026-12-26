@@ -15,7 +15,6 @@ REPO=$BASE/repo
 STATE=$BASE/state/processed.txt
 TOPIC=9                          # топик «🐦 X» — там же, где X-сводка
 SITE=https://gelato.education
-INDEXNOW_KEY=460dd8419dac7340d775ae7a71222585
 STAMP=$(date -u +%Y-%m-%d_%H-%M)
 TODAY=$(date -u +%Y-%m-%d)
 mkdir -p "$BASE/logs" "$BASE/state"
@@ -30,6 +29,17 @@ tg() {
 
 exec 9>/tmp/gelato-blog.lock
 flock -n 9 || { echo "[$STAMP] уже идёт" | tee -a "$LOG"; exit 0; }
+
+# IndexNow: сверяем карту сайта с состоянием и шлём Яндексу и Bing новые и изменённые статьи.
+# Сбой только пишем в журнал: на ход и код возврата агента он не влияет.
+indexnow_sync() {
+  timeout 120 node "$REPO/scripts/indexnow.mjs" --sync "$BASE/state/indexnow.json" >>"$LOG" 2>&1 \
+    || echo "[$STAMP] ⚠️ сверка IndexNow не прошла (rc=$?), повтор при следующем запуске" >>"$LOG"
+  return 0
+}
+# До раннего выхода, чтобы статьи из задач уходили и без новой сводки.
+# Код в $REPO уже свежий: bootstrap.sh обновил его до main перед запуском этого файла.
+indexnow_sync
 
 # Источники: свежая сводка x-agent и видео-дайджест x-research — каждый берём один раз.
 # Работаем, если новый хотя бы один из них.
@@ -185,7 +195,7 @@ fi
 sudo -u emil /home/emil/deploy.sh >>"$LOG" 2>&1 || { tg "⚠️ gelato-blog: deploy.sh упал, см. $LOG"; exit 1; }
 sleep 15
 
-URLS=""; MSG="📝 Новая статья в блоге GELATO"
+ALL_OPEN=1; MSG="📝 Новая статья в блоге GELATO"
 i=0
 for s in $SLUGS; do
   i=$((i+1)); URL="$SITE/blog/$s"
@@ -195,14 +205,11 @@ for s in $SLUGS; do
 
 $T
 $URL$([ "$CODE" = 200 ] || echo " (⚠️ HTTP $CODE)")"
-  URLS="$URLS\"$URL\","
+  [ "$CODE" = 200 ] || ALL_OPEN=0
 done
 
-# IndexNow: Яндекс и Bing узнают о странице сразу
-BODY="{\"host\":\"gelato.education\",\"key\":\"$INDEXNOW_KEY\",\"keyLocation\":\"$SITE/$INDEXNOW_KEY.txt\",\"urlList\":[${URLS}\"$SITE/blog\"]}"
-for EP in https://yandex.com/indexnow https://api.indexnow.org/indexnow; do
-  curl -s -o /dev/null -w "$EP %{http_code}\n" -X POST -H 'Content-Type: application/json; charset=utf-8' -d "$BODY" "$EP" >>"$LOG"
-done
+# Яндекс и Bing узнают о странице сразу; если она не открылась — при следующем запуске
+if [ "$ALL_OPEN" = 1 ]; then indexnow_sync; else echo "[$STAMP] IndexNow отложен: новая страница не открылась" >>"$LOG"; fi
 
 [ -n "$COVER_NOTE" ] && MSG="$MSG
 
