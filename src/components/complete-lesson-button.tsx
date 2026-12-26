@@ -1,17 +1,18 @@
 'use client';
-import { useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
-import { Check } from 'lucide-react';
+import { CalendarPlus, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { completeLesson } from '@/app/(app)/courses/[courseSlug]/lessons/[lessonNumber]/actions';
 import { track } from '@/lib/analytics/track-client';
 import { EVENTS } from '@/lib/analytics/events';
+import { downloadLessonReminder, type NextLesson } from '@/lib/lesson-reminder';
 import { pluralizeDays } from '@/lib/pluralize';
 
 export { pluralizeDays };
 
-export function CompleteLessonButton({ courseId, lessonId, path, completed, streakDays = 0, hasNextLesson = false }: {
+export function CompleteLessonButton({ courseId, lessonId, path, completed, streakDays = 0, hasNextLesson = false, nextLesson }: {
   courseId: string;
   lessonId: string;
   // Адрес урока для ревалидации после отметки о прохождении
@@ -19,10 +20,20 @@ export function CompleteLessonButton({ courseId, lessonId, path, completed, stre
   completed: boolean;
   streakDays?: number;
   hasNextLesson?: boolean;
+  // Урок, на который ведёт ссылка «Следующий урок»; без него напоминание не предлагаем
+  nextLesson?: NextLesson;
 }) {
   const [pending, startTransition] = useTransition();
   const [completedThisView, setCompletedThisView] = useState(false);
   const [needLogin, setNeedLogin] = useState(false);
+  const reminderTracked = useRef(false);
+  const showReminder = completed && Boolean(nextLesson);
+
+  useEffect(() => {
+    if (!showReminder || reminderTracked.current) return;
+    reminderTracked.current = true;
+    track(EVENTS.lessonReminderShown, { courseId, lessonId });
+  }, [showReminder, courseId, lessonId]);
 
   if (completed) {
     return (
@@ -48,6 +59,24 @@ export function CompleteLessonButton({ courseId, lessonId, path, completed, stre
           <p className="text-sm text-muted-foreground">
             Отлично! Завтра продолжите со следующего урока
           </p>
+        )}
+        {nextLesson && (
+          <>
+            <Button
+              variant="outline"
+              className="h-11 rounded-xl border border-border bg-card/60 px-6 text-[15px] font-medium"
+              onClick={() => {
+                track(EVENTS.lessonReminderClicked, { courseId, lessonId });
+                downloadLessonReminder(nextLesson);
+              }}
+            >
+              <CalendarPlus aria-hidden />
+              Напомнить завтра
+            </Button>
+            <p className="text-sm text-muted-foreground">
+              Скачается файл. Откройте его, чтобы добавить напоминание в календарь
+            </p>
+          </>
         )}
       </div>
     );

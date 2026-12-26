@@ -395,6 +395,10 @@ export default async function LessonPage({ params, searchParams }: {
             completed={completedIds.has(lesson.id)}
             streakDays={streakDays}
             hasNextLesson={Boolean(nextLesson)}
+            nextLesson={nextLesson && {
+              title: nextLesson.title,
+              path: lessonPath(courseKey(course), nextLesson.number),
+            }}
           />
         )}
         {!freeLesson && relatedBanner.variant && (

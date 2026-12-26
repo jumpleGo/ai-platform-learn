@@ -3,6 +3,8 @@ export const EVENTS = {
   signupCompleted: 'signup_completed',           // props: partnerId, utm_source
   lessonOpened: 'lesson_opened',                 // props: courseId, lessonId, locked, lessonNumber, signedIn; free adds source, free
   lessonCompleted: 'lesson_completed',           // props: courseId, lessonId
+  lessonReminderShown: 'lesson_reminder_shown',  // props: courseId, lessonId — показана кнопка «Напомнить завтра»
+  lessonReminderClicked: 'lesson_reminder_clicked', // props: courseId, lessonId
   paywallViewed: 'paywall_viewed',               // props: courseId, lessonId
   subscribeClicked: 'subscribe_clicked',         // props: place
   subscriptionActivated: 'subscription_activated', // props: plan, amount, tariffId, courseSlug, hasSupport, source
