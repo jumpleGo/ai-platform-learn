@@ -345,9 +345,36 @@ describe('Study activity and completion reminder (#626)', () => {
       expect(s.db.get(path)?.firstAt).toBe(0);
     });
 
-    it('rejects a guest without writing progress or activity', async () => {
+    it('asks a guest to log in by value without writing progress or activity', async () => {
       s.session.mockResolvedValue(null);
-      await expect(completeLesson('lesson-1', '/courses/course-test/lessons/1')).rejects.toThrow('unauthorized');
+      await expect(completeLesson('lesson-1', '/courses/course-test/lessons/1')).resolves.toEqual({ needLogin: true });
+      expect(s.db.size).toBe(0);
+      expect(s.revalidated).toEqual([]);
+    });
+
+    it('returns no login flag after a successful save', async () => {
+      await expect(completeLesson('lesson-1', '/courses/course-test/lessons/1')).resolves.toBeUndefined();
+      expect(s.db.get('users/user-626/progress/lesson-1')?.completed).toBe(true);
+    });
+
+    it('still throws when the progress write fails, and saves on the next attempt', async () => {
+      const write = vi.spyOn(s.db, 'set').mockImplementation(() => { throw new Error('Firestore progress write failed'); });
+      await expect(completeLesson('lesson-1', '/courses/course-test/lessons/1')).rejects.toThrow('Firestore progress write failed');
+      expect(s.db.size).toBe(0);
+      expect(s.revalidated).toEqual([]);
+      write.mockRestore();
+      await completeLesson('lesson-1', '/courses/course-test/lessons/1');
+      expect(s.db.get('users/user-626/progress/lesson-1')?.completed).toBe(true);
+    });
+
+    it.each([
+      { signedIn: true, lessonId: 'a/b', path: '/courses/course-test/lessons/1', error: 'invalid lessonId' },
+      { signedIn: true, lessonId: 'lesson-1', path: '/admin', error: 'invalid path' },
+      { signedIn: false, lessonId: 'a/b', path: '/courses/course-test/lessons/1', error: 'invalid lessonId' },
+      { signedIn: false, lessonId: 'lesson-1', path: '/admin', error: 'invalid path' },
+    ])('rejects $lessonId at $path with "$error" (signed in: $signedIn)', async ({ signedIn, lessonId, path, error }) => {
+      if (!signedIn) s.session.mockResolvedValue(null);
+      await expect(completeLesson(lessonId, path)).rejects.toThrow(error);
       expect(s.db.size).toBe(0);
       expect(s.revalidated).toEqual([]);
     });

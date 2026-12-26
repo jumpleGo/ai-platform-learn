@@ -1,5 +1,6 @@
 'use client';
 import { useState, useTransition } from 'react';
+import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,7 @@ export function CompleteLessonButton({ courseId, lessonId, path, completed, stre
 }) {
   const [pending, startTransition] = useTransition();
   const [completedThisView, setCompletedThisView] = useState(false);
+  const [needLogin, setNeedLogin] = useState(false);
 
   if (completed) {
     return (
@@ -52,21 +54,38 @@ export function CompleteLessonButton({ courseId, lessonId, path, completed, stre
   }
 
   return (
-    <Button
-      disabled={pending}
-      onClick={() =>
-        startTransition(async () => {
-          try {
-            await completeLesson(lessonId, path);
-            setCompletedThisView(true);
-            track(EVENTS.lessonCompleted, { courseId, lessonId });
-          } catch {
-            toast.error('Не удалось сохранить прогресс');
-          }
-        })
-      }
-    >
-      Урок пройден
-    </Button>
+    <div className="flex flex-col items-start gap-1.5">
+      <Button
+        disabled={pending}
+        onClick={() => {
+          // Вне перехода: внутри него React держал бы старое сообщение до ответа сервера
+          setNeedLogin(false);
+          startTransition(async () => {
+            try {
+              const result = await completeLesson(lessonId, path);
+              if (result?.needLogin) {
+                setNeedLogin(true);
+                return;
+              }
+              setCompletedThisView(true);
+              track(EVENTS.lessonCompleted, { courseId, lessonId });
+            } catch {
+              toast.error('Не удалось сохранить прогресс');
+            }
+          });
+        }}
+      >
+        Урок пройден
+      </Button>
+      {needLogin && (
+        <p className="text-sm text-muted-foreground" role="alert">
+          Вход истёк, отметка не сохранилась.{' '}
+          <Link href="/login" className="font-medium text-primary underline underline-offset-4 hover:text-foreground">
+            Войдите
+          </Link>{' '}
+          и снова откройте этот урок
+        </p>
+      )}
+    </div>
   );
 }
