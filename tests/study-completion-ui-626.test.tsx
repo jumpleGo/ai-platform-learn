@@ -12,6 +12,8 @@ type CompletionProps = {
 type StudyWindow = {
   mount: (props: CompletionProps) => void;
   finishCompletion: (streakDays: number) => void;
+  requireLogin: () => void;
+  failCompletion: () => void;
   events: [string, Record<string, unknown>][];
   calls: [string, string][];
 };
@@ -29,7 +31,7 @@ beforeAll(async () => {
   // Bundle only this component in memory. Server actions and analytics are local boundaries.
   const bundle = await build({
     bundle: true, write: false, format: 'iife', platform: 'browser', jsx: 'automatic',
-    define: { 'process.env.NODE_ENV': '"test"' },
+    define: { 'process.env.NODE_ENV': '"test"', 'process.env': '{}' },
     plugins: [{ name: 'isolated-study-boundaries', setup(builder) {
       builder.onResolve({ filter: /^@\/app\/.*\/actions$/ }, args => ({ path: args.path, namespace: 'study-action' }));
       builder.onLoad({ filter: /.*/, namespace: 'study-action' }, () => ({
@@ -44,17 +46,20 @@ beforeAll(async () => {
       import React from 'react';
       import { createRoot } from 'react-dom/client';
       import { flushSync } from 'react-dom';
+      import { Toaster } from 'sonner';
       import { CompleteLessonButton } from './src/components/complete-lesson-button';
       const root = createRoot(document.getElementById('root'));
+      createRoot(document.body.appendChild(document.createElement('div'))).render(<Toaster />);
       let props;
       let resolveAction;
+      let rejectAction;
       window.events = [];
       window.calls = [];
       const render = () => flushSync(() => root.render(<CompleteLessonButton key={props.lessonId} {...props} />));
       window.mount = nextProps => { props = nextProps; render(); };
       window.completeAction = async (lessonId, path) => {
         window.calls.push([lessonId, path]);
-        await new Promise(resolve => { resolveAction = resolve; });
+        return new Promise((resolve, reject) => { resolveAction = resolve; rejectAction = reject; });
       };
       // Model the updated RSC props returned by revalidatePath, before the action resolves.
       window.finishCompletion = streakDays => {
@@ -62,6 +67,8 @@ beforeAll(async () => {
         render();
         resolveAction();
       };
+      window.requireLogin = () => resolveAction({ needLogin: true });
+      window.failCompletion = () => rejectAction(new Error('failed'));
     ` },
   });
   app = bundle.outputFiles[0].text;
@@ -141,6 +148,52 @@ describe.each([390, 1280])('lesson completion at viewport width %s', width => {
     await dom(page.getByText('Пройдено', { exact: true })).toBeVisible();
     await dom(page.getByText('Завтра продолжите', { exact: false })).toHaveCount(0);
   });
+
+  it('explains an expired login with a link, without completing the lesson, and allows another attempt', async () => {
+    await mount();
+    const button = page.getByRole('button', { name: 'Урок пройден', exact: true });
+    const alert = page.locator('#root').getByRole('alert');
+    await button.click();
+    await dom(alert).toHaveCount(0);
+    await page.evaluate(() => (window as unknown as StudyWindow).requireLogin());
+    await dom(alert).toHaveText('Вход истёк, отметка не сохранилась. Войдите и снова откройте этот урок');
+    await dom(alert.getByRole('link', { name: 'Войдите', exact: true })).toHaveAttribute('href', '/login');
+    await dom(page.getByText('Не удалось сохранить прогресс')).toHaveCount(0);
+    await dom(page.getByText('Пройдено', { exact: true })).toHaveCount(0);
+    await dom(button).toBeEnabled();
+    expect(await page.evaluate(() => (window as unknown as StudyWindow).events)).toEqual([]);
+    const box = await alert.boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+    if (process.env.STUDY_SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.STUDY_SCREENSHOT_DIR}/login-${width}.png` });
+
+    // Logged in again in another tab: the same button saves the lesson.
+    await button.click();
+    await dom(alert).toHaveCount(0);
+    await finish(2);
+    await dom(page.getByText('Пройдено', { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as StudyWindow).events)).toEqual([
+      ['lesson_completed', { courseId: 'course-test', lessonId: 'lesson-1' }],
+    ]);
+  }, 30_000);
+
+  it('keeps the previous error on a failed save and sends the event once after a retry', async () => {
+    await mount();
+    const button = page.getByRole('button', { name: 'Урок пройден', exact: true });
+    await button.click();
+    await page.evaluate(() => (window as unknown as StudyWindow).failCompletion());
+    await dom(page.getByText('Не удалось сохранить прогресс', { exact: true })).toBeVisible();
+    await dom(page.getByText('Вход истёк', { exact: false })).toHaveCount(0);
+    await dom(page.getByText('Пройдено', { exact: true })).toHaveCount(0);
+    await dom(button).toBeEnabled();
+    expect(await page.evaluate(() => (window as unknown as StudyWindow).events)).toEqual([]);
+    await button.click();
+    await finish(2);
+    await dom(page.getByText('Пройдено', { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as StudyWindow).events)).toEqual([
+      ['lesson_completed', { courseId: 'course-test', lessonId: 'lesson-1' }],
+    ]);
+    expect(await page.evaluate(() => (window as unknown as StudyWindow).calls)).toHaveLength(2);
+  }, 30_000);
 });
 
 describe('hint after the first study day', () => {
