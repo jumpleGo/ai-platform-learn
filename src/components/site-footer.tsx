@@ -18,7 +18,7 @@ export async function SiteFooter() {
             <GelatoLogo className="h-9 sm:h-11" />
           </Link>
           <p className="max-w-xs text-sm leading-relaxed text-brand-cream/70 text-pretty">
-            Школа про работу с&nbsp;ИИ: от&nbsp;первого промпта до&nbsp;проекта, который
+            Учу работать с&nbsp;ИИ: от&nbsp;первого промпта до&nbsp;проекта, который
             проверяет себя сам.
           </p>
         </div>

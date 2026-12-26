@@ -44,6 +44,21 @@ export function navItems(authed: boolean, hasReels = false): readonly NavItem[] 
   return authed ? [{ href: LEARNING_HREF, label: 'Моё обучение' }, ...items] : items;
 }
 
+// Блок тарифов на странице продаж. Там, где карточек тарифов нет, этот якорь стоит
+// на блоке обучений: из него переходят на страницы курсов с ценами.
+export const PRICING_ANCHOR = '#pricing';
+
+// Страницы продаж: главная, витрина, бесплатные материалы, вопросы и лендинги курсов.
+// /gelateria отдаёт гостю ту же главную (см. proxy). Уроки сюда не входят.
+export function isSalesPage(pathname: string): boolean {
+  return ['/', '/gelateria', '/courses', '/free', '/faq'].includes(pathname) || /^\/courses\/[^/]+\/?$/.test(pathname);
+}
+
+// Шапка страницы продаж: один переход — к тарифам на этой же странице
+export function salesNavItems(pathname: string): readonly NavItem[] {
+  return [{ href: PRICING_ANCHOR, label: pathname.startsWith('/courses/') ? 'К тарифам' : 'Обучения' }];
+}
+
 export const LEGAL_NAV: readonly NavItem[] = [
   { href: '/legal/offer', label: 'Оферта' },
   { href: '/legal/privacy', label: 'Политика конфиденциальности' },

@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
+import { Send } from 'lucide-react';
 import { getPublishedCoursesWithLessons } from '@/lib/db/courses';
 import { courseMeta, trainingCourses } from '@/lib/catalog';
 import { getCourseLanding } from '@/lib/course-landings';
 import { courseKey } from '@/lib/slug';
+import { TELEGRAM_DM } from '@/lib/site';
 import { TitleAccent } from '@/components/accent';
 import { CoverCard } from '@/components/cover-card';
 import { CourseQuizBanner } from '@/components/course-quiz';
+import { GuestOnly } from '@/components/funnel-context';
 import { SectionHead } from '@/components/section-head';
 
 export const metadata: Metadata = {
@@ -33,7 +36,7 @@ export default async function CoursesPage() {
       <CourseQuizBanner />
 
       {trainings.length > 0 ? (
-        <section className="space-y-10">
+        <section id="pricing" className="scroll-mt-24 space-y-10">
           <SectionHead
             title="Все обучения"
             note="Кликните, чтобы узнать - для кого, что настроите, формат и стоимость."
@@ -62,6 +65,20 @@ export default async function CoursesPage() {
       ) : (
         <p className="text-muted-foreground">Обучения скоро появятся.</p>
       )}
+
+      <GuestOnly>
+        <div>
+          <a
+            href={TELEGRAM_DM}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-card/60 px-6 text-[15px] font-medium transition-colors hover:border-primary/40 hover:text-primary"
+          >
+            <Send className="size-4" aria-hidden />
+            Сомневаюсь — обсудить лично
+          </a>
+        </div>
+      </GuestOnly>
     </div>
   );
 }
