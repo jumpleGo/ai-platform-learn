@@ -75,6 +75,18 @@ function youtubePlayerHtml(videoId: string, title: string, poster: string | null
        border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;font-weight:700;letter-spacing:.01em}
   #dur svg{width:12px;height:12px;fill:#fff}
   #poster.entering #dur{opacity:0;transition:opacity .2s}
+  /* загрузка и ошибка — на постере, пока видео ещё не пошло */
+  #poster.loading,#poster.error{flex-direction:column;gap:12px}
+  #poster.loading .play svg,#poster.error .play,#poster.error #dur{display:none}
+  #poster.loading .play::after{content:'';width:30px;height:30px;border-radius:50%;
+       border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #note{max-width:90%;padding:8px 14px;border-radius:12px;background:rgba(0,0,0,.65);color:#fff;
+       font-size:14px;line-height:1.4;text-align:center}
+  #note:empty,#retry{display:none}
+  #poster.error #note{background:rgba(0,0,0,.8)}
+  #poster.error #retry{display:block;padding:13px 20px;border-radius:12px;background:#fff;color:#000;font-size:15px;font-weight:700}
+  #poster.entering #note,#poster.entering #retry{opacity:0;transition:opacity .2s}
   @media(max-width:480px){#bar{gap:6px;padding:8px}#vol{display:none}#seek{min-width:40px}#time{font-size:11px}}
 </style>
 </head>
@@ -94,6 +106,8 @@ function youtubePlayerHtml(videoId: string, title: string, poster: string | null
   </div>
   <div id="poster">
     <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+    <span id="note" role="status"></span>
+    <span id="retry">Попробовать ещё раз</span>
     ${duration ? `<span id="dur"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>${escapeAttr(duration)}</span>` : ''}
   </div>
 </div>
@@ -113,28 +127,105 @@ function youtubePlayerHtml(videoId: string, title: string, poster: string | null
       playBtn=document.getElementById('play'), muteBtn=document.getElementById('mute'),
       speedBtn=document.getElementById('speed'), ccBtn=document.getElementById('cc'), fsBtn=document.getElementById('fs'),
       seek=document.getElementById('seek'),
-      vol=document.getElementById('vol'), timeEl=document.getElementById('time');
+      vol=document.getElementById('vol'), timeEl=document.getElementById('time'),
+      note=document.getElementById('note');
   if(POSTER) poster.style.backgroundImage='url('+JSON.stringify(POSTER)+')';
   playBtn.innerHTML=ICON.play; muteBtn.innerHTML=ICON.vol; fsBtn.innerHTML=ICON.fs;
   ccBtn.innerHTML=ICON.cc; ccBtn.style.opacity='.55';
 
   var player, ready=false, dragging=false, hideTimer, ticker, ccOn=false, fakeFs=false,
       started=false, completed=false, milestones={}, speeds=[1,1.25,1.5,2], speedIndex=0;
+  // запуск, нажатый до готовности: pending — ждёт onReady, early — постер уберёт сам PLAYING
+  // на медленном устройстве YouTube молчит до BUFFERING больше 4 с — это ещё не запрет
+  var READY_LIMIT=15000, LAUNCH_CHECK=8000, BUFFER_LIMIT=24000, tag, attempt=0, pending=false, early=false, failed=false,
+      posterState='', waitTimer, buffered=0;
   function fmt(s){s=Math.max(0,Math.floor(s||0));var m=Math.floor(s/60);var ss=s%60;return m+':'+(ss<10?'0':'')+ss;}
   function analytics(event,progress){
     parent.postMessage({source:'lessonPlayer',type:'analytics',event:event,progress:progress},location.origin);
   }
 
+  function setPoster(state){
+    posterState=state;
+    poster.classList.remove('loading','error');
+    if(state)poster.classList.add(state);
+    note.textContent=state==='loading'?'Видео загружается…'
+      :state==='error'?'Видео не загрузилось. Проверьте интернет и попробуйте ещё раз.':'';
+  }
+  // Постер убираем не сразу, а с задержкой — первые секунды YouTube поверх видео показывает
+  // свой заголовок и канал, так постер их перекрывает, пока эта плашка не исчезнет
+  function hidePoster(){
+    early=false;clearTimeout(waitTimer);
+    poster.classList.add('entering');
+    setTimeout(function(){poster.style.display='none';},1800);
+  }
+
   window.onYouTubeIframeAPIReady=function(){
+    // после повторной загрузки скрипт может отозваться дважды — проигрыватель нужен один
+    if(player)return;
+    var current=++attempt;
     player=new YT.Player('yt',{videoId:VIDEO_ID,
       // cc_load_policy:0 — субтитры выключены по умолчанию, включаются кнопкой CC
       playerVars:{controls:0,modestbranding:1,rel:0,iv_load_policy:3,cc_load_policy:0,playsinline:1,disablekb:1,fs:0,
         origin:location.origin},
-      events:{onReady:function(){ready=true;},onStateChange:onState}});
+      // события проигрывателя, заменённого при повторной попытке, пропускаем
+      events:{onReady:function(){if(current===attempt)onReady();},
+        onStateChange:function(e){if(current===attempt)onState(e);},
+        onAutoplayBlocked:function(){if(current===attempt)onBlocked();}}});
   };
+  function loadApi(){
+    if(tag)tag.remove();
+    var el=tag=document.createElement('script');el.src='https://www.youtube.com/iframe_api';
+    el.onerror=function(){if(el===tag&&!player)fail();};
+    document.head.appendChild(el);
+  }
+  function retryLoad(){
+    failed=false;
+    if(player){
+      attempt++;
+      try{player.destroy();}catch(e){}
+      player=null;
+      var box=document.createElement('div');box.id='yt';
+      document.getElementById('yt').replaceWith(box);
+    }
+    if(window.YT&&YT.Player){window.onYouTubeIframeAPIReady();return;}
+    // iframe_api не грузится заново, пока видит прежний незавершённый YT
+    window.YT=undefined;
+    loadApi();
+  }
+  function fail(){
+    failed=true;clearTimeout(waitTimer);
+    // без нажатия постер не трогаем: первое же нажатие начнёт загрузку заново
+    if(posterState==='loading'){pending=false;setPoster('error');}
+  }
+  function requestStart(){
+    if(pending)return;
+    pending=true;early=true;setPoster('loading');
+    clearTimeout(waitTimer);waitTimer=setTimeout(fail,READY_LIMIT);
+    if(failed)retryLoad();
+  }
+  function onReady(){
+    ready=true;failed=false;
+    if(pending){pending=false;launchEarly();}
+    else setPoster('');
+  }
+  // отложенный запуск идёт уже без жеста: браузер может его запретить, поэтому постер
+  // остаётся до PLAYING, а если видео не пошло — снова становится обычной кнопкой
+  function launchEarly(){
+    buffered=0;clearTimeout(waitTimer);waitTimer=setTimeout(checkLaunch,LAUNCH_CHECK);
+    player.playVideo();
+  }
+  function checkLaunch(){
+    if(player.getPlayerState()!==YT.PlayerState.BUFFERING){setPoster('');return;}
+    buffered+=LAUNCH_CHECK;
+    if(buffered>=BUFFER_LIMIT)fail();else waitTimer=setTimeout(checkLaunch,LAUNCH_CHECK);
+  }
+  function onBlocked(){
+    if(early&&posterState==='loading'){clearTimeout(waitTimer);setPoster('');}
+  }
   function onState(e){
     if(e.data===YT.PlayerState.PLAYING){
       if(!started){started=true;analytics('video_start');}
+      if(early)hidePoster();
       playBtn.innerHTML=ICON.pause;stage.classList.remove('paused');startTicker();autoHide();
     }
     else if(e.data===YT.PlayerState.ENDED){
@@ -158,17 +249,15 @@ function youtubePlayerHtml(videoId: string, title: string, poster: string | null
     }
     timeEl.textContent=fmt(c)+' / '+fmt(d);
   }
-  function toggle(){if(!ready)return;var s=player.getPlayerState();
+  function toggle(){if(!ready){requestStart();return;}var s=player.getPlayerState();
     if(s===YT.PlayerState.PLAYING)player.pauseVideo();else player.playVideo();}
 
-  // первый запуск — с постера (жест пользователя, можно со звуком). Постер убираем не сразу,
-  // а с задержкой — первые секунды YouTube поверх видео показывает свой заголовок и канал,
-  // так постер их перекрывает, пока эта плашка не исчезнет
+  // первый запуск — с постера (жест пользователя, можно со звуком)
   poster.addEventListener('click',function(){
-    if(!ready)return;
-    poster.classList.add('entering');
+    if(!ready){requestStart();return;}
+    if(early&&posterState==='loading'){launchEarly();return;}
+    hidePoster();
     player.playVideo();
-    setTimeout(function(){poster.style.display='none';},1800);
   });
   shield.addEventListener('click',toggle);
   shield.addEventListener('dblclick',toggleFs);
@@ -229,8 +318,7 @@ function youtubePlayerHtml(videoId: string, title: string, poster: string | null
   stage.addEventListener('mousemove',function(){stage.classList.add('show');autoHide();});
   stage.addEventListener('mouseleave',function(){stage.classList.remove('show');});
 
-  var tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';
-  document.head.appendChild(tag);
+  loadApi();
 })();
 </script>
 </body>
