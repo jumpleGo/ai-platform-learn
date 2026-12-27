@@ -30,4 +30,18 @@ describe('метаданные картинки бесплатных уроко�
       expect(twitterImage, lesson.slug).toBe(ogImage);
     }
   });
+
+  it('просит крупную карточку при пересылке ссылки на каждый практикум #2616', async () => {
+    const lessons = STANDALONE_FREE_LESSONS.filter((item) => item.published);
+    expect(lessons.length).toBeGreaterThan(0);
+
+    for (const lesson of lessons) {
+      const metadata = await generateMetadata({ params: Promise.resolve({ slug: lesson.slug }) });
+
+      expect(metadata.twitter, lesson.slug).toMatchObject({ card: 'summary_large_image' });
+      expect(metadata.twitter?.title, lesson.slug).toBeTruthy();
+      expect(metadata.twitter?.description, lesson.slug).toBeTruthy();
+      expect(firstImageUrl(metadata.twitter?.images), lesson.slug).toBeTruthy();
+    }
+  });
 });
