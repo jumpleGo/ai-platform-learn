@@ -36,7 +36,16 @@ export function parseArticles(xml) {
   return articles;
 }
 
+// Бесплатные уроки и практикумы из карты сайта: закрытых и пустых там уже нет.
+// Надёжной даты изменения у уроков нет, поэтому вместо неё '' — каждый уходит один раз.
+export function parseLessons(xml) {
+  const urls = [...xml.matchAll(/<loc>\s*(.*?)\s*<\/loc>/g)].map(([, url]) => url);
+  const lesson = new RegExp(`^https://${HOST}/(courses/[^/?#]+/lessons|free)/[^/?#]+$`);
+  return Object.fromEntries(urls.filter((url) => lesson.test(url)).map((url) => [url, '']));
+}
+
 // Состояние: { yandex: { адрес: дата }, bing: { адрес: дата } } — что каждый сервис уже принял.
+// У уроков вместо даты пустая строка.
 // Файла нет — null (первый запуск), файл повреждён — исключение.
 function readState(file) {
   let raw;
@@ -79,11 +88,14 @@ export async function sync({
 }) {
   let state;
   let articles;
+  let lessons;
   try {
     state = readState(stateFile);
     const res = await fetchFn(SITEMAP, { signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) throw new Error(`карта сайта недоступна: HTTP ${res.status}`);
-    articles = parseArticles(await res.text());
+    const xml = await res.text();
+    articles = parseArticles(xml);
+    lessons = parseLessons(xml);
     if (Object.keys(articles).length === 0) throw new Error('в карте сайта нет статей');
   } catch (e) {
     log(`IndexNow: сверка не выполнена, ничего не отправлено: ${e.message}`);
@@ -92,13 +104,19 @@ export async function sync({
 
   const isFirst = state === null;
   state ??= firstState(articles, now);
-  const queue = Object.keys(SERVICES)
-    .map((service) => [service, Object.keys(articles).filter((url) => state[service][url] !== articles[url])])
-    .filter(([, urls]) => urls.length > 0);
-  if (queue.length === 0) log('IndexNow: новых и изменённых статей нет');
+  // Уроки идут отдельными запросами после статей: отказ по урокам статьи не задевает
+  const queue = [articles, lessons]
+    .flatMap((pages) => Object.keys(SERVICES).map((service) => ({
+      service,
+      pages,
+      urls: Object.keys(pages).filter((url) => state[service][url] !== pages[url]),
+      note: pages === lessons ? ', уроки' : '',
+    })))
+    .filter(({ urls }) => urls.length > 0);
+  if (queue.length === 0) log('IndexNow: новых и изменённых статей и новых уроков нет');
 
   if (dryRun) {
-    for (const [service, urls] of queue) log(`IndexNow (проба) ${service}: ${urls.join(' ')}`);
+    for (const { service, urls, note } of queue) log(`IndexNow (проба) ${service}${note} (${urls.length}): ${urls.join(' ')}`);
     return true;
   }
   // Пишем до отправки: если записать нельзя, те же адреса уходили бы каждый день
@@ -112,16 +130,16 @@ export async function sync({
   }
 
   let ok = true;
-  for (const [service, urls] of queue) {
+  for (const { service, pages, urls, note } of queue) {
     try {
       const res = await submit(SERVICES[service], urls, { fetchFn, timeoutMs });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      for (const url of urls) state[service][url] = articles[url];
+      for (const url of urls) state[service][url] = pages[url];
       writeState(stateFile, state);
-      log(`IndexNow ${service} ${res.status}: ${urls.join(' ')}`);
+      log(`IndexNow ${service} ${res.status}${note} (${urls.length}): ${urls.join(' ')}`);
     } catch (e) {
       ok = false;
-      log(`IndexNow ${service}: ошибка (${e.message}), повтор при следующем запуске: ${urls.join(' ')}`);
+      log(`IndexNow ${service}: ошибка${note} (${e.message}), повтор при следующем запуске: ${urls.join(' ')}`);
     }
   }
   return ok;
