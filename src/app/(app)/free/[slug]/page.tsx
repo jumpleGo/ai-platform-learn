@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: [{ url: OG_IMAGE_URL, alt: lesson.h1 }],
     },
     twitter: {
-      card: 'summary',
+      card: 'summary_large_image',
       title: lesson.seoTitle,
       description: lesson.seoDescription,
       images: [{ url: OG_IMAGE_URL, alt: lesson.h1 }],
