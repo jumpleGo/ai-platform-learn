@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next';
-import { getPublishedCoursesWithLessons, type CourseWithLessons } from '@/lib/db/courses';
+import {
+  getPublishedCoursesWithLessons, resolveLesson, type CourseWithLessons, type NumberedLesson,
+} from '@/lib/db/courses';
 import { listPublishedReels } from '@/lib/db/reels';
 import type { Reel } from '@/lib/reels';
 import { trainingCourses } from '@/lib/catalog';
@@ -12,6 +14,19 @@ import { STANDALONE_FREE_LESSONS, standaloneFreeLessonPath } from '@/lib/free-le
 // (креды приходят из .env на сервере), поэтому генерируем на запросе.
 // Сами данные каталога кэшируются на 5 минут в getPublishedCoursesWithLessons.
 export const dynamic = 'force-dynamic';
+
+// Есть ли на странице урока текст. Пустой урок каталога перепроверяем чтением, из которого
+// страница выводит материалы: сбой чтения не должен убирать адрес из поиска.
+async function hasLessonText(courseSlug: string, lesson: NumberedLesson): Promise<boolean> {
+  if (lesson.materials?.trim()) return true;
+  try {
+    const data = await resolveLesson(courseSlug, String(lesson.number));
+    return Boolean(data?.lesson.materials?.trim());
+  } catch (error) {
+    console.error('Failed to read lesson text for sitemap:', error);
+    return true;
+  }
+}
 
 // Карта публичного сайта: витрины, лендинги обучений и бесплатные уроки.
 // Личный кабинет, админка и юр. документы в индекс не идут.
@@ -50,13 +65,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Каталог уже исключает неопубликованные уроки. Открытые уроки обучений
   // тоже индексируются; платные уроки и курсы предзаписи в карту не идут.
-  const lessons: MetadataRoute.Sitemap = courses.filter((course) => !course.isTest).flatMap((course) =>
-    course.lessons.filter((lesson) => lesson.access === 'free').map((lesson) => ({
-      url: `${SITE_URL}${lessonPath(courseKey(course), lesson.number)}`,
+  // Открытый урок без текста ждёт вне карты, пока текст не появится.
+  const freeLessons = courses.filter((course) => !course.isTest).flatMap((course) =>
+    course.lessons.filter((lesson) => lesson.access === 'free')
+      .map((lesson) => ({ courseSlug: courseKey(course), lesson })),
+  );
+  const withText = await Promise.all(
+    freeLessons.map(({ courseSlug, lesson }) => hasLessonText(courseSlug, lesson)),
+  );
+  const lessons: MetadataRoute.Sitemap = freeLessons.filter((_, i) => withText[i])
+    .map(({ courseSlug, lesson }) => ({
+      url: `${SITE_URL}${lessonPath(courseSlug, lesson.number)}`,
       changeFrequency: 'monthly',
       priority: 0.7,
-    })),
-  );
+    }));
 
   const reels: MetadataRoute.Sitemap = publishedReels.map((reel) => ({
     url: `${SITE_URL}/reels/${reel.id}`,
