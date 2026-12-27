@@ -28,6 +28,7 @@ const catalog = [
   lessons: course.lessons.map((lesson) => ({
     ...lesson, id: `lesson-${lesson.number}`, courseId: `id-${course.slug}`,
     title: `Lesson ${lesson.number}`, description: 'Lesson description', published: true,
+    materials: 'Lesson text',
   })),
 })) as CourseWithLessons[];
 
@@ -96,5 +97,53 @@ describe('public lesson sitemap', () => {
     expect(urls).not.toContain('https://gelato.education/courses/claude-code/lessons/5');
     expect(urls).not.toContain('https://gelato.education/courses/claude-code-agents/lessons/2');
     expect(urls).not.toContain('https://gelato.education/courses/ai-cartoons/lessons/1');
+  });
+
+  // #2544: открытый урок без текста не идёт в карту, пока текст не появится
+  describe('free lesson text', () => {
+    const url = 'https://gelato.education/courses/vibecoding/lessons/1';
+
+    function catalogWithMaterials(materials: string | undefined) {
+      return catalog.map((course) => course.slug !== 'vibecoding' ? course : {
+        ...course,
+        lessons: course.lessons.map((lesson) => lesson.number === 1 ? { ...lesson, materials } : lesson),
+      }) as CourseWithLessons[];
+    }
+
+    function mockLesson(materials: string | undefined) {
+      const course = catalogWithMaterials(materials).find((item) => item.slug === 'vibecoding')!;
+      vi.mocked(resolveLesson).mockResolvedValue({
+        course, lesson: course.lessons[0], number: 1, publishedAt: '2026-11-12T00:00:00Z',
+      });
+    }
+
+    const sitemapUrls = async () => (await sitemap()).map((entry) => entry.url);
+
+    it.each([['empty', ''], ['blank', ' \n '], ['missing', undefined]])(
+      'excludes only the lesson whose text is %s', async (_, materials) => {
+        const before = await sitemapUrls();
+        expect(before).toContain(url);
+        vi.mocked(getPublishedCoursesWithLessons).mockResolvedValue(catalogWithMaterials(materials));
+        mockLesson(materials);
+        expect(await sitemapUrls()).toEqual(before.filter((item) => item !== url));
+      },
+    );
+
+    it('keeps a lesson with text and returns it as soon as the text appears', async () => {
+      expect(await sitemapUrls()).toContain(url);
+      // каталог в кэше ещё пустой, а страница урока текст уже отдаёт
+      vi.mocked(getPublishedCoursesWithLessons).mockResolvedValue(catalogWithMaterials(''));
+      mockLesson('Lesson text');
+      expect(await sitemapUrls()).toContain(url);
+    });
+
+    it('keeps the lesson when its data cannot be read', async () => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.mocked(getPublishedCoursesWithLessons).mockResolvedValue(catalogWithMaterials(''));
+      vi.mocked(resolveLesson).mockRejectedValue(new Error('Firestore unavailable'));
+      expect(await sitemapUrls()).toContain(url);
+      expect(log).toHaveBeenCalled();
+      log.mockRestore();
+    });
   });
 });
