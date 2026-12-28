@@ -321,7 +321,8 @@ describe('обложка и первые субтитры ничем не зак
     const css = (await openPlayer()).html.match(/<style>([\s\S]*?)<\/style>/)![1];
     const [wide, narrow] = css.split('@media(max-width:480px)');
     expect(narrow).toMatch(/#dur\{display:none\}/);
-    expect(wide).toMatch(/#dur\{position:absolute;left:12px;bottom:12px;display:flex/);
+    // по углам обложки бывает мелкий текст, середина нижнего края свободна (#2732)
+    expect(wide).toMatch(/#dur\{position:absolute;left:50%;bottom:12px;transform:translateX\(-50%\);display:flex/);
   });
 
   it('стили прячут панель на старте после правила, которое её показывает', async () => {

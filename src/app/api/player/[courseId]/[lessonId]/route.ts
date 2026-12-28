@@ -72,8 +72,8 @@ function youtubePlayerHtml(videoId: string, title: string, poster: string | null
   #poster:hover .play{transform:scale(1.06);background:rgba(0,0,0,.7)}
   #poster .play svg{width:30px;height:30px;fill:#fff;margin-left:3px}
   #poster.entering .play{opacity:0;transition:opacity .2s}
-  /* длительность — в углу постера, чтобы было видно, что это короткое видео */
-  #dur{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:6px;padding:5px 10px;
+  /* длительность — внизу по центру: по углам обложек бывает мелкий текст */
+  #dur{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:5px 10px;
        border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;font-weight:700;letter-spacing:.01em}
   #dur svg{width:12px;height:12px;fill:#fff}
   #poster.entering #dur{opacity:0;transition:opacity .2s}
