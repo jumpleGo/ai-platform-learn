@@ -9,7 +9,9 @@ import { SITE_URL } from '@/lib/site';
 import { BLOG_CRUMB, breadcrumbNodes, HOME_CRUMB } from '@/lib/breadcrumbs';
 import { Markdown } from '@/components/markdown';
 import { BlogLessonNextStep } from '@/components/blog-lesson-next-step';
+import { FirstRequestTask } from '@/components/first-request-task';
 import { ForeignCommandExercise } from '@/components/foreign-command-exercise';
+import { FIRST_REQUEST_SLUG } from '@/lib/first-request-task';
 import { FOREIGN_COMMAND_SLUG } from '@/lib/foreign-command-lesson';
 import { parseBlocks } from '@/lib/markdown';
 import Image from 'next/image';
@@ -213,6 +215,7 @@ export default async function BlogPostPage({ params }: {
             content: (
               <>
                 {post.slug === FOREIGN_COMMAND_SLUG && <ForeignCommandExercise />}
+                {post.slug === FIRST_REQUEST_SLUG && <FirstRequestTask />}
                 <BlogLessonNextStep slug={post.slug} position="after_first_third" />
               </>
             ),

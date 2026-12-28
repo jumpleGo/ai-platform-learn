@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-export function CopyPromptButton({ text }: { text: string }) {
+export function CopyPromptButton({ text, copiedMessage = 'Запрос скопирован.' }: { text: string; copiedMessage?: string }) {
   const [status, setStatus] = useState<'idle' | 'copying' | 'copied' | 'failed'>('idle');
 
   async function copy() {
@@ -25,7 +25,7 @@ export function CopyPromptButton({ text }: { text: string }) {
         onClick={copy}
       />
       <p role="status" className="text-sm leading-snug text-foreground not-empty:mt-2">
-        {status === 'copied' && 'Запрос скопирован.'}
+        {status === 'copied' && copiedMessage}
         {status === 'failed' && 'Не удалось скопировать запрос. Выделите текст запроса и скопируйте его вручную.'}
       </p>
     </div>
