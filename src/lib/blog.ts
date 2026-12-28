@@ -13,6 +13,7 @@ import { CHATGPT_FREE_POST } from '@/lib/blog-chatgpt-free';
 import { SKILL_CHECK_POST } from '@/lib/blog-skill-check';
 import { PLAN_CHECK_POST } from '@/lib/blog-plan-check';
 import { DESIGN_RULES_POST } from '@/lib/blog-design-rules';
+import { CLAUDE_IDENTITY_POST } from '@/lib/blog-claude-identity';
 
 export type BlogFaq = {
   question: string;
@@ -5550,6 +5551,7 @@ check.mjs — проверки; package.json — команды запуска.
   SKILL_CHECK_POST,
   PLAN_CHECK_POST,
   DESIGN_RULES_POST,
+  CLAUDE_IDENTITY_POST,
   {
     slug: 'hy4-1-flash-vllm-sglang-gguf',
     title: 'Hy4.1 flash: запуск в vLLM, SGLang и GGUF',
