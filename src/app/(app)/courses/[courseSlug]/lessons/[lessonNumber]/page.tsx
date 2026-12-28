@@ -10,6 +10,7 @@ import { getSession } from '@/lib/session';
 import { hasCourseAccess, isLocked } from '@/lib/access';
 import { materialsTeaser } from '@/lib/markdown';
 import { plural } from '@/lib/utils';
+import { youtubeId } from '@/lib/video-url';
 import type { Lesson } from '@/lib/types';
 import { courseKey, lessonPath } from '@/lib/slug';
 import { breadcrumbNodes, HOME_CRUMB } from '@/lib/breadcrumbs';
@@ -227,6 +228,9 @@ export default async function LessonPage({ params, searchParams }: {
   const ctaHref = freeLesson ? buildProgramUrl(freeLesson, query) : null;
 
   const locked = isLocked(lesson, sub, now);
+  // Запасная ссылка на YouTube — только когда урок открыт гостю (без подписки): тогда плеер и так
+  // отдаёт ему этот адрес. `!locked` не годится: у подписчика в страницу попал бы адрес платного видео
+  const fallbackVideoId = isLocked(lesson, null, now) ? null : youtubeId(lesson.videoEmbedUrl);
   // Тест lesson_next_step — только для тех, кому есть что продавать: гость или ученик
   // без доступа к курсу вайбкодинга. Оплатившему блок «что дальше в курсе» не нужен
   const vibeCourse = freeLesson
@@ -347,24 +351,39 @@ export default async function LessonPage({ params, searchParams }: {
             )}
           </div>
         )}
-        <div className="overflow-hidden rounded-2xl border border-border shadow-md">
-          {locked ? (
-            <LockedVideoPlayer
-              previewUrl={lesson.previewImageUrl}
-              title={lesson.title}
-              courseSlug={courseKey(course)}
-              courseTitle={course.title}
-            />
-          ) : lesson.videoEmbedUrl ? (
-            <VideoEmbed
-              courseId={courseId}
-              lessonId={lessonId}
-              title={seoContent?.h1 ?? lesson.title}
-              analyticsLessonId={freeLesson?.lessonId}
-              poster={poster}
-            />
-          ) : (
-            <MissingVideo />
+        <div className="space-y-3">
+          <div className="overflow-hidden rounded-2xl border border-border shadow-md">
+            {locked ? (
+              <LockedVideoPlayer
+                previewUrl={lesson.previewImageUrl}
+                title={lesson.title}
+                courseSlug={courseKey(course)}
+                courseTitle={course.title}
+              />
+            ) : lesson.videoEmbedUrl ? (
+              <VideoEmbed
+                courseId={courseId}
+                lessonId={lessonId}
+                title={seoContent?.h1 ?? lesson.title}
+                analyticsLessonId={freeLesson?.lessonId}
+                poster={poster}
+              />
+            ) : (
+              <MissingVideo />
+            )}
+          </div>
+          {fallbackVideoId && (
+            <p className="text-sm text-muted-foreground text-pretty">
+              Видео не запускается или просит войти?{' '}
+              <a
+                href={`https://www.youtube.com/watch?v=${encodeURIComponent(fallbackVideoId)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-primary underline underline-offset-4 hover:text-foreground"
+              >
+                Откройте его на YouTube
+              </a>
+            </p>
           )}
         </div>
         {freeLesson && <p className="text-base leading-[1.4] text-muted-foreground text-pretty sm:hidden">{freeLesson.lead}</p>}
