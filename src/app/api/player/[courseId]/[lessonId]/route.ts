@@ -53,6 +53,8 @@ function youtubePlayerHtml(videoId: string, title: string, poster: string | null
        padding:10px 14px;color:#fff;background:linear-gradient(to top,rgba(0,0,0,.7),transparent);
        opacity:0;transition:opacity .2s;pointer-events:none}
   #stage.show #bar,#stage.paused #bar{opacity:1;pointer-events:auto}
+  /* первые секунды после запуска панель не ложится на субтитры */
+  #stage.intro #bar{opacity:0;pointer-events:none}
   #bar button{background:none;border:0;color:#fff;cursor:pointer;padding:4px;display:flex;align-items:center}
   #bar button svg{width:22px;height:22px;display:block;fill:currentColor}
   #time{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.9}
@@ -87,7 +89,9 @@ function youtubePlayerHtml(videoId: string, title: string, poster: string | null
   #poster.error #note{background:rgba(0,0,0,.8)}
   #poster.error #retry{display:block;padding:13px 20px;border-radius:12px;background:#fff;color:#000;font-size:15px;font-weight:700}
   #poster.entering #note,#poster.entering #retry{opacity:0;transition:opacity .2s}
-  @media(max-width:480px){#bar{gap:6px;padding:8px}#vol{display:none}#seek{min-width:40px}#time{font-size:11px}}
+  @media(max-width:480px){#bar{gap:6px;padding:8px}#vol{display:none}#seek{min-width:40px}#time{font-size:11px}
+    /* на узком экране плашка закрывала бы текст на обложке */
+    #dur{display:none}}
 </style>
 </head>
 <body>
@@ -138,7 +142,7 @@ function youtubePlayerHtml(videoId: string, title: string, poster: string | null
   // запуск, нажатый до готовности: pending — ждёт onReady, early — постер уберёт сам PLAYING
   // на медленном устройстве YouTube молчит до BUFFERING больше 4 с — это ещё не запрет
   var READY_LIMIT=15000, LAUNCH_CHECK=8000, BUFFER_LIMIT=24000, tag, attempt=0, pending=false, early=false, failed=false,
-      posterState='', waitTimer, buffered=0;
+      posterState='', waitTimer, buffered=0, INTRO=5000, introTimer, mouseX, mouseY;
   function fmt(s){s=Math.max(0,Math.floor(s||0));var m=Math.floor(s/60);var ss=s%60;return m+':'+(ss<10?'0':'')+ss;}
   function analytics(event,progress){
     parent.postMessage({source:'lessonPlayer',type:'analytics',event:event,progress:progress},location.origin);
@@ -157,7 +161,14 @@ function youtubePlayerHtml(videoId: string, title: string, poster: string | null
     early=false;clearTimeout(waitTimer);
     poster.classList.add('entering');
     setTimeout(function(){poster.style.display='none';},1800);
+    startIntro();
   }
+  // show снимаем тоже: его оставляет движение мыши перед самим нажатием на постер
+  function startIntro(){
+    clearTimeout(introTimer);introTimer=setTimeout(endIntro,INTRO);
+    stage.classList.remove('show');stage.classList.add('intro');
+  }
+  function endIntro(){clearTimeout(introTimer);stage.classList.remove('intro');}
 
   window.onYouTubeIframeAPIReady=function(){
     // после повторной загрузки скрипт может отозваться дважды — проигрыватель нужен один
@@ -223,6 +234,8 @@ function youtubePlayerHtml(videoId: string, title: string, poster: string | null
     if(early&&posterState==='loading'){clearTimeout(waitTimer);setPoster('');}
   }
   function onState(e){
+    // буферизация при запуске — не пауза, панель из-за неё не показываем
+    if(e.data===YT.PlayerState.PAUSED||e.data===YT.PlayerState.ENDED)endIntro();
     if(e.data===YT.PlayerState.PLAYING){
       if(!started){started=true;analytics('video_start');}
       if(early)hidePoster();
@@ -313,9 +326,16 @@ function youtubePlayerHtml(videoId: string, title: string, poster: string | null
     ccBtn.style.opacity=ccOn?'1':'.55';
   });
 
-  // авто-скрытие панели при движении мыши
+  // показ панели от мыши, касания и клавиатуры, затем авто-скрытие
   function autoHide(){clearTimeout(hideTimer);hideTimer=setTimeout(function(){stage.classList.remove('show');},2500);}
-  stage.addEventListener('mousemove',function(){stage.classList.add('show');autoHide();});
+  function showBar(){endIntro();stage.classList.add('show');autoHide();}
+  stage.addEventListener('mousemove',function(e){
+    // браузер может прислать mousemove без движения, когда постер исчезает из-под курсора
+    if(e.screenX===mouseX&&e.screenY===mouseY)return;
+    mouseX=e.screenX;mouseY=e.screenY;showBar();
+  });
+  stage.addEventListener('touchstart',showBar,{passive:true});
+  bar.addEventListener('focusin',showBar);
   stage.addEventListener('mouseleave',function(){stage.classList.remove('show');});
 
   loadApi();

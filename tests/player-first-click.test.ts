@@ -31,7 +31,8 @@ class FakeElement {
   setAttribute() {}
   remove() { this.removed = true; }
   replaceWith(next: FakeElement) { this.page.set(next.id, next); }
-  click() { (this.listeners.click ?? []).forEach((fn) => fn({})); }
+  fire(type: string, event: unknown = {}) { (this.listeners[type] ?? []).forEach((fn) => fn(event)); }
+  click() { this.fire('click'); }
 }
 
 type PlayerEvents = Record<string, ((e: { data: number }) => void) | undefined>;
@@ -92,8 +93,12 @@ async function openPlayer() {
   vm.runInNewContext(script, window);
 
   const poster = page.get('poster')!;
+  const stage = page.get('stage')!;
   return {
-    poster, scripts, players,
+    html, poster, stage, scripts, players,
+    bar: page.get('bar')!,
+    // порядок классов — как в стилях плеера: intro сильнее show и paused
+    barVisible: () => !stage.classes.has('intro') && (stage.classes.has('show') || stage.classes.has('paused')),
     playButton: page.get('play')!,
     player: () => players[players.length - 1],
     note: () => page.get('note')?.textContent ?? '',
@@ -296,5 +301,96 @@ describe('отложенный запуск не пошёл', () => {
     vi.advanceTimersByTime(1800);
     expect(page.posterHidden()).toBe(true);
     expect(page.starts()).toBe(1);
+  });
+});
+
+describe('обложка и первые субтитры ничем не закрыты', () => {
+  // мышь подошла к постеру и нажала: движение перед нажатием включает панель
+  async function started() {
+    const page = await openPlayer();
+    page.apiLoaded();
+    page.player().becomeReady();
+    page.stage.fire('mousemove', { screenX: 10, screenY: 10 });
+    page.poster.click();
+    page.player().to(STATE.UNSTARTED);
+    page.player().to(STATE.BUFFERING);
+    return page;
+  }
+
+  it('длительность скрыта на узком экране и остаётся на широком', async () => {
+    const css = (await openPlayer()).html.match(/<style>([\s\S]*?)<\/style>/)![1];
+    const [wide, narrow] = css.split('@media(max-width:480px)');
+    expect(narrow).toMatch(/#dur\{display:none\}/);
+    expect(wide).toMatch(/#dur\{position:absolute;left:12px;bottom:12px;display:flex/);
+  });
+
+  it('стили прячут панель на старте после правила, которое её показывает', async () => {
+    const { html } = await openPlayer();
+    const hide = html.indexOf('#stage.intro #bar{opacity:0;pointer-events:none}');
+    expect(hide).toBeGreaterThan(html.indexOf('#stage.paused #bar{opacity:1'));
+  });
+
+  it('нажатие запуска и буферизация панель не показывают, через 5 секунд запрет снят', async () => {
+    const page = await started();
+    expect(page.barVisible()).toBe(false);
+    vi.advanceTimersByTime(1900);
+    page.player().to(STATE.PLAYING);
+    // постер исчез из-под неподвижного курсора
+    page.stage.fire('mousemove', { screenX: 10, screenY: 10 });
+    page.player().to(STATE.BUFFERING);
+    expect(page.barVisible()).toBe(false);
+    page.player().to(STATE.PLAYING);
+    vi.advanceTimersByTime(3099);
+    expect(page.stage.classes.has('intro')).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(page.stage.classes.has('intro')).toBe(false);
+    expect(page.barVisible()).toBe(false);
+  });
+
+  it('запуск, нажатый до готовности, тоже не показывает панель', async () => {
+    const page = await openPlayer();
+    page.stage.fire('touchstart');
+    page.poster.click();
+    page.apiLoaded();
+    page.player().becomeReady();
+    page.player().to(STATE.BUFFERING);
+    page.player().to(STATE.PLAYING);
+    expect(page.stage.classes.has('intro')).toBe(true);
+    expect(page.barVisible()).toBe(false);
+  });
+
+  it.each([
+    ['движение мыши', (page: Awaited<ReturnType<typeof started>>) => page.stage.fire('mousemove', { screenX: 11, screenY: 10 })],
+    ['касание', (page: Awaited<ReturnType<typeof started>>) => page.stage.fire('touchstart')],
+    ['переход с клавиатуры', (page: Awaited<ReturnType<typeof started>>) => page.bar.fire('focusin')],
+    ['пауза', (page: Awaited<ReturnType<typeof started>>) => page.player().to(STATE.PAUSED)],
+  ])('панель сразу возвращает %s', async (_name, act) => {
+    const page = await started();
+    page.player().to(STATE.PLAYING);
+    vi.advanceTimersByTime(2000);
+    expect(page.barVisible()).toBe(false);
+    act(page);
+    expect(page.barVisible()).toBe(true);
+  });
+
+  it('повторный запуск отсчитывает 5 секунд заново', async () => {
+    const page = await started();
+    vi.advanceTimersByTime(1000);
+    page.poster.click();
+    vi.advanceTimersByTime(4999);
+    expect(page.stage.classes.has('intro')).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(page.stage.classes.has('intro')).toBe(false);
+  });
+
+  it('после запрета браузера заставка снова кнопка, панель не заблокирована', async () => {
+    const page = await openPlayer();
+    page.apiLoaded();
+    page.poster.click();
+    page.player().becomeReady();
+    page.player().blockAutoplay();
+    expect(page.poster.classes.has('loading')).toBe(false);
+    expect(page.posterHidden()).toBe(false);
+    expect(page.stage.classes.has('intro')).toBe(false);
   });
 });
