@@ -13,7 +13,7 @@ export function AgentsIntroNextStep() {
       className="rounded-2xl border-2 border-brand-navy/15 bg-brand-yellow/20 p-5 sm:p-6"
     >
       <p className="leading-relaxed text-brand-navy text-pretty">
-        Вводный урок завершён. Чтобы продолжить обучение, посмотрите программу курса и цены.
+        Следующий шаг после этого видео: посмотрите, что будет в курсе и сколько он стоит.
       </p>
       <Link
         href="/courses/claude-code-agents"
