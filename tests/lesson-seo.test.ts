@@ -3,6 +3,7 @@ import { getPublishedCoursesWithLessons, resolveLesson, type CourseWithLessons }
 import { generateMetadata } from '@/app/(app)/courses/[courseSlug]/lessons/[lessonNumber]/page';
 import LessonLayout from '@/app/(app)/courses/[courseSlug]/lessons/[lessonNumber]/layout';
 import sitemap from '@/app/sitemap';
+import { getLessonSeoContent } from '@/lib/free-lessons';
 
 vi.mock('@/lib/db/courses', () => ({
   getPublishedCoursesWithLessons: vi.fn(), resolveLesson: vi.fn(),
@@ -75,6 +76,64 @@ describe('published lesson canonical', () => {
       digest: expect.stringContaining('NEXT_HTTP_ERROR_FALLBACK;404'),
     });
     expect((await generateMetadata({ params })).alternates).toBeUndefined();
+  });
+});
+
+// #2604: без своих openGraph/twitter урок наследует карточку сайта из корневого layout
+describe('lesson share card', () => {
+  const freeLessons = publishedLessons.filter(({ lesson }) => lesson.access === 'free');
+  const withSeo = freeLessons.filter(({ course, lesson }) => getLessonSeoContent(course.slug!, lesson.number));
+  const withoutSeo = freeLessons.filter((item) => !withSeo.includes(item));
+
+  it('covers free lessons both with and without SEO content', () => {
+    expect(withSeo.length).toBeGreaterThan(0);
+    expect(withoutSeo.length).toBeGreaterThan(0);
+  });
+
+  it.each(withoutSeo)('$course.slug/$lesson.number: free lesson without SEO content gets its own card and keeps the site image', async ({ course, lesson }) => {
+    const path = `/courses/${course.slug}/lessons/${lesson.number}`;
+    const metadata = await metadataFor(path);
+    const title = `${lesson.title} — ${course.title}`;
+    expect(metadata).toMatchObject({ title, description: 'Lesson description' });
+    expect(metadata.openGraph).toMatchObject({
+      title, description: 'Lesson description', url: `https://gelato.education${path}`,
+      siteName: 'GELATO', locale: 'ru_RU',
+      images: [{ url: 'https://gelato.education/og-gelato.png', width: 1200, height: 630 }],
+    });
+    expect(metadata.twitter).toMatchObject({
+      card: 'summary_large_image', title, description: 'Lesson description',
+      images: ['https://gelato.education/og-gelato.png'],
+    });
+  });
+
+  it.each(withSeo)('$course.slug/$lesson.number: free lesson with SEO content keeps its card', async ({ course, lesson }) => {
+    const previewImageUrl = 'https://example.com/preview.webp';
+    vi.mocked(resolveLesson).mockResolvedValue({
+      course, lesson: { ...lesson, previewImageUrl }, number: lesson.number, publishedAt: '2026-11-12T00:00:00Z',
+    });
+    const path = `/courses/${course.slug}/lessons/${lesson.number}`;
+    const { seoTitle: title, seoDescription: description, h1 } = getLessonSeoContent(course.slug!, lesson.number)!;
+    const metadata = await metadataFor(path);
+    expect(metadata).toMatchObject({ title, description });
+    expect(metadata.openGraph).toEqual({
+      type: 'video.other', url: `https://gelato.education${path}`, title, description,
+      images: [{ url: previewImageUrl, alt: h1 }],
+    });
+    expect(metadata.twitter).toEqual({
+      card: 'summary_large_image', title, description, images: [previewImageUrl],
+    });
+  });
+
+  it.each(publishedLessons)('$course.slug/$lesson.number: a closed lesson never exposes its materials', async ({ course, lesson }) => {
+    vi.mocked(resolveLesson).mockResolvedValue({
+      course, lesson: { ...lesson, access: 'paid', materials: 'SECRET-MATERIALS' },
+      number: lesson.number, publishedAt: '2026-11-12T00:00:00Z',
+    });
+    const metadata = await metadataFor(`/courses/${course.slug}/lessons/${lesson.number}`);
+    expect(metadata.title).toBe(`${lesson.title} — ${course.title}`);
+    expect(JSON.stringify(metadata)).not.toContain('SECRET-MATERIALS');
+    expect(metadata.openGraph).toBeUndefined();
+    expect(metadata.twitter).toBeUndefined();
   });
 });
 

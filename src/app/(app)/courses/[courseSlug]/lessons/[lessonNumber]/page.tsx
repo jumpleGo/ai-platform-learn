@@ -54,10 +54,24 @@ export async function generateMetadata({ params }: {
   const canonical = `${SITE_URL}${lessonPath(canonicalCourseSlug, data.number)}`;
   const content = data.lesson.access === 'free' ? getLessonSeoContent(canonicalCourseSlug, data.number) : null;
   if (!content) {
+    const title = `${data.lesson.title} — ${data.course.title}`;
+    const description = data.lesson.description || data.course.description;
+    const base: Metadata = { title, description, alternates: { canonical } };
+    if (data.lesson.access !== 'free') return base;
+    // Своя карточка целиком заменяет карточку корневого layout, поэтому картинку сайта повторяем явно
+    const image = `${SITE_URL}/og-gelato.png`;
     return {
-      title: `${data.lesson.title} — ${data.course.title}`,
-      description: data.lesson.description || data.course.description,
-      alternates: { canonical },
+      ...base,
+      openGraph: {
+        type: 'website',
+        siteName: 'GELATO',
+        locale: 'ru_RU',
+        url: canonical,
+        title,
+        description,
+        images: [{ url: image, width: 1200, height: 630, alt: 'GELATO — школа работы с ИИ' }],
+      },
+      twitter: { card: 'summary_large_image', title, description, images: [image] },
     };
   }
   return {
