@@ -70,7 +70,7 @@ Codex, помощник для написания программ, осталс
 ## Как расходовать лимит медленнее
 
 - **Возвращайтесь в Instant.** Закончили сложную задачу — переключите режим до следующего вопроса.
-- **Отключите автоматический переход.** Откройте Settings → General и выключите Higher Intelligence, если такой пункт у вас есть. ChatGPT по-прежнему сможет предлагать глубокий режим, но решать будете вы. Вкладку Work это не вернёт.
+- **Отключите автоматический переход.** Откройте Settings → General и выключите Higher Intelligence, если такой пункт у вас есть. ChatGPT по-прежнему сможет предлагать глубокий режим, но решать будете вы.
 - **Сначала слова, потом картинка.** Обсудите идею текстом в Instant и просите рисовать, когда уже понятно, что нужно.
 - **Не берите мощную модель для простого.** Более мощные модели и сложные задачи обычно расходуют больше.
 
@@ -121,7 +121,7 @@ Codex, помощник для написания программ, осталс
   > For more complex tasks, ChatGPT can use higher reasoning automatically or suggest it and let you decide.
 - Выбранный режим виден в чате.
   > You’ll see the model and reasoning level ChatGPT is using in the chat.
-- Автоматический переход отключается, вкладку Work это не возвращает.
+- Автоматический переход отключается.
   > If you prefer to not have ChatGPT use higher reasoning automatically, go to Settings → General and turn off Higher Intelligence. ChatGPT can still suggest actions, but you decide whether to start them.
   > No. Turning off Higher Intelligence changes when ChatGPT uses higher reasoning. Chat and Work stay together.
 - Где искать старые чаты из Work.
