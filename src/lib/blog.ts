@@ -16,6 +16,7 @@ import { DESIGN_RULES_POST } from '@/lib/blog-design-rules';
 import { CLAUDE_IDENTITY_POST } from '@/lib/blog-claude-identity';
 import { CHATGPT_CHAT_WORK_POST } from '@/lib/blog-chatgpt-chat-work';
 import { CHATGPT_INSTALL_POST } from '@/lib/blog-chatgpt-install';
+import { CLAUDE_LIMIT_RESET_POST } from '@/lib/blog-claude-limit-reset';
 
 export type BlogFaq = {
   question: string;
@@ -5556,6 +5557,7 @@ check.mjs — проверки; package.json — команды запуска.
   CLAUDE_IDENTITY_POST,
   CHATGPT_CHAT_WORK_POST,
   CHATGPT_INSTALL_POST,
+  CLAUDE_LIMIT_RESET_POST,
   {
     slug: 'hy4-1-flash-vllm-sglang-gguf',
     title: 'Hy4.1 flash: запуск в vLLM, SGLang и GGUF',
