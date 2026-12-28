@@ -152,7 +152,17 @@ describe('работа задания в браузере', () => {
     expect(names()).toEqual(['article_task_shown', 'article_task_started', 'article_task_completed']);
   }, 60_000);
 
-  it('копирует запрос, а смена варианта убирает сообщение о копировании', async () => {
+  it('говорит, что делать, и тем, кто ещё не установил приложение, и тем, кто получил ответ', async () => {
+    await open();
+    const section = page.locator('section');
+    await dom(section).toContainText('Когда приложение установлено, дайте ему небольшое дело.');
+    await dom(section).not.toContainText('Приложение установлено, и теперь');
+    await page.getByRole('radio').first().click();
+    const answer = page.getByRole('group', { name: 'Ответ пришёл? Проверьте его' });
+    await dom(answer.locator('legend + p')).toHaveText('Отметьте, что получилось.');
+  }, 60_000);
+
+  it('копирует запрос без второго события, а смена варианта убирает сообщение о копировании', async () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
     await open();
     await page.getByRole('radio').first().click();
@@ -160,8 +170,14 @@ describe('работа задания в браузере', () => {
     const message = page.getByText('Запрос скопирован. Откройте приложение ChatGPT, вставьте запрос в новое сообщение и отправьте.');
     await dom(message).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(FIRST_REQUEST_OPTIONS[0].prompt);
+    await page.getByRole('button', { name: 'Скопировать запрос' }).click();
+    await dom(message).toBeVisible();
     await page.getByRole('radio').nth(1).click();
     await dom(message).toHaveCount(0);
+    await page.getByRole('button', { name: 'Скопировать запрос' }).click();
+    await dom(message).toBeVisible();
+    await page.waitForTimeout(200);
+    expect(names()).toEqual(['article_task_shown', 'article_task_started']);
   }, 60_000);
 
   it('работает без хранилища браузера', async () => {

@@ -87,7 +87,7 @@ export function FirstRequestTask() {
         Попробуйте первый запрос
       </h2>
       <p className="mt-3 text-base leading-relaxed text-pretty">
-        {nbsp('Приложение установлено, и теперь ему можно дать небольшое дело. Выберите, что вам ближе, скопируйте готовый запрос и отправьте его в ChatGPT.')}
+        {nbsp('Когда приложение установлено, дайте ему небольшое дело. Выберите, что вам ближе, скопируйте готовый запрос и отправьте его в ChatGPT.')}
       </p>
 
       <fieldset className="mt-6 min-w-0">
@@ -134,6 +134,7 @@ export function FirstRequestTask() {
 
           <fieldset className="mt-6 min-w-0">
             <legend className="font-heading text-xl font-extrabold text-brand-navy">Ответ пришёл? Проверьте его</legend>
+            <p className="mt-3 text-base leading-relaxed">{nbsp('Отметьте, что получилось.')}</p>
             <div className="mt-3 space-y-3">
               {answerChecks(option).map((check, index) => (
                 <label
