@@ -25,6 +25,9 @@ export const EVENTS = {
   landingLessonCtaClicked: 'landing_lesson_cta_click', // props: course, target
   freeCtaClicked: 'free_cta_click',            // props: target
   blogCtaClicked: 'blog_cta_click',            // props: slug, position
+  articleTaskShown: 'article_task_shown',      // props: slug — задание в статье попало в экран, раз на браузер
+  articleTaskStarted: 'article_task_started',  // props: slug, option — первый выбор варианта, раз на браузер
+  articleTaskCompleted: 'article_task_completed', // props: slug, option — отмечены все признаки хорошего ответа, раз на браузер
   telegramClicked: 'telegram_click',           // props: lesson_id, cta_position
   quizStarted: 'quiz_started',                 // props: place
   quizCompleted: 'quiz_completed',             // props: result_slug
