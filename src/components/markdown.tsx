@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
-import { parseBlocks, parseInline, type Inline } from '@/lib/markdown';
+import { parseBlocks, parseBold, parseInline, type Inline } from '@/lib/markdown';
 
 // Безопасные ссылки: только http(s), остальное гасим (без javascript: и пр.)
 function safeHref(href: string): string | null {
@@ -26,7 +26,7 @@ function Kbd({ keys }: { keys: string[] }) {
   );
 }
 
-function Inlines({ tokens }: { tokens: Inline[] }) {
+function Inlines({ tokens, bold = false }: { tokens: Inline[]; bold?: boolean }) {
   return (
     <>
       {tokens.map((tok, i) => {
@@ -34,7 +34,7 @@ function Inlines({ tokens }: { tokens: Inline[] }) {
           case 'text':
             return <Fragment key={i}>{tok.v}</Fragment>;
           case 'bold':
-            return <strong key={i} className="font-black text-brand-navy">{tok.v}</strong>;
+            return <strong key={i} className="font-black text-brand-navy"><Inlines tokens={parseBold(tok.v)} bold /></strong>;
           case 'italic':
             return <em key={i}>{tok.v}</em>;
           case 'code':
@@ -55,7 +55,7 @@ function Inlines({ tokens }: { tokens: Inline[] }) {
                 href={href}
                 target="_blank"
                 rel={isInternal ? 'noopener' : 'noopener noreferrer'}
-                className="font-medium text-primary underline decoration-primary/30 underline-offset-2 transition-colors hover:decoration-primary"
+                className={`${bold ? 'font-black' : 'font-medium'} text-primary underline decoration-primary/30 underline-offset-2 transition-colors hover:decoration-primary`}
               >
                 {tok.label}
               </a>

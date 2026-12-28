@@ -53,22 +53,36 @@ function autoKbd(text: string): Inline[] {
 }
 
 // Один проход: явные токены (ссылка/код/жирный/курсив/kbd), остальное — на автоопределение клавиш
+const PLAIN_TOKENS = [
+  '\\[\\[(.+?)\\]\\]', // 1: [[Cmd+Enter]] — явная клавиша
+  '\\[(.+?)\\]\\((.+?)\\)', // 2 label, 3 href
+  '`([^`]+)`', // 4: code
+];
 const TOKEN = new RegExp(
   [
-    '\\[\\[(.+?)\\]\\]', // 1: [[Cmd+Enter]] — явная клавиша
-    '\\[(.+?)\\]\\((.+?)\\)', // 2 label, 3 href
-    '`([^`]+)`', // 4: code
+    ...PLAIN_TOKENS,
     '\\*\\*(.+?)\\*\\*', // 5: bold
     '\\*(.+?)\\*', // 6: italic *
     '_(.+?)_', // 7: italic _
   ].join('|'),
   'g',
 );
+const BOLD_TOKEN = new RegExp(PLAIN_TOKENS.join('|'), 'g');
 
 export function parseInline(text: string): Inline[] {
+  return tokenize(text, TOKEN);
+}
+
+// Содержимое жирного: ссылки, код и клавиши. Звёздочки и подчёркивания внутри остаются
+// текстом (имена вроде my_file_name), поэтому вложенность всегда в один уровень.
+export function parseBold(text: string): Inline[] {
+  return tokenize(text, BOLD_TOKEN);
+}
+
+function tokenize(text: string, token: RegExp): Inline[] {
   const out: Inline[] = [];
   let last = 0;
-  for (const m of text.matchAll(TOKEN)) {
+  for (const m of text.matchAll(token)) {
     if (m.index! > last) out.push(...autoKbd(text.slice(last, m.index)));
     if (m[1] != null) out.push({ t: 'kbd', keys: splitKbd(m[1]) });
     else if (m[2] != null) out.push({ t: 'link', label: m[2], href: m[3] });
