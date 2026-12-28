@@ -17,7 +17,7 @@ export const CHATGPT_INSTALL_POST = {
 | --- | --- |
 | iPhone | [iOS 18.0 или новее](https://apps.apple.com/app/chatgpt/id6448311069) |
 | Компьютер с Windows | [Windows 10 версии 19041.0 или новее](https://apps.microsoft.com/detail/9plm9xgg6vks) |
-| Mac | [macOS 14 и чип Apple (M1 или новее) либо процессор Intel](https://help.openai.com/en/articles/9275200-downloading-the-chatgpt-macos-app). С 15 января 2027 года поддерживаются только Mac с чипом Apple |
+| Mac | [macOS 14 и чип Apple (M1 или новее) либо процессор Intel](https://help.openai.com/en/articles/9275200-downloading-the-chatgpt-macos-app). С 15 января 2027 года официально поддерживаются только Mac с чипом Apple |
 
 ## Как установить ChatGPT на iPhone
 
@@ -45,7 +45,7 @@ export const CHATGPT_INSTALL_POST = {
 2. Откройте [chatgpt.com/download](https://chatgpt.com/download/) и скачайте приложение для компьютера.
 3. [Запустите установщик](https://help.openai.com/en/articles/20001756-end-of-intel-mac-support-for-chatgpt-and-codex), затем откройте ChatGPT и войдите в аккаунт.
 
-**Если в Mac процессор Intel.** Официальная поддержка приложения на таких компьютерах [заканчивается 15 января 2027 года](https://help.openai.com/en/articles/20001756-end-of-intel-mac-support-for-chatgpt-and-codex). Уже установленное приложение OpenAI отключать не планирует, но исправлений после этой даты не гарантирует. Для обычной переписки подойдёт [ChatGPT в браузере](https://chatgpt.com/).
+**Если в Mac процессор Intel.** Официальная поддержка приложения на таких компьютерах [заканчивается 15 января 2027 года](https://help.openai.com/en/articles/20001756-end-of-intel-mac-support-for-chatgpt-and-codex). Уже установленное приложение OpenAI отключать не планирует, но совместимость и исправления после этой даты не гарантирует. Для обычной переписки подойдёт [ChatGPT в браузере](https://chatgpt.com/).
 
 ## Как узнать настоящее приложение ChatGPT
 
@@ -57,7 +57,7 @@ export const CHATGPT_INSTALL_POST = {
 | Microsoft Store | [OpenAI](https://apps.microsoft.com/detail/9plm9xgg6vks) | apps.microsoft.com и 9plm9xgg6vks |
 | Сайт для Mac | Карточки магазина нет, проверяйте адрес сайта | [chatgpt.com/download](https://chatgpt.com/download/) |
 
-Старый адрес openai.com/chatgpt/download тоже настоящий: он есть [в списке официальных приложений OpenAI](https://help.openai.com/en/articles/11725090-verifying-communications-from-openai) и открывает ту же страницу загрузки.
+Адрес openai.com/chatgpt/download тоже настоящий: он есть [в списке официальных приложений OpenAI](https://help.openai.com/en/articles/11725090-verifying-communications-from-openai) и открывает ту же страницу загрузки.
 
 Если ссылку на ChatGPT прислали в сообщении или показали в рекламе, не скачивайте по ней. Наберите chatgpt.com/download сами: оттуда есть переход и [в App Store](https://chatgpt.com/download/).
 
@@ -97,7 +97,7 @@ export const CHATGPT_INSTALL_POST = {
     },
     {
       question: 'Где скачать ChatGPT на Mac?',
-      answer: 'На официальной странице chatgpt.com/download. Нужна macOS 14. С 15 января 2027 года официально поддерживаются только Mac с чипом Apple.',
+      answer: 'На официальной странице chatgpt.com/download. Нужны macOS 14 и чип Apple (M1 или новее) либо процессор Intel. С 15 января 2027 года официально поддерживаются только Mac с чипом Apple.',
     },
     {
       question: 'Как отличить настоящее приложение ChatGPT от подделки?',
