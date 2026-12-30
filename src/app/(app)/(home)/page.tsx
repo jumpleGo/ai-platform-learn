@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Send } from 'lucide-react';
 import { getPublishedCoursesWithLessons } from '@/lib/db/courses';
 import { getCompletedLessonIds, getStudyStreak } from '@/lib/db/progress';
 import { getSubscription } from '@/lib/db/subscriptions';
@@ -15,9 +15,10 @@ import { TitleAccent } from '@/components/accent';
 import { ContinueLearning } from '@/components/continue-learning';
 import { CourseCarousel } from '@/components/course-carousel';
 import { CoverCard } from '@/components/cover-card';
+import { HomeProgramsSlider, type ProgramSlide } from '@/components/home-programs-slider';
 import { HomeVariantAnalytics } from '@/components/home-variant-analytics';
-import { DoodleWord } from '@/components/doodle-decor';
-import { PromoBanner } from '@/components/promo-banner';
+import { DoodleUnderline } from '@/components/doodle-decor';
+import { RichText } from '@/components/markdown';
 import { SectionHead } from '@/components/section-head';
 import { StudentLink } from '@/components/student-link';
 import { StudyStreak } from '@/components/study-streak';
@@ -48,36 +49,6 @@ const AUDIENCE = [
   'Разработчикам',
 ];
 
-// Блок «о школе»: чем школа отличается от платформы-конвейера
-const ABOUT = nbspDeep([
-  {
-    title: 'Учу тому, чем пользуюсь сам',
-    note: 'Я инженер с опытом 8 лет. Сам строю большие системы и сам записываю уроки.',
-  },
-  {
-    title: 'Актуальные программы',
-    note: 'Меняется инструмент — я переписываю уроки.\nУ вас всегда свежая версия.',
-  },
-  {
-    title: 'Работаю лично',
-    note: 'Застряли — пишете в чат, и я сам вам отвечаю. Все просто.',
-  },
-  {
-    title: 'На выходе — ВАШ проект',
-    note: 'Работающий проект, который ВЫ сами придумали - с правилами, проверками и своими агентами.',
-  },
-]);
-
-// Блок «о тебе»: боли, по которым читатель узнаёт себя
-const PAINS = nbspDeep([
-  'Пробовали ИИ, но все равно ничего непонятно.',
-  'Объясняете задачу, получаете не то — и переделываете по кругу, сжигая лимиты.',
-  'В каждом новом чате приходится заново рассказывать про свой проект.',
-  'ИИ правит одно и ломает другое.',
-  'Слов много — скиллы, агенты, MCP, — а как это складывается в работу, никто не показал.',
-  'Проект живёт на ноутбуке, потому что выложить его в интернет — отдельный страх.',
-]);
-
 // «Для кого»: кликабельные плашки — каждый уходит туда, где узнаёт себя
 const FOR_WHOM: { label: string; href: string }[] = [
   { label: 'Не программист', href: '/courses/claude-code-agents' },
@@ -93,7 +64,7 @@ const FOR_WHOM: { label: string; href: string }[] = [
 // Подпись под ссылкой на Gelato Student: что это и что будет после установки.
 // Факты — со страницы /student, обращение на «ты» — как в самой ссылке
 const STUDENT_NOTE = nbspDeep(
-  'Это бесплатный набор для ИИ-помощника на твоём компьютере: OpenCode, Claude Code или Codex. Ставится одной командой, она есть на странице набора. После установки помощник станет наставником: даст подсказку, проверит решение, разберёт ошибку. Код за тебя он не пишет.',
+  'Бесплатный набор для ИИ-помощника на вашем компьютере. С ним вы сможете научиться программировать: плагин работает как личный наставник — подсказывает, объясняет и обучает языку программирования, но не пишет код за вас.',
 );
 
 export default async function HomePage() {
@@ -144,8 +115,13 @@ export default async function HomePage() {
   );
   // из рилсов приходят по «ссылке в профиле» за учебным набором
   const studentLink = (
-    <div className="relative space-y-3">
-      <StudentLink place="classic" />
+    <div className="relative rounded-3xl border-2 border-dashed border-brand-navy/25 bg-card p-6 sm:p-8 space-y-4">
+      <span className="inline-block rounded-full border border-brand-navy/20 bg-brand-cream px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-brand-navy">
+        Для программистов и тех, кто хочет ими стать
+      </span>
+      <div>
+        <StudentLink place="classic" />
+      </div>
       <p className="max-w-2xl text-[15px] leading-relaxed text-muted-foreground text-pretty">{STUDENT_NOTE}</p>
     </div>
   );
@@ -171,7 +147,7 @@ export default async function HomePage() {
                 иначе на второй строке остаётся обрывок в пару слов */}
             <p className="text-balance">Практика, практика и еще раз практика.</p>
             <p className="text-balance">
-              Учу на проекте, который интересен вам, и помогаю, если застряли.
+              Лично обучаю на вашем проекте, который интересен вам, и помогаю, если застряли.
             </p>
           </div>
         </div>
@@ -195,7 +171,7 @@ export default async function HomePage() {
               <li
                 key={i}
                 aria-hidden={i >= AUDIENCE.length}
-                className="mr-2.5 mb-2.5 shrink-0 rounded-full border border-border bg-card/60 px-3.5 py-1.5 font-mono text-xs whitespace-nowrap text-muted-foreground motion-reduce:[&[aria-hidden=true]]:hidden"
+                className="mr-2.5 mb-2.5 shrink-0 rounded-full border border-border bg-card/60 px-3.5 py-1.5 font-mono text-sm sm:text-xs whitespace-nowrap text-muted-foreground motion-reduce:[&[aria-hidden=true]]:hidden"
               >
                 {role}
               </li>
@@ -257,58 +233,73 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* О школе */}
-      <section id="about" className="animate-rise scroll-mt-24 space-y-10">
+      {/* О школе и об авторе */}
+      <section id="about" className="animate-rise scroll-mt-24 space-y-6 sm:space-y-7">
         <SectionHead
           title="Маленькая школа ИИ"
           accent="школа ИИ"
           note={'Это школа одного человека: учу я, Эмиль.\nДолой учебные проекты! Моя цель — обучить вас на вашем же проекте.'}
         />
-        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          {ABOUT.map((item, i) => (
-            <li
-              key={item.title}
-              className="animate-float rounded-2xl border border-border bg-card p-6 sm:p-7"
-              style={{ '--rise-delay': `${i * 0.06}s` } as React.CSSProperties}
-            >
-              <p className="font-heading text-xl font-extrabold tracking-tight text-primary">{item.title}</p>
-              <p className="mt-2.5 text-[15px] leading-relaxed text-muted-foreground text-pretty whitespace-pre-line">{item.note}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <div className="relative">
+          <div className="overflow-hidden rounded-3xl border-2 border-brand-navy/20 bg-card p-5 sm:p-8 shadow-[0_6px_0_0_rgba(16,38,71,0.08)]">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
+              <div className="flex items-center gap-4 sm:flex-col sm:items-center sm:text-center sm:w-40 shrink-0">
+                <div className="relative size-28 sm:size-40 overflow-hidden rounded-2xl border-2 border-brand-navy/20 bg-brand-cream shadow-[0_3px_0_0_rgba(16,38,71,0.1)] shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/scene/emil-avatar-collage-v2.webp"
+                    alt="Эмиль, автор школы GELATO"
+                    className="size-full object-cover object-top"
+                  />
+                </div>
+                <div className="flex flex-col sm:items-center">
+                  <span className="font-marker text-3xl text-brand-navy leading-none">Эмиль</span>
+                  <span className="mt-0.5 font-mono text-xs sm:text-[10px] font-black uppercase tracking-wider text-brand-navy">
+                    Ваш личный репетитор
+                  </span>
+                  <div className="mt-3 sm:mt-2 flex items-center gap-2 sm:gap-1.5">
+                    <a
+                      href="https://t.me/rrotatew"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 sm:gap-1 rounded-lg sm:rounded-md border border-brand-navy/20 bg-brand-cream/80 px-3.5 py-2 sm:px-2 sm:py-0.5 font-mono text-xs sm:text-[10px] font-bold text-brand-navy hover:border-brand-navy/60 transition-colors"
+                    >
+                      <Send className="size-3.5 sm:size-2.5 text-brand-navy" />
+                      TG
+                    </a>
+                    <a
+                      href="https://www.linkedin.com/in/rrotatew"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 sm:gap-1 rounded-lg sm:rounded-md border border-brand-navy/20 bg-brand-cream/80 px-3.5 py-2 sm:px-2 sm:py-0.5 font-mono text-xs sm:text-[10px] font-bold text-brand-navy hover:border-brand-navy/60 transition-colors"
+                    >
+                      <ArrowUpRight className="size-3.5 sm:size-2.5 text-brand-navy" />
+                      In
+                    </a>
+                  </div>
+                </div>
+              </div>
 
-      {/* О тебе */}
-      <section className="animate-rise relative">
-        <DoodleWord
-          text="узнаёте себя?"
-          color="var(--color-brand-navy)"
-          className="z-10 -top-4 left-4 text-lg -rotate-6 sm:-top-5 sm:left-8 sm:text-xl"
-        />
-        <div className="rounded-3xl border-2 border-dashed border-border bg-card px-6 py-9 sm:px-10 sm:py-11">
-          <SectionHead
-            title="Скорее всего, вы уже пробовали"
-            accent="уже пробовали"
-            note="И упёрлись не в интеллект модели, а в отсутствие процесса."
-          />
-          <ul className="mt-7 grid grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2">
-            {PAINS.map((pain) => (
-              <li key={pain} className="flex gap-3 text-[15px] leading-snug text-balance">
-                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
-                  <Check className="size-3" aria-hidden />
-                </span>
-                {pain}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-7 text-sm text-muted-foreground">
-            Хотя&nbsp;бы один пункт про вас — значит, вы по&nbsp;адресу.
-          </p>
+              <div className="min-w-0 flex-1 space-y-6">
+                <h3 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-black text-brand-navy leading-tight">
+                  «Учу тому, чем <span className="relative inline-block whitespace-nowrap">пользуюсь сам<DoodleUnderline color="var(--color-goose-red)" className="w-full" /></span>»
+                </h3>
+                <div className="space-y-3 text-lg sm:text-xl font-medium leading-snug text-brand-charcoal/85 text-pretty">
+                  <p>
+                    <RichText text="Я инженер с 8-летним опытом, внедряю ИИ в большие проекты. Работал над проектами для **Сбербанка и Северстали**, руковожу командой как Team Lead. Эту школу я создал, чтобы дать вам простое и спокойное обучение на базе реальной инженерной практики." />
+                  </p>
+                  <p>
+                    <RichText text="Метод, которому я учу, я **сделал максимально простым** — он подойдёт каждому, и разобраться сможет абсолютно любой человек." />
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Для кого — кликабельные плашки, каждая уводит в свой раздел */}
-      <section className="animate-rise space-y-10">
+      <section className="animate-rise space-y-6 sm:space-y-7">
         <SectionHead
           title="Выберите то, что про вас"
           accent="что про вас"
@@ -332,47 +323,59 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      {/* Обучения */}
+      {/* Обучения — зацикленный слайдер с текстом и кнопкой слева */}
       {trainings.length > 0 && (
-        <section id="pricing" className="animate-rise scroll-mt-24 space-y-10">
-          <SectionHead
-            title="Программы"
-            note="Три направления. Не уверены, какое ваше — на витрине есть тест на четыре вопроса."
-            action={{ href: '/courses', label: 'Все обучения' }}
-          />
-          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {trainings.slice(0, 3).map((course, i) => {
+        <section id="pricing" className="animate-rise scroll-mt-24">
+          <HomeProgramsSlider
+            slides={trainings.slice(0, 3).map((course): ProgramSlide => {
               const key = courseKey(course);
               const landing = getCourseLanding(key);
-              return (
-                <li key={course.id}>
-                  <CoverCard
-                    href={`/courses/${key}`}
-                    title={landing?.h1 ?? course.title}
-                    kicker={course.title}
-                    note={course.description}
-                    imageUrl={landing?.cover ?? course.coverUrl}
-                    badge={course.isTest ? 'Скоро' : null}
-                    meta={courseMeta(course)}
-                    index={i}
-                  />
-                </li>
-              );
+              const meta = courseMeta(course);
+              if (key === 'vibecoding') {
+                return {
+                  key,
+                  href: `/courses/${key}`,
+                  audience: 'Для программистов',
+                  tagline: 'Чтобы успевать делать всё и быть на передовой технологий.',
+                  title: landing?.h1 ?? course.title,
+                  imageUrl: landing?.cover ?? course.coverUrl,
+                  tags: [meta, '3 недели поддержки'].filter(Boolean) as string[],
+                  tint: 'bg-brand-cream/90',
+                };
+              }
+              if (key === 'claude-code-agents') {
+                return {
+                  key,
+                  href: `/courses/${key}`,
+                  audience: 'Для новичков',
+                  tagline: 'Чтобы разобраться, как автоматизировать свои задачи с нуля.',
+                  title: landing?.h1 ?? course.title,
+                  imageUrl: landing?.cover ?? course.coverUrl,
+                  tags: [meta, 'Без опыта в коде'].filter(Boolean) as string[],
+                  tint: 'bg-secondary/80',
+                };
+              }
+              return {
+                key,
+                href: `/courses/${key}`,
+                audience: 'Для тех, кто хочет создавать мультики',
+                tagline: 'Чтобы создать свою собственную историю и готовый ролик.',
+                title: landing?.h1 ?? course.title,
+                imageUrl: landing?.cover ?? course.coverUrl,
+                tags: [meta, '2 недели'].filter(Boolean) as string[],
+                tint: 'bg-card',
+              };
             })}
-          </ul>
+          />
         </section>
       )}
 
-      {/* Предложение стоит до бесплатных материалов: просмотр уроков только после тарифов */}
-      {!student && <PromoBanner />}
-
       {/* Бесплатные материалы */}
       {freeLessons.length > 0 && (
-        <section className="animate-rise space-y-10">
+        <section className="animate-rise space-y-6 sm:space-y-7">
           <SectionHead
             title="Начните с бесплатных уроков"
-            note="Настоящие уроки. Посмотрите, как я объясняю, прежде чем платить."
-            action={{ href: '/free', label: 'Все материалы' }}
+            note="Посмотрите, как я объясняю, прежде чем платить."
           />
           <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {freeLessons.slice(0, 3).map((lesson, i) => (
@@ -395,8 +398,7 @@ export default async function HomePage() {
       )}
 
       {!student && (
-        <section className="animate-rise space-y-6">
-          <div className="flex flex-wrap items-center gap-3">{extraLinks}</div>
+        <section className="animate-rise">
           {studentLink}
         </section>
       )}

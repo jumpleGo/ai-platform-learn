@@ -47,7 +47,13 @@ export function TariffCards({
 
   return (
     <div ref={rootRef} className="space-y-4">
-      <div className={`grid grid-cols-1 gap-5 md:grid-cols-2 ${tariffs.length > 2 ? 'xl:grid-cols-3' : ''}`}>
+      <div
+        className={
+          tariffs.length === 1
+            ? 'mx-auto grid max-w-xl grid-cols-1 gap-5'
+            : `grid grid-cols-1 gap-5 md:grid-cols-2 ${tariffs.length > 2 ? 'xl:grid-cols-3' : ''}`
+        }
+      >
         {tariffs.map((t) => {
           const isHero = Boolean(t.popular);
           return (

@@ -59,5 +59,5 @@ export function trainingCourses(courses: readonly CourseWithLessons[]): CourseWi
 export function courseMeta(course: CourseWithLessons): string {
   const n = course.lessons.length;
   const lessons = `${n} ${plural(n, ['урок', 'урока', 'уроков'])}`;
-  return course.isTest ? `${lessons} · предзапись` : lessons;
+  return lessons;
 }

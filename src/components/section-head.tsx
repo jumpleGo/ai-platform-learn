@@ -42,16 +42,16 @@ export function SectionHead({
 }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-      <div className="max-w-2xl space-y-3">
+      <div className="min-w-0 flex-1 space-y-1">
         <h2
-          className={`font-heading font-extrabold tracking-tight text-balance ${
+          className={`font-heading leading-[1.1] font-extrabold tracking-tight text-balance ${
             size === 'lg' ? 'text-4xl sm:text-5xl tracking-[-0.03em]' : 'text-3xl sm:text-4xl'
           }`}
         >
           {withAccent(nbsp(title), accent)}
         </h2>
         {note && (
-          <p className={`leading-relaxed text-muted-foreground text-pretty whitespace-pre-line ${size === 'lg' ? 'text-base' : 'text-[17px]'}`}>
+          <p className="text-lg leading-[1.35] text-muted-foreground whitespace-pre-line sm:text-xl">
             {nbsp(note)}
           </p>
         )}

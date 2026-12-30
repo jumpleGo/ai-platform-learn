@@ -30,9 +30,7 @@ import { ExperimentExposure } from '@/components/experiment-exposure';
 import { TestimonialCarousel } from '@/components/testimonial-carousel';
 import { LANDING_PAIRS_COOKIE, pickLandingPairs, type LandingBlock } from '@/lib/landing-blocks';
 import { AGENTS_BLOCKS_COOKIE, pickAgentsBlocks, type AgentsLandingBlock } from '@/lib/landing-blocks';
-import { BeginnerQuestions } from '@/components/beginner-questions';
 import { nextLessonIndex } from '@/components/continue-learning';
-import { LandingLessonCta } from '@/components/landing-lesson-cta';
 
 // Подпись приходит с неразрывными пробелами — сравниваем по обычному тексту
 function isGiftLabel(label: string): boolean {
@@ -283,7 +281,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
     : [
         {
           question: 'Как и когда открывается доступ к материалам?',
-          answer: `${publishedLessonsNotice(countPublishedLessons(course))} Опубликованные уроки **доступны со старта потока ${streamStartDate}**. Вы двигаетесь в комфортном для себя темпе. **Доступ к курсу сохраняется на 2 месяца**.`,
+          answer: 'В начале потока все участники добавляются в общий чат, а уроки открываются на платформе. Для удобства ссылки на каждый новый материал дублируются прямо в чат. **Доступ к материалам сохраняется на 2 месяца.**',
         },
         {
           question: 'Курс привязан к Claude Code?',
@@ -370,7 +368,8 @@ export default async function CourseLandingPage({ params, searchParams }: {
       </div>
     </div>
   );
-  const showsAuthor = shows('author') && showsAgents('author');
+  // Блок об авторе вынесен на главную — на страницах курсов не дублируем
+  const showsAuthor = false;
 
   return (
     <div className="space-y-24 sm:space-y-32">
@@ -407,25 +406,18 @@ export default async function CourseLandingPage({ params, searchParams }: {
                 {nbsp('Для вайбкодеров и разработчиков с проектом')}
               </p>
             )}
-            {/* Главное возражение новичка — «я не программист» — снимаем ещё до заголовка */}
             {isAgents && !cont && (
               <p className="mb-4 font-mono text-xs font-black uppercase tracking-wider text-brand-red sm:text-sm">
-                {nbsp('Для новичков: опыт программирования не нужен')}
+                Для новичков
               </p>
             )}
             {/* Уже 390px кегль считаем от ширины экрана: «Автоматизируйте» целиком входит в строку */}
             <h1 className="font-heading text-[min(2.6rem,calc((100vw-2rem)/8.6))]/[1.04] font-bold tracking-[-0.03em] text-balance text-brand-navy sm:text-[3.4rem]/[1.02]">
-              {/* Слово «тимлида» подчёркиваем маркерной линией — как «пользуюсь сам» в блоке автора */}
               {isAgents ? (
                 <>
-                  Автоматизируйте{' '}
+                  Автоматизируйте свою работу с&nbsp;нейросетями{' '}
                   <span className="relative inline-block whitespace-nowrap">
-                    свою работу
-                    <DoodleUnderline color="var(--color-goose-red)" className="w-full" />
-                  </span>{' '}
-                  <br />в Claude Code —{' '}
-                  <span className="relative inline-block whitespace-nowrap">
-                    с нуля
+                    с&nbsp;нуля
                     <DoodleUnderline thin color="var(--color-scarf-green)" className="w-full" />
                   </span>
                 </>
@@ -514,12 +506,8 @@ export default async function CourseLandingPage({ params, searchParams }: {
                 </>
               )}
             </div>
-            {isVibe && !cont && minPrice && (
+            {isVibe && !cont && (
               <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2.5 text-[15px] font-bold text-brand-navy">
-                <li className="inline-flex items-center gap-2">
-                  <Wallet className="size-4.5 text-brand-red" aria-hidden />
-                  {`от ${minPrice.toLocaleString('ru-RU')} ₽`}
-                </li>
                 <li className="inline-flex items-center gap-2">
                   <CalendarDays className="size-4.5 text-brand-red" aria-hidden />
                   {nbsp(`старт ${streamStartDate}`)}
@@ -560,7 +548,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
           </div>
 
           {landing.cover && (
-            <div className="relative overflow-hidden rounded-3xl border-2 border-brand-navy/12">
+            <div className="relative hidden overflow-hidden rounded-3xl border-2 border-brand-navy/12 lg:block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={landing.cover} alt="" aria-hidden className="block aspect-[4/3] w-full object-cover" />
             </div>
@@ -583,17 +571,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
           </dl>
         )}
 
-        {cont && hasFirstLesson && (
-          <LandingLessonCta courseSlug={key} />
-        )}
-
       </section>
-
-      {isAgents && (
-        <section id="beginner-answers" className="rounded-3xl border-2 border-brand-navy/15 bg-card p-5 sm:p-8">
-          <BeginnerQuestions course={cont ? course : undefined} answers={beginnerAnswers} />
-        </section>
-      )}
 
       {/* Для вайбкодинга: техническое доказательство и сравнение хаос/система сразу после хиро */}
       {isVibe && (
@@ -695,6 +673,18 @@ export default async function CourseLandingPage({ params, searchParams }: {
             title={isAgents ? 'Чему вы научитесь' : 'Что будет на выходе'}
             accent={isAgents ? 'научитесь' : 'на выходе'}
           />
+          {!isVibe && !isAgents ? (
+            <div className="rounded-3xl border-2 border-brand-navy/15 bg-card p-6 sm:p-8 shadow-[0_4px_0_0_rgba(16,38,71,0.06)]">
+              <ul className="space-y-3.5 text-lg leading-snug text-brand-charcoal sm:text-xl">
+                {landing.results.map((item) => (
+                  <li key={item.title} className="text-pretty">
+                    <strong className="font-bold text-brand-navy">{item.title}</strong>
+                    {item.note ? ` — ${item.note}` : ''}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {landing.results.map((item, idx) => {
               const isKiller = item.title.toLowerCase().includes('автотест') || (isVibe && idx === 2 && landing.results.length === 4);
@@ -743,7 +733,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                         0{idx + 1}
                       </span>
                     </div>
-                    <div className="mt-4 text-lg font-medium leading-relaxed text-brand-charcoal/90 text-pretty sm:text-xl">
+                    <div className="mt-4 text-lg font-medium leading-snug text-brand-charcoal/90 text-pretty sm:text-xl">
                       <RichText text={item.note} />
                     </div>
                     {item.logos && (
@@ -756,30 +746,8 @@ export default async function CourseLandingPage({ params, searchParams }: {
               );
             })}
           </div>
-
-          {/* Промежуточный сочный CTA после результатов */}
-          {!cont && !isAgents && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border-2 border-brand-navy/15 bg-secondary p-5 sm:p-6">
-              <div>
-                <h4 className="font-heading text-lg font-extrabold text-brand-navy">
-                  Хотите так настроить свой проект под ИИ?
-                </h4>
-                <p className="mt-1 text-base font-medium leading-relaxed text-brand-charcoal/80 sm:text-lg">
-                  {`Старт потока ${streamStartDate} · Первый чистый коммит в первый день · Возврат 100% в первые 2 дня`}
-                </p>
-              </div>
-              <div className="flex flex-col items-center gap-2 sm:items-end">
-                <PrimaryCta
-                  cont={cont}
-                  cta={{ label: landing.cta.label, href: landing.cta.href, hint: '' }}
-                  pricingHref={pricingHref}
-                  courseSlug={key}
-                  courseTitle={course.title}
-                  className="btn-goose inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border-2 border-brand-navy px-5 text-sm font-extrabold text-brand-navy shadow-[0_3px_0_0_var(--color-goose-red)] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_0_0_var(--color-goose-red)]"
-                />
-              </div>
-            </div>
           )}
+
         </section>
       )}
 
@@ -802,7 +770,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                 <span className="font-marker text-5xl leading-none text-brand-navy sm:text-6xl">0{idx + 1}</span>
                 <div className="min-w-0 wrap-anywhere">
                   <h3 className="font-heading text-2xl font-black leading-tight text-brand-navy sm:text-3xl">{item.title}</h3>
-                  <div className="mt-2 text-lg font-medium leading-relaxed text-brand-charcoal/90 sm:text-xl">
+                  <div className="mt-2 text-lg font-medium leading-snug text-brand-charcoal/90 sm:text-xl">
                     <RichText text={item.note} />
                   </div>
                 </div>
@@ -903,15 +871,10 @@ export default async function CourseLandingPage({ params, searchParams }: {
 
           <ul className="divide-y-2 divide-dashed divide-brand-navy/10 rounded-2xl border-2 border-brand-navy bg-card px-4 py-1 shadow-[0_5px_0_0_rgba(16,38,71,0.12)] sm:grid sm:grid-cols-2 sm:gap-x-8 sm:divide-y-0 sm:px-6 sm:py-4">
             {landing.audience.map((item) => (
-              <li key={item.title} className="flex gap-3 py-3.5 sm:py-3">
-                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-brand-navy">
-                  <Check className="size-3.5" aria-hidden strokeWidth={3} />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-heading text-[17px] font-black leading-tight text-brand-navy sm:text-xl">{item.title}</span>
-                  <span className="mt-1 block text-[14px] font-medium leading-snug text-brand-charcoal/80 text-pretty sm:text-base">
-                    <RichText text={item.note} />
-                  </span>
+              <li key={item.title} className="py-3.5 sm:py-3">
+                <span className="block font-heading text-[17px] font-black leading-tight text-brand-navy sm:text-xl">{item.title}</span>
+                <span className="mt-1 block text-base font-medium leading-snug text-brand-charcoal/80 text-pretty sm:text-lg">
+                  <RichText text={item.note} />
                 </span>
               </li>
             ))}
@@ -1030,19 +993,41 @@ export default async function CourseLandingPage({ params, searchParams }: {
               {landing.requirements
                 .filter((item) => !isGiftLabel(item.label))
                 .map((item) => {
-                  const Icon = REQUIREMENT_ICONS[item.label.replaceAll('\u00a0', ' ')] ?? Laptop;
+                  const isClaudeGift = item.label.toLowerCase().includes('claude');
+                  const Icon = isClaudeGift ? Gift : (REQUIREMENT_ICONS[item.label.replaceAll('\u00a0', ' ')] ?? Laptop);
                   return (
                     <div
                       key={item.label}
-                      className="flex flex-col rounded-2xl border-2 border-brand-navy bg-card p-4 shadow-[0_4px_0_0_rgba(16,38,71,0.12)] sm:p-5"
+                      className={
+                        isClaudeGift
+                          ? 'animate-gentle-rock relative flex flex-col rounded-2xl border-2 border-dashed border-brand-navy bg-brand-yellow p-4 shadow-[4px_4px_0_0_var(--color-goose-red)] sm:p-5'
+                          : 'flex flex-col rounded-2xl border-2 border-brand-navy bg-card p-4 shadow-[0_4px_0_0_rgba(16,38,71,0.12)] sm:p-5'
+                      }
                     >
-                      <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-brand-navy sm:size-10">
-                        <Icon className="size-5" aria-hidden />
+                      {isClaudeGift && (
+                        <DoodleWord
+                          text="в подарок!"
+                          color="var(--color-goose-red)"
+                          className="z-10 -top-4 right-3 text-lg rotate-6 sm:-top-5 sm:text-xl"
+                        />
+                      )}
+                      <span
+                        className={
+                          isClaudeGift
+                            ? 'flex size-9 items-center justify-center rounded-xl border-2 border-brand-navy bg-brand-cream text-brand-red sm:size-10'
+                            : 'flex size-9 items-center justify-center rounded-xl bg-secondary text-brand-navy sm:size-10'
+                        }
+                      >
+                        {isClaudeGift ? (
+                          <BrandLogo name="claude" size="md" />
+                        ) : (
+                          <Icon className="size-5" aria-hidden />
+                        )}
                       </span>
-                      <span className="mt-3 font-heading text-lg font-black leading-none text-brand-navy sm:text-xl">
+                      <span className={isClaudeGift ? 'mt-3 font-marker text-2xl leading-none text-brand-navy sm:text-3xl' : 'mt-3 font-heading text-lg font-black leading-none text-brand-navy sm:text-xl'}>
                         {item.label}
                       </span>
-                      <span className="mt-1.5 text-[14px] font-medium leading-snug text-brand-charcoal/80 text-pretty sm:text-[15px]">
+                      <span className={`mt-1.5 text-base font-medium leading-snug text-pretty ${isClaudeGift ? 'text-brand-navy/90 font-semibold' : 'text-brand-charcoal/80'}`}>
                         {item.value}
                       </span>
                     </div>
@@ -1053,13 +1038,13 @@ export default async function CourseLandingPage({ params, searchParams }: {
             {landing.requirements.filter((item) => isGiftLabel(item.label)).map((item) => (
               <div
                 key={item.label}
-                className="flex items-center gap-3 rounded-2xl border-2 border-brand-navy bg-secondary px-4 py-3.5 shadow-[0_4px_0_0_rgba(16,38,71,0.12)] sm:gap-4 sm:px-6 sm:py-4"
+                className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-brand-navy bg-brand-yellow px-4 py-3.5 shadow-[4px_4px_0_0_var(--color-goose-red)] sm:gap-4 sm:px-6 sm:py-4"
               >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-brand-navy/20 bg-brand-cream text-brand-navy sm:size-10">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-brand-navy bg-brand-cream text-brand-red sm:size-10">
                   <Gift className="size-5" aria-hidden />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-mono text-xs font-black uppercase tracking-wider text-brand-navy">{item.label}</span>
+                  <span className="block font-mono text-xs font-black uppercase tracking-wider text-brand-red">{item.label}</span>
                   <span className="mt-0.5 block font-heading text-base font-black leading-snug text-brand-navy sm:text-xl">{item.value}</span>
                 </span>
               </div>
@@ -1084,6 +1069,103 @@ export default async function CourseLandingPage({ params, searchParams }: {
           </dl>
         </section>
       )}
+
+      {/* Форматы участия: тарифы с ценой и составом прямо на странице (сразу после «Что нужно для старта») */}
+      <section id="pricing" className="animate-rise relative scroll-mt-24 space-y-8">
+        <DoodleWord
+          text="дальше просто"
+          color="oklch(0.2705 0.0677 258.4)"
+          className={`z-10 -top-4 text-lg -rotate-6 sm:-top-5 sm:text-xl ${isVibe ? 'left-5 sm:left-9 md:left-1/2 md:-translate-x-1/2' : 'left-5 sm:left-9'}`}
+        />
+        {showTariffs && (
+          <>
+            <div className={isVibe ? 'mx-auto max-w-xl md:text-center md:[&>div]:justify-center md:[&>div>div]:mx-auto' : ''}>
+              <SectionHead
+                size="lg"
+                title={landing.price.value}
+                note={isAgents ? undefined : landing.price.note}
+              />
+            </div>
+            <TariffCards
+              courseSlug={key}
+              courseTitle={course.title}
+              footnote={nbsp('\n')}
+              guarantee={guarantee?.note.replace(/\*\*/g, '') ?? agentsGuarantee}
+            />
+            {/* Мягкий шаг для тех, кто не готов платить: оставить контакт (тест lead_capture, только гость) */}
+            {!session && (
+              <LeadCapture courseSlug={key} fromLanding={typeof query.from === 'string' ? query.from : null} />
+            )}
+          </>
+        )}
+        {/* Бумажная текстура и тихая рамка: для курсов без карточек тарифов или для оплатившего */}
+        {(!showTariffs || cont) && (
+        <div className="banner-goose-frame grid grid-cols-1 items-center gap-6 overflow-hidden rounded-3xl !border-2 !border-[#4A2E1B]/80 px-6 py-7 sm:px-9 sm:py-8 md:grid-cols-[1.25fr_0.75fr]">
+          <div className="flex flex-col gap-4">
+            <h2 className="font-heading text-[1.9rem]/[1.05] font-extrabold tracking-[-0.025em] text-balance text-brand-navy sm:text-[2.4rem]/[1.02]">
+              {cont ? 'Доступ открыт' : showTariffs ? 'Не знаешь, какой формат твой?' : landing.price.value}
+            </h2>
+            <div className="max-w-xl text-lg font-medium leading-snug text-brand-charcoal/85 text-pretty whitespace-pre-line sm:text-xl">
+              {cont ? (
+                <p>
+                  Обучение уже оплачено — {cont.hint.toLowerCase()}. Прогресс сохраняется, возвращайтесь в любой момент.
+                </p>
+              ) : showTariffs ? (
+                <RichText text={isAgents
+                  ? 'Напишите пару слов о том, **что хотите создать или какую задачу упростить** — подскажу подходящий формат и с чего лучше начать.'
+                  : 'Напиши пару слов о проекте и стеке — **подскажу, хватит ли самостоятельного формата** или нужна поддержка.'}
+                />
+              ) : (
+                <RichText text={landing.price.note} />
+              )}
+            </div>
+            <div className="flex flex-col gap-2.5 pt-2 sm:flex-row sm:items-center">
+              {showTariffs ? (
+                <a
+                  href={TELEGRAM_DM}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-scarf inline-flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-brand-navy px-6 text-[15px] font-extrabold tracking-tight text-brand-navy shadow-[0_3px_0_0_var(--color-scarf-green)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_5px_0_0_var(--color-scarf-green)] motion-reduce:hover:translate-y-0"
+                >
+                  <Send className="size-4" aria-hidden />
+                  Написать в личку
+                </a>
+              ) : (
+                <>
+                  <PrimaryCta
+                    cont={cont}
+                    cta={landing.cta}
+                    courseSlug={key}
+                    courseTitle={course.title}
+                    className="btn-scarf inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border-2 border-brand-navy px-6 text-[15px] font-extrabold tracking-tight text-brand-navy shadow-[0_3px_0_0_var(--color-scarf-green)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_5px_0_0_var(--color-scarf-green)] motion-reduce:hover:translate-y-0"
+                  />
+                  <a
+                    href={TELEGRAM_DM}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-brand-navy/25 bg-brand-cream/80 px-6 text-[15px] font-bold text-brand-navy transition-colors hover:border-brand-navy/60"
+                  >
+                    <Send className="size-4" aria-hidden />
+                    Написать в личку
+                  </a>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-end justify-center md:justify-end">
+            <Image
+              src="/banner-lesson-dachshund.webp"
+              alt=""
+              width={660}
+              height={809}
+              aria-hidden
+              className="pointer-events-none -mb-7 w-[150px] max-w-full select-none sm:w-[190px] md:-mb-8 md:w-[220px]"
+            />
+          </div>
+        </div>
+        )}
+      </section>
 
       {/* Программа */}
       {landing.program.length > 0 && shows('program') && showsAgents('program') && (
@@ -1183,149 +1265,6 @@ export default async function CourseLandingPage({ params, searchParams }: {
         </section>
       )}
 
-      {/* Форматы участия: тарифы с ценой и составом прямо на странице (подняты сразу после программы) */}
-      <section id="pricing" className="animate-rise relative scroll-mt-24 space-y-8">
-        <DoodleWord
-          text="дальше просто"
-          color="oklch(0.2705 0.0677 258.4)"
-          className="z-10 -top-4 left-5 text-lg -rotate-6 sm:-top-5 sm:left-9 sm:text-xl"
-        />
-        {showTariffs && (
-          <>
-            <SectionHead
-              size="lg"
-              title={landing.price.value}
-              note={isAgents ? undefined : landing.price.note}
-            />
-            <TariffCards
-              courseSlug={key}
-              courseTitle={course.title}
-              footnote={nbsp('\n')}
-              guarantee={guarantee?.note.replace(/\*\*/g, '') ?? agentsGuarantee}
-            />
-            {/* Мягкий шаг для тех, кто не готов платить: оставить контакт (тест lead_capture, только гость) */}
-            {!session && (
-              <LeadCapture courseSlug={key} fromLanding={typeof query.from === 'string' ? query.from : null} />
-            )}
-          </>
-        )}
-        {/* Бумажная текстура и тихая рамка. С тарифами выше — «не знаешь, какой формат»,
-            без них — прежний оффер с кнопкой, у оплатившего — вход в уроки */}
-        <div className="banner-marine-frame grid grid-cols-1 items-center gap-8 overflow-hidden rounded-3xl px-6 py-9 sm:px-10 sm:py-11 md:grid-cols-[1.25fr_0.75fr]">
-          <div className="flex flex-col gap-4">
-            <h2 className="font-heading text-[1.9rem]/[1.05] font-extrabold tracking-[-0.025em] text-balance text-brand-navy sm:text-[2.4rem]/[1.02]">
-              {cont ? 'Доступ открыт' : showTariffs ? 'Не знаешь, какой формат твой?' : landing.price.value}
-            </h2>
-            <div className="max-w-xl text-lg font-medium leading-relaxed text-brand-charcoal/85 text-pretty sm:text-xl">
-              {cont ? (
-                <p>
-                  Обучение уже оплачено — {cont.hint.toLowerCase()}. Прогресс сохраняется, возвращайтесь в любой момент.
-                </p>
-              ) : showTariffs ? (
-                <RichText text={isAgents
-                  ? 'Напишите пару слов о том, **что хотите создать или какую задачу упростить** — подскажу подходящий формат и с чего лучше начать.'
-                  : 'Напиши пару слов о проекте и стеке — **подскажу, хватит ли самостоятельного формата** или нужна поддержка.'}
-                />
-              ) : (
-                <RichText text={landing.price.note} />
-              )}
-            </div>
-            <div className="flex flex-col gap-2.5 pt-2 sm:flex-row sm:items-center">
-              {showTariffs ? (
-                <a
-                  href={TELEGRAM_DM}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-scarf inline-flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-brand-navy px-6 text-[15px] font-extrabold tracking-tight text-brand-navy shadow-[0_3px_0_0_var(--color-scarf-green)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_5px_0_0_var(--color-scarf-green)] motion-reduce:hover:translate-y-0"
-                >
-                  <Send className="size-4" aria-hidden />
-                  Написать в личку
-                </a>
-              ) : (
-                <>
-                  <PrimaryCta
-                    cont={cont}
-                    cta={landing.cta}
-                    courseSlug={key}
-                    courseTitle={course.title}
-                    className="btn-scarf inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border-2 border-brand-navy px-6 text-[15px] font-extrabold tracking-tight text-brand-navy shadow-[0_3px_0_0_var(--color-scarf-green)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_5px_0_0_var(--color-scarf-green)] motion-reduce:hover:translate-y-0"
-                  />
-                  <a
-                    href={TELEGRAM_DM}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-brand-navy/25 bg-brand-cream/80 px-6 text-[15px] font-bold text-brand-navy transition-colors hover:border-brand-navy/60"
-                  >
-                    <Send className="size-4" aria-hidden />
-                    Написать в личку
-                  </a>
-                </>
-              )}
-            </div>
-          </div>
-
-          <div className="flex items-end justify-center md:justify-end">
-            <Image
-              src="/banner-lesson-dachshund.webp"
-              alt=""
-              width={660}
-              height={809}
-              aria-hidden
-              className="pointer-events-none -mb-9 w-[180px] max-w-full select-none sm:w-[220px] md:-mb-11 md:w-[260px]"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Всё, что уводит со страницы, гость видит только после тарифов */}
-      {!cont && (isVibe || freeLessonHref || hasFirstLesson || showsAuthor) && (
-        <section id="after-pricing" className="animate-rise space-y-8">
-          <SectionHead size="lg" title="Познакомьтесь со мной до покупки" />
-          <div className="flex flex-wrap items-center gap-3">
-            {isVibe && (
-              <Link
-                href="/courses/claude-code/lessons/4?from=vibe_landing"
-                className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-brand-navy/25 bg-brand-cream/80 px-5 text-[15px] font-bold text-brand-navy transition-colors hover:border-brand-navy/60"
-              >
-                Смотреть бесплатный урок
-                <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            )}
-            {isAgents && freeLessonHref && (
-              <Link
-                href={freeLessonHref}
-                className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-brand-navy/25 bg-brand-cream/80 px-5 text-[15px] font-bold text-brand-navy transition-colors hover:border-brand-navy/60"
-              >
-                Начать с бесплатного урока
-                <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            )}
-            {landing.testimonial && showsAgents('testimonials') && (
-              <Link
-                href="/reviews"
-                className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-brand-navy/25 bg-brand-cream/80 px-5 text-[15px] font-bold text-brand-navy transition-colors hover:border-brand-navy/60"
-              >
-                Все отзывы учеников
-                <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            )}
-            {showsAuthor && (
-              <a
-                href="https://www.linkedin.com/in/rrotatew"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-brand-navy/25 bg-brand-cream/80 px-5 text-[15px] font-bold text-brand-navy transition-colors hover:border-brand-navy/60"
-              >
-                Мой LinkedIn
-                <ArrowUpRight className="size-4" aria-hidden />
-              </a>
-            )}
-          </div>
-          {hasFirstLesson && <LandingLessonCta courseSlug={key} />}
-          {showsAuthor && !isAgents && authorTools}
-        </section>
-      )}
-
       {/* Почему я: кто такой Эмиль и почему учиться у него */}
       {landing.why.length > 0 && shows('why') && showsAgents('why') && (
         <section className="animate-rise relative space-y-8">
@@ -1334,12 +1273,21 @@ export default async function CourseLandingPage({ params, searchParams }: {
             color="var(--color-brand-navy)"
             className="z-10 -top-4 left-5 text-lg -rotate-6 sm:-top-5 sm:left-9 sm:text-xl"
           />
-          <SectionHead
-            size="lg"
-            title="Почему учиться у меня"
-            accent="у меня"
-            note="Меня зовут Эмиль. Я инженер, 8 лет в разработке. Работал над проектами для Сбербанка и Северстали, руковожу командой разработки. Учу тому, чем сам пользуюсь каждый день."
-          />
+          <div className="max-w-2xl pt-4">
+            <div className="flow-root">
+              <div className="float-left mr-4 mb-1.5 sm:mr-5 size-20 sm:size-24 overflow-hidden rounded-2xl border-2 border-brand-navy/20 bg-brand-cream shadow-[0_3px_0_0_rgba(16,38,71,0.1)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/scene/emil-avatar-collage-v2.webp"
+                  alt="Эмиль, автор школы GELATO"
+                  className="size-full object-cover object-top"
+                />
+              </div>
+              <p className="text-lg sm:text-xl font-medium leading-snug text-brand-charcoal/85 text-pretty">
+                Меня зовут Эмиль. Я инженер, 8 лет в разработке. Работал над проектами для Сбербанка и Северстали, руковожу командой разработки. Учу тому, чем сам пользуюсь каждый день.
+              </p>
+            </div>
+          </div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {landing.why.map((item, idx) => {
               if (idx === 0) {
@@ -1352,7 +1300,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                       <div className="flex items-start justify-between gap-4 border-b-2 border-brand-navy/15 pb-4">
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary border-2 border-brand-navy/40 pl-2 pr-3 py-0.5 font-mono text-[11px] font-black uppercase tracking-wider text-brand-navy shadow-2xs">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary border-2 border-brand-navy/40 pl-2 pr-3 py-0.5 font-mono text-xs font-black uppercase tracking-wider text-brand-navy shadow-2xs">
                               <Lemon className="size-4 shrink-0 -rotate-12" />
                               Мой метод
                             </span>
@@ -1365,7 +1313,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                           01
                         </span>
                       </div>
-                      <div className="mt-4 text-lg font-bold leading-relaxed text-brand-navy/90 text-pretty sm:text-xl">
+                      <div className="mt-4 text-lg font-bold leading-snug text-brand-navy/90 text-pretty sm:text-xl">
                         <RichText text={item.note} />
                       </div>
                     </div>
@@ -1387,7 +1335,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                         0{idx + 1}
                       </span>
                     </div>
-                    <div className="mt-4 text-lg font-medium leading-relaxed text-brand-charcoal/90 text-pretty sm:text-xl">
+                    <div className="mt-4 text-lg font-medium leading-snug text-brand-charcoal/90 text-pretty sm:text-xl">
                       <RichText text={item.note} />
                     </div>
                   </div>
@@ -1488,7 +1436,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                 </span>
               </summary>
               <div className="mt-3.5 border-t border-dashed border-brand-navy/10 pt-3.5 text-[17px] font-medium leading-relaxed sm:text-lg text-brand-charcoal/90">
-                <RichText text="**Наоборот, расход станет меньше.** Контекст живёт в `CLAUDE.md`, rules и skills, а не пересказывается вручную в каждом чате: **модель читает правила из файлов проекта**. Пересказ стека, зависимостей и архитектуры из каждого диалога навсегда уходит." />
+                <RichText text="**Наоборот, расход станет меньше.** Мы научимся правильно выделять контекст для ИИ, оптимизировать его и делать так, чтобы расходы токенов на задачи становились только меньше." />
               </div>
             </details>
 
@@ -1512,7 +1460,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                 </span>
               </summary>
               <div className="mt-3.5 border-t border-dashed border-brand-navy/10 pt-3.5 text-[17px] font-medium leading-relaxed sm:text-lg text-brand-charcoal/90">
-                <RichText text="**ИИ пишет строго по правилам вашего проекта.** Структура папок, типизация TypeScript и линтеры зафиксированы в конфиге. Код **проходит проверку линтером, типами и автотестами ещё до того, как попадёт к вам на ревью**." />
+                <RichText text="**Нет.** Мы научим ИИ писать строго по правилам и конвенциям вашей кодовой базы, а автоматические проверки проследят, чтобы каждый коммит соответствовал стандартам проекта." />
               </div>
             </details>
             </>}
@@ -1537,12 +1485,8 @@ export default async function CourseLandingPage({ params, searchParams }: {
         Остались вопросы?{' '}
         <Link href="/faq" className="font-medium text-primary underline underline-offset-4 hover:text-foreground">
           Посмотрите все ответы
-        </Link>{' '}
-        — там я подробно разобрал оплату и возврат. Или{' '}
-        <Link href="/free" className="font-medium text-primary underline underline-offset-4 hover:text-foreground">
-          начните с&nbsp;бесплатных уроков
         </Link>
-        .
+         — там я подробно разобрал самые актуальные.
       </p>
     </div>
   );

@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { LogIn, Menu, X } from 'lucide-react';
 import { isNavActive, isSalesPage, navItems, salesNavItems } from '@/lib/site';
 
 // Пункт шапки. Активный выделяем только начертанием и цветом текста — шапка
@@ -36,7 +36,8 @@ export function HeaderLogo({ funnel, children }: { funnel: boolean; children: Re
 
 export function SiteNavDesktopClient({ authed, hasReels, funnel = false }: { authed: boolean; hasReels: boolean; funnel?: boolean }) {
   const pathname = usePathname();
-  const items = funnel && isSalesPage(pathname) ? salesNavItems(pathname) : navItems(authed, hasReels);
+  if (funnel && isSalesPage(pathname)) return null;
+  const items = navItems(authed, hasReels);
   return (
     <nav aria-label="Разделы сайта" className={`hidden items-center lg:flex ${hasReels ? 'gap-2 xl:gap-6' : 'gap-6'}`}>
       {items.map((item) => (
@@ -51,10 +52,29 @@ export function SiteNavDesktopClient({ authed, hasReels, funnel = false }: { aut
 export function SiteNavMobileClient({ authed, hasReels, funnel = false, children }: { authed: boolean; hasReels: boolean; funnel?: boolean; children?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const items = funnel && isSalesPage(pathname) ? salesNavItems(pathname) : navItems(authed, hasReels);
+  const salesOnly = funnel && isSalesPage(pathname);
+  const items = salesOnly ? [] : navItems(authed, hasReels);
 
   // Смена маршрута закрывает панель: якорь на главную не размонтирует компонент
   useEffect(() => setOpen(false), [pathname]);
+
+  if (salesOnly) {
+    return (
+      <div className="flex items-center gap-2 lg:hidden">
+        {authed ? (
+          children
+        ) : (
+          <Link
+            href="/login"
+            aria-label="Войти"
+            className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-card/60 text-foreground transition-colors hover:border-primary/40"
+          >
+            <LogIn className="size-4.5" aria-hidden />
+          </Link>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="lg:hidden">

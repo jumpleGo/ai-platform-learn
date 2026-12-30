@@ -27,7 +27,10 @@ export function NavigationProgress() {
       if (url.pathname === location.pathname) return;
       setPhase('loading');
     }
-    const onPopState = () => setPhase('loading');
+    const onPopState = () => {
+      if (location.pathname === prev.current) return;
+      setPhase('loading');
+    };
     document.addEventListener('click', onClick, true);
     window.addEventListener('popstate', onPopState);
     return () => {

@@ -366,3 +366,20 @@
     transition: none;
   }
 }
+
+@keyframes gentle-rock {
+  0%, 100% {
+    transform: rotate(-1.4deg);
+  }
+  50% {
+    transform: rotate(1.4deg);
+  }
+}
+
+@utility animate-gentle-rock {
+  animation: gentle-rock 5.5s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

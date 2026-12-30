@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { StickerTag } from '@/components/accent';
 import { PracticumSections } from '@/components/practicum-sections';
@@ -60,20 +61,34 @@ export default async function StandaloneFreeLessonPage({ params }: Props) {
     isAccessibleForFree: true,
   };
 
+  const lessonIndex = STANDALONE_FREE_LESSONS.indexOf(lesson);
+  const nextLesson = STANDALONE_FREE_LESSONS[lessonIndex + 1];
+
   return (
     <article className="animate-rise mx-auto max-w-[46rem] pt-6 sm:pt-10">
       <FreeLessonOpened
         key={lesson.slug}
         lessonId={lesson.slug}
-        lessonNumber={STANDALONE_FREE_LESSONS.indexOf(lesson) + 1}
+        lessonNumber={lessonIndex + 1}
       />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
       />
-      <Link href="/free" className="text-sm text-muted-foreground underline underline-offset-4">
-        Все бесплатные уроки
-      </Link>
+      <div className="flex items-center justify-between gap-3">
+        <Link href="/free" className="text-sm text-muted-foreground underline underline-offset-4">
+          Все бесплатные уроки
+        </Link>
+        {nextLesson && (
+          <Link
+            href={standaloneFreeLessonPath(nextLesson.slug)}
+            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-card/70 px-3 py-1 text-xs font-semibold text-brand-navy transition-colors hover:border-brand-navy/40 sm:px-4 sm:py-1.5 sm:text-sm"
+          >
+            <span>Урок {lessonIndex + 2}</span>
+            <ArrowRight className="size-3.5 sm:size-4" aria-hidden />
+          </Link>
+        )}
+      </div>
       <div className="mt-6"><StickerTag>Бесплатный практикум</StickerTag></div>
       <h1 className="mt-5 font-heading text-[clamp(2rem,5vw,3.25rem)]/[1.05] font-extrabold tracking-[-0.03em] text-balance text-brand-navy">
         {nbsp(lesson.h1)}

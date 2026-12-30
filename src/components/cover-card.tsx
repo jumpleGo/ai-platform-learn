@@ -65,6 +65,13 @@ export function CoverCard({
               loading="lazy"
               className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
+            {/* верхний градиент под kicker, чтобы надзаголовок читался на любой обложке */}
+            {kicker && (
+              <span
+                className="pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-brand-cream/90 via-brand-cream/50 to-transparent"
+                aria-hidden
+              />
+            )}
             {/* под надписью картинка уходит в бумагу — название читается, а обложка не темнеет */}
             {coverTitle && (
               <span
@@ -91,7 +98,7 @@ export function CoverCard({
           >
             {/* стикер-бейдж лежит в правом углу — метка переносится, а не уезжает под него */}
             {kicker && (
-              <p className={`font-mono text-xs tracking-wide uppercase opacity-70 ${badge ? 'pr-20' : ''}`}>
+              <p className={`font-mono text-sm sm:text-xs font-bold tracking-wider uppercase text-brand-navy ${badge || meta ? 'pr-24' : ''}`}>
                 {plainText(kicker)}
               </p>
             )}
@@ -101,30 +108,34 @@ export function CoverCard({
             </p>
           </div>
         )}
-        {badge && (
-          <span className="absolute top-3 right-3 rounded-full border border-brand-navy/15 bg-brand-cream/95 px-2.5 py-1 font-mono text-[11px] tracking-wide text-brand-navy uppercase shadow-sm">
-            {badge}
+        {(badge || (!bareCover && meta)) && (
+          <span className="absolute top-3 right-3 rounded-full border border-brand-navy/15 bg-brand-cream/95 px-2.5 py-1 font-mono text-xs sm:text-[11px] font-semibold tracking-wide text-brand-navy uppercase shadow-sm">
+            {badge ?? meta}
           </span>
         )}
       </div>
 
-      <div className="space-y-1.5 px-0.5">
-        <p className="flex items-start gap-1 text-[15px] leading-snug font-bold text-balance transition-colors group-hover:text-primary">
-          {nbsp(plainText(title))}
-          <ArrowUpRight
-            className="mt-0.5 size-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
-            aria-hidden
-          />
-        </p>
-        {note && <p className="text-sm leading-relaxed text-muted-foreground text-pretty">{nbsp(plainText(note))}</p>}
-        {/* тех. строка (длительность, курс) — отдельный слой: линия и разрядка
-            отбивают её от смыслового текста карточки */}
-        {meta && (
-          <p className="mt-3 border-t border-border pt-2.5 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-            {meta}
+      {bareCover && (
+        <div className="space-y-1.5 px-0.5">
+          <p className="flex items-start gap-1 text-[15px] leading-snug font-bold text-balance transition-colors group-hover:text-primary">
+            {nbsp(plainText(title))}
+            <ArrowUpRight
+              className="mt-0.5 size-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+              aria-hidden
+            />
           </p>
-        )}
-      </div>
+          {note && (
+            <p className="text-sm leading-relaxed text-muted-foreground text-pretty">{nbsp(plainText(note))}</p>
+          )}
+          {/* тех. строка (длительность, курс) — отдельный слой: линия и разрядка
+              отбивают её от смыслового текста карточки */}
+          {meta && (
+            <p className="mt-3 border-t border-border pt-2.5 font-mono text-xs sm:text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
+              {meta}
+            </p>
+          )}
+        </div>
+      )}
     </Link>
   );
 }
