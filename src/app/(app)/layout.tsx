@@ -2,12 +2,10 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { GelatoLogo } from '@/components/gelato-logo';
 import { getSession } from '@/lib/session';
-import { getRegisteredUsersCount } from '@/lib/db/stats';
 import { getSubscription } from '@/lib/db/subscriptions';
 import { isSubscriptionActive } from '@/lib/access';
 import { LogoutButton } from '@/components/logout-button';
 import { PartnerBar } from '@/components/partner-bar';
-import { PresenceBar } from '@/components/presence-bar';
 import { SiteNavDesktop, SiteNavMobile } from '@/components/site-nav';
 import { StudentProvider } from '@/components/funnel-context';
 import { HeaderLogo } from '@/components/site-nav-client';
@@ -15,7 +13,7 @@ import { SiteFooter } from '@/components/site-footer';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // главная и страницы уроков доступны гостям; платный контент отдаётся заблокированным
-  const [session, registered] = await Promise.all([getSession(), getRegisteredUsersCount()]);
+  const session = await getSession();
   // Лейаут не должен ронять страницу: без ответа базы показываем её как гостю
   const sub = session
     ? await getSubscription(session.uid).catch((error) => {
@@ -58,7 +56,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <SiteNavDesktop authed={!!session} funnel={funnel} />
           </div>
           <div className="flex shrink-0 items-center gap-3">
-            <PresenceBar registered={registered} />
             <div className="hidden max-w-56 items-center gap-3 lg:flex">{account}</div>
             <SiteNavMobile authed={!!session} funnel={funnel}>{account}</SiteNavMobile>
           </div>

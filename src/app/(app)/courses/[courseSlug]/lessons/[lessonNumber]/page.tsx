@@ -24,7 +24,6 @@ import { TrackOnMount } from '@/components/track-on-mount';
 import { RecordView } from '@/components/record-view';
 import { Markdown } from '@/components/markdown';
 import { MaterialsTeaser } from '@/components/materials-teaser';
-import { WatchingNow } from '@/components/watching-now';
 import { BannerSlotView } from '@/components/banner-slot';
 import { FreeLessonAnalytics } from '@/components/free-lesson-analytics';
 import { FreeLessonAfterVideo, FreeLessonMarker } from '@/components/free-lesson-funnel';
@@ -340,16 +339,11 @@ export default async function LessonPage({ params, searchParams }: {
           </h1>
           {freeLesson && <p className="hidden max-w-3xl text-lg leading-[1.35] text-muted-foreground text-pretty sm:block">{freeLesson.lead}</p>}
         </div>
-        {!freeLesson && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs text-muted-foreground">
-            <WatchingNow seed={views} />
-            {views > 0 && (
-              <span className="inline-flex items-center gap-1.5">
-                <Eye className="size-3.5" aria-hidden />
-                {views.toLocaleString('ru-RU')} {plural(views, ['просмотр', 'просмотра', 'просмотров'])}
-              </span>
-            )}
-          </div>
+        {!freeLesson && views > 0 && (
+          <p className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+            <Eye className="size-3.5" aria-hidden />
+            {views.toLocaleString('ru-RU')} {plural(views, ['просмотр', 'просмотра', 'просмотров'])}
+          </p>
         )}
         <div className="space-y-3">
           <div className="overflow-hidden rounded-2xl border border-border shadow-md">
