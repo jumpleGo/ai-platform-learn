@@ -108,7 +108,7 @@ export function HomeProgramsSlider({ slides }: { slides: ProgramSlide[] }) {
         <div className="lg:-mr-[calc(50vw-50%)]">
           <div
             ref={scrollerRef}
-            className="relative flex gap-4 overflow-x-hidden py-1 sm:gap-5 pr-[20%] lg:pr-[45%]"
+            className="no-scrollbar relative flex gap-4 overflow-x-auto py-1 sm:gap-5 pr-[20%] lg:pr-[45%]"
           >
             {looped.map((slide, i) => {
               const isCurrent = i === pos;

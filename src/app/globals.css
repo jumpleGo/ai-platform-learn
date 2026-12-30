@@ -245,6 +245,7 @@
 
 @utility animate-roles {
   width: max-content;
+  will-change: transform;
   animation: roles-roll 45s linear infinite;
 
   /* без анимации — статичный перенос по строкам, все роли видны */
