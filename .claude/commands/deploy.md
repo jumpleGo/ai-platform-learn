@@ -13,7 +13,7 @@ gh run watch $(gh run list --branch main --limit 1 --json databaseId -q '.[0].da
 
 3. SSH to VM and run deploy script:
 ```bash
-gcloud compute ssh instance-20260629-154904 --zone=us-east1-b --project=project-60c23922-f4e8-4760-988 --command="~/deploy.sh"
+gcloud compute ssh pipo-prod --zone=us-east1-b --project=pipo-prod-261020 --command="~/deploy.sh"
 ```
 
 The deploy script on VM does `git pull origin main && sudo docker pull ghcr.io/jumplego/ai-platform-learn:latest && sudo docker compose up -d` —
