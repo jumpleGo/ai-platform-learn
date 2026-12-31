@@ -58,8 +58,9 @@ export function proxy(req: NextRequest, event?: NextFetchEvent) {
   // Firestore add() creates 20-character alphanumeric IDs; publication is checked by the page.
   const isReelPage = /^\/reels\/[A-Za-z0-9]{20}\/?$/.test(pathname);
   const isReelMedia = /^\/reels\/[A-Za-z0-9]{20}\/(poster|video)\/?$/.test(pathname);
-  // главная ('/') открыта гостям — точное совпадение, чтобы не распахнуть весь сайт через startsWith
-  const isPublic = pathname === '/' || pathname === '/reels' || pathname === '/reels/' || isReelPage || isReelMedia || pathname === '/llms-full.txt' || PUBLIC.some((p) => pathname.startsWith(p));
+  // главная ('/') открыта гостям — точное совпадение, чтобы не распахнуть весь сайт через startsWith;
+  // /teams тоже точно: /teams/abc и /teams-test остаются закрытыми
+  const isPublic = pathname === '/' || pathname === '/reels' || pathname === '/reels/' || pathname === '/teams' || isReelPage || isReelMedia || pathname === '/llms-full.txt' || PUBLIC.some((p) => pathname.startsWith(p));
   // id посетителя для A/B-тестов баннеров и главной: живёт год, гостям тоже нужен.
   // Свежий id прокидываем в заголовок запроса — иначе первый рендер его не увидит
   // и все новые посетители получили бы один и тот же вариант.

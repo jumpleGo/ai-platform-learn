@@ -10,8 +10,10 @@ import { youtubeId } from '@/lib/video-url';
 import { courseKey, lessonPath } from '@/lib/slug';
 import { courseMeta, freeLessonCards, trainingCourses } from '@/lib/catalog';
 import { getCourseLanding } from '@/lib/course-landings';
+import { FITSTARS_CASE } from '@/lib/fitstars-case';
 import { localLessonPreview } from '@/lib/free-lessons';
 import { TitleAccent } from '@/components/accent';
+import { BeforeAfterCase } from '@/components/before-after-case';
 import { ContinueLearning } from '@/components/continue-learning';
 import { CourseCarousel } from '@/components/course-carousel';
 import { CoverCard } from '@/components/cover-card';
@@ -402,6 +404,24 @@ export default async function HomePage() {
           {studentLink}
         </section>
       )}
+
+      {/* Командам — после всего учебного: новичок сначала находит своё */}
+      <section id="teams" className="animate-rise scroll-mt-24 rounded-3xl border-2 border-brand-navy/20 bg-card p-6 sm:p-8">
+        <SectionHead
+          title="Для команд разработки"
+          note="Настраиваю ИИ-агентов под вашу работу, помогаю с внедрением и обучаю сотрудников."
+        />
+        <Link
+          href="/teams"
+          className="mt-6 inline-flex h-11 items-center gap-1.5 rounded-xl border border-border bg-card/60 px-6 text-[15px] font-medium transition-colors hover:border-primary/40 hover:text-primary"
+        >
+          Подробнее для команд
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </section>
+
+      {/* Скрыт, пока Эмиль не дал данные: src/lib/fitstars-case.ts */}
+      <BeforeAfterCase data={FITSTARS_CASE} />
     </div>
   );
 }
