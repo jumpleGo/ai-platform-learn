@@ -53,8 +53,10 @@ describe('Course в существующем графе страницы', () =>
     });
     expect(course.name.length).toBeGreaterThan(0);
     expect(course.description.length).toBeGreaterThan(0);
-    const visibleText = html.match(/<main>([\s\S]*?)<\/main>/)![1].replace(/<[^>]*>/g, '');
-    expect(visibleText).toBe(course.description);
+    const visibleText = html.match(/<main>([\s\S]*?)<\/main>/)![1].replace(/<[^>]*>/g, '')
+      // Неразрывные пробелы на странице — только типографика, слова те же
+      .replace(/\u00a0/g, ' ');
+    expect(visibleText).toBe(course.description.replace(/\u00a0/g, ' '));
     const organizations = graph.filter((node: Record<string, unknown>) => {
       const types = Array.isArray(node['@type']) ? node['@type'] : [node['@type']];
       return types.includes('Organization') || types.includes('EducationalOrganization');
@@ -64,7 +66,9 @@ describe('Course в существующем графе страницы', () =>
     expect(course.provider['@id']).toBe('https://gelato.education/#organization');
     expect(JSON.stringify(graph)).not.toMatch(/"isAccessibleForFree"|"(?:price|lowPrice|highPrice)":(?:0|"0")(?=[,}])/);
     const prices = COURSE_PAYMENT_CONFIGS[slug]?.tariffs.map((tariff) => tariff.price);
-    if (prices?.length) {
+    if (prices?.length === 1) {
+      expect(course.offers).toEqual({ '@type': 'Offer', price: prices[0], priceCurrency: 'RUB' });
+    } else if (prices?.length) {
       expect(course.offers).toMatchObject({
         '@type': 'AggregateOffer', lowPrice: Math.min(...prices), highPrice: Math.max(...prices), priceCurrency: 'RUB',
       });

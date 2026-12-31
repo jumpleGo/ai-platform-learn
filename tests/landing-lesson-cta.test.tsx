@@ -2,6 +2,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, expect, it, vi } from 'vitest';
 import CourseLandingPage from '@/app/(app)/courses/[courseSlug]/page';
+import { LandingLessonCta } from '@/components/landing-lesson-cta';
 import type { CourseWithLessons } from '@/lib/db/courses';
 
 const { catalog, links, track } = vi.hoisted(() => ({
@@ -52,17 +53,26 @@ async function render(slug: string, numbers = [1], variant = 'control') {
 it.each([
   ['vibecoding', 'control'], ['claude-code-agents', 'control'],
   ['claude-code-agents', 'core'], ['ai-cartoons', 'control'], ['another-course', 'control'],
-])('renders one neutral lesson-1 CTA using route data (%s, %s)', async (slug, variant) => {
+])('keeps the guest on the landing: no lesson-1 CTA even when lesson 1 exists (%s, %s)', async (slug, variant) => {
   const html = await render(slug, [2, 1], variant);
+  // daadd29 убрал блок «Познакомьтесь со мной до покупки» вместе с этой ссылкой
+  expect(html).not.toContain('Начать с первого урока');
+  expect(html).not.toContain(`href="/courses/${slug}/lessons/1"`);
+  const programHeading = /<h2\b[^>]*>Программа\s+обучения<\/h2>/u;
+  if (slug === 'vibecoding' || variant === 'core') expect(html).not.toMatch(programHeading);
+  else expect(html).toMatch(programHeading);
+  expect(track).not.toHaveBeenCalled();
+});
+
+// Со страниц ссылка снята, компонент остался: его вид и событие проверяем напрямую
+it.each(['vibecoding', 'another-course'])('the component renders one neutral lesson-1 CTA (%s)', (slug) => {
+  const html = renderToStaticMarkup(<LandingLessonCta courseSlug={slug} />);
   const ctas = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
     .filter(([, , content]) => content.replace(/<[^>]*>/g, '').trim() === 'Начать с первого урока');
   expect(ctas).toHaveLength(1);
   expect(ctas[0][1]).toContain(`href="/courses/${slug}/lessons/1"`);
   expect(ctas[0][1]).not.toMatch(/\bhidden\b|\binvisible\b|display:\s*none/);
   expect(ctas[0][0]).not.toMatch(/бесплатн/iu);
-  const programHeading = /<h2\b[^>]*>Программа\s+обучения<\/h2>/u;
-  if (slug === 'vibecoding' || variant === 'core') expect(html).not.toMatch(programHeading);
-  else expect(html).toMatch(programHeading);
   expect(track).not.toHaveBeenCalled();
 });
 
@@ -72,8 +82,8 @@ it.each([{ numbers: [] }, { numbers: [2, 3] }])('omits the CTA when lesson 1 is 
   expect(html).not.toContain('href="/courses/another-course/lessons/1"');
 });
 
-it('tracks exactly the course slug and lesson1 target on click', async () => {
-  await render('another-course');
+it('tracks exactly the course slug and lesson1 target on click', () => {
+  renderToStaticMarkup(<LandingLessonCta courseSlug="another-course" />);
   const onClick = links.get('/courses/another-course/lessons/1')?.onClick;
   expect(onClick).toBeTypeOf('function');
   expect(track).not.toHaveBeenCalled();

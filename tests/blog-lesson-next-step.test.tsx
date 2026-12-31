@@ -71,8 +71,9 @@ it('inserts both intro links at block boundaries and preserves the complete arti
   const html = await renderPost(fixture.slug);
   const [first, last] = nextSteps(html, fixture.slug);
   expect(introHref).toBe(lessonPath(AGENTS_INTRO_LESSON.courseSlug, AGENTS_INTRO_LESSON.number));
-  expect(html.indexOf(first)).toBeGreaterThan(html.indexOf('Второй пункт'));
-  expect(html.indexOf(first)).toBeLessThan(html.indexOf('const lesson = 1;'));
+  expect(html).toContain(nbspMarkdown('Второй шаг'));
+  expect(html.indexOf(first)).toBeGreaterThan(html.indexOf(nbspMarkdown('Второй шаг')));
+  expect(html.indexOf(first)).toBeLessThan(html.indexOf('Последняя часть'));
   expect(html.indexOf(last)).toBeGreaterThan(html.indexOf('Конец статьи.'));
   const body = renderToStaticMarkup(<Markdown source={nbspMarkdown(fixture.body)} variant="read" className="mt-8" />);
   expect(html.replace(first, '').replace(last, '')).toContain(body);
