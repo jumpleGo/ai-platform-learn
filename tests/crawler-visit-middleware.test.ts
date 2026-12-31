@@ -81,8 +81,9 @@ describe('crawler_visit в middleware (#689)', () => {
     expect(sortedHeaders(res)).toEqual(BASELINE_HEADERS(BOTS[0][1]));
   });
 
-  it('другие пути не дают события', () => {
-    const { waits } = run(BOTS[0][1], '/courses');
+  // Открытые страницы карты сайта с #2845 пишутся: tests/crawler-visit-open-pages-2845.test.ts
+  it('запросы к API не дают события', () => {
+    const { waits } = run(BOTS[0][1], '/api/courses');
     expect(fetchMock).not.toHaveBeenCalled();
     expect(waits).toHaveLength(0);
   });
