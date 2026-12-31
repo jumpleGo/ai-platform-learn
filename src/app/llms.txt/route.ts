@@ -23,6 +23,8 @@ function trainingFreeLessons(courses: readonly CourseWithLessons[]) {
     const key = courseKey(course);
     for (const lesson of course.lessons) {
       if (lesson.access !== 'free') continue;
+      // Без видео на странице урока стоит «Видео скоро появится»: обещать его рано (#2821)
+      if (!lesson.videoEmbedUrl) continue;
       if (key === AGENTS_INTRO_LESSON.courseSlug && lesson.number === AGENTS_INTRO_LESSON.number) continue;
       const path = lessonPath(key, lesson.number);
       if (seen.has(path)) continue;
