@@ -73,26 +73,20 @@ export function createStrings(count: number): Strings {
         const t = i / (POINTS - 1);
         if (!s.loose || s.tied > 0) {
           line.lerpVectors(a, b, t);
-          const wave = Math.sin(Math.PI * t);
-          line.x += wave * Math.sin(time * 27 + index) * 0.012 * pull;
-          line.y -= wave * 0.07 * (1 - pull);
+          line.y -= Math.sin(Math.PI * t) * 0.05 * (1 - pull);
           if (s.loose) s.p[i].lerp(line, k); else s.p[i].copy(line);
         }
       }
-      // по нити от пальца к кукле бежит импульс
-      const beat = (time * 1.35 + index * 0.13) % 1.6;
       for (let i = 0; i < POINTS - 1; i++) {
         const at = (index * (POINTS - 1) + i) * 6;
         const p = s.p[i], q = s.p[i + 1];
         positions[at] = p.x; positions[at + 1] = p.y; positions[at + 2] = p.z;
         positions[at + 3] = q.x; positions[at + 4] = q.y; positions[at + 5] = q.z;
         for (let e = 0; e < 2; e++) {
-          const t = (i + e) / (POINTS - 1);
-          const glow = Math.exp(-(((t - beat) * 7) ** 2)) * k * (0.35 + pull);
           const base = 0.36 + 0.42 * k;
-          colors[at + e * 3] = base * 1.15 + glow * 2.6;
-          colors[at + e * 3 + 1] = base * 0.92 + glow * 1.7;
-          colors[at + e * 3 + 2] = base * 0.62 + glow * 0.55;
+          colors[at + e * 3] = base * 1.15;
+          colors[at + e * 3 + 1] = base * 0.92;
+          colors[at + e * 3 + 2] = base * 0.62;
         }
       }
     },

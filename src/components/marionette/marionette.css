@@ -60,9 +60,14 @@ html[data-marionette='ready'] .mr-hero h1 { opacity: 0; }
 .mr-hero-foot {
   display: flex; align-items: center; justify-content: space-between; gap: 1.5rem 3rem;
   padding: 5rem var(--mr-edge) 1.75rem;
-  background: linear-gradient(transparent, #070a24d9 55%);
 }
-.mr-hero-foot p { max-width: 58ch; font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.5; font-weight: 500; }
+/* затемнение держится за край экрана, а не за текст, и вместе с ним тает с началом прокрутки */
+.mr-hero-foot::before {
+  content: ''; position: fixed; inset: auto 0 0; height: 34svh; z-index: -1; pointer-events: none;
+  background: linear-gradient(transparent, #070a2426 25%, #070a2480 55%, #070a24c7 80%, #070a24d9);
+  opacity: var(--mr-dim, 1);
+}
+.mr-hero-foot p { opacity: var(--mr-dim, 1); text-shadow: 0 1px 12px #070a24, 0 0 4px #070a24; max-width: 58ch; font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.5; font-weight: 500; }
 
 .mr-cut { min-height: 210svh; display: flex; align-items: center; }
 .mr-cut-in { width: min(76rem, 100%); margin: 0 auto; padding: 0 var(--mr-edge) 34svh; }
@@ -131,7 +136,7 @@ html[data-marionette='ready'] .mr-hero h1 { opacity: 0; }
   .mr-cut-in { padding-bottom: 46svh; }
   .mr-act { align-items: flex-end; min-height: 150svh; padding-bottom: 27svh; }
   .mr-tall { padding-bottom: 12svh; min-height: 190svh; }
-  .mr-panel::before { inset: -5rem -100vw -30svh; background: linear-gradient(transparent, #070a24f0 5.5rem); }
+  .mr-panel::before { inset: -5rem -100vw -30svh; background: linear-gradient(transparent, #070a24f0 5.5rem calc(100% - 20svh), transparent); }
   .mr-ticket-stub { grid-template-columns: 1fr; }
 }
 @media (max-aspect-ratio: 85/100) and (max-height: 640px) {
