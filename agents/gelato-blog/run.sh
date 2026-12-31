@@ -30,11 +30,10 @@ tg() {
 exec 9>/tmp/gelato-blog.lock
 flock -n 9 || { echo "[$STAMP] уже идёт" | tee -a "$LOG"; exit 0; }
 
-# IndexNow: сверяем карту сайта с состоянием и шлём Яндексу и Bing новые и изменённые статьи,
-# а каждый бесплатный урок из карты — один раз.
+# IndexNow: сверяем карту сайта с состоянием и шлём Яндексу и Bing новые и изменённые страницы.
 # Сбой только пишем в журнал: на ход и код возврата агента он не влияет.
 indexnow_sync() {
-  timeout 120 node "$REPO/scripts/indexnow.mjs" --sync "$BASE/state/indexnow.json" >>"$LOG" 2>&1 \
+  timeout 300 node "$REPO/scripts/indexnow.mjs" --sync "$BASE/state/indexnow.json" >>"$LOG" 2>&1 \
     || echo "[$STAMP] ⚠️ сверка IndexNow не прошла (rc=$?), повтор при следующем запуске" >>"$LOG"
   return 0
 }

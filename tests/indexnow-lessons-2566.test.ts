@@ -37,6 +37,7 @@ let stateFile: string;
 let log: string[];
 let entries: Entry[];
 let lessons: string[];
+let others: string[]; // остальные страницы вне блога, с #2817 уходят отдельным запросом
 let sentArticles: Record<string, string>;
 
 beforeEach(async () => {
@@ -49,6 +50,7 @@ beforeEach(async () => {
   // карту строит настоящий код сайта: он и решает, какие уроки открыты
   entries = await sitemap();
   lessons = entries.map(({ url }) => url).filter((url) => /\/lessons\/|\/free\//.test(url));
+  others = entries.map(({ url }) => url).filter((url) => !isArticle(url) && !lessons.includes(url));
   // файл состояния в том виде, в каком его оставила сверка #2485: только статьи
   sentArticles = Object.fromEntries(entries.filter(({ url }) => isArticle(url))
     .map(({ url, lastModified }) => [url, new Date(lastModified!).toISOString()]));
@@ -63,6 +65,7 @@ async function run(opts: { reply?: (service: Service, urls: string[]) => Respons
   const sent: [Service, string[]][] = [];
   const fetchFn = async (input: unknown, init?: RequestInit) => {
     if (input === `${SITE}/sitemap.xml`) return new Response(toXml(entries));
+    if (entries.some(({ url }) => url === input)) return new Response(`<main><h1>${String(input)}</h1></main>`);
     const service = (Object.keys(SERVICES) as Service[]).find((s) => SERVICES[s] === input)!;
     const { urlList } = JSON.parse(String(init?.body));
     sent.push([service, urlList]);
@@ -77,16 +80,16 @@ async function run(opts: { reply?: (service: Service, urls: string[]) => Respons
 describe('бесплатные уроки в IndexNow (#2566)', () => {
   it('урок и практикум уходят в оба сервиса, статьи из старого файла состояния — нет', async () => {
     expect(lessons).toEqual(expect.arrayContaining([FREE, PRACTICE]));
-    expect(await run()).toEqual({ ok: true, sent: [['yandex', lessons], ['bing', lessons]] });
+    expect(await run()).toEqual({ ok: true, sent: [['yandex', lessons], ['bing', lessons], ['yandex', others], ['bing', others]] });
     const state = JSON.parse(readFileSync(stateFile, 'utf8'));
     expect(state.yandex).toMatchObject(sentArticles);
     expect(state.bing).toMatchObject(sentArticles);
   });
 
-  it('закрытый урок, урок без текста, список уроков и страница курса не отправляются', async () => {
+  it('закрытый урок и урок без текста не отправляются', async () => {
     const urls = (await run()).sent.flatMap(([, list]) => list);
     expect(urls).toContain(FREE);
-    for (const url of [PAID, EMPTY, `${SITE}/free`, `${SITE}/courses/claude-code`]) expect(urls).not.toContain(url);
+    for (const url of [PAID, EMPTY]) expect(urls).not.toContain(url);
   });
 
   it('повторный запуск ничего не шлёт, даже если у урока появилась дата', async () => {
@@ -104,8 +107,8 @@ describe('бесплатные уроки в IndexNow (#2566)', () => {
   });
 
   it('отказ одного сервиса: второй получает уроки, повтор идёт только упавшему', async () => {
-    const first = await run({ reply: (service) => new Response(null, { status: service === 'yandex' ? 500 : 200 }) });
-    expect(first).toEqual({ ok: false, sent: [['yandex', lessons], ['bing', lessons]] });
+    const first = await run({ reply: (service, urls) => new Response(null, { status: service === 'yandex' && urls.includes(FREE) ? 500 : 200 }) });
+    expect(first).toEqual({ ok: false, sent: [['yandex', lessons], ['bing', lessons], ['yandex', others], ['bing', others]] });
     expect(log.join('\n')).toContain('yandex: ошибка, уроки (HTTP 500)');
     expect(await run()).toEqual({ ok: true, sent: [['yandex', lessons]] });
     expect((await run()).sent).toEqual([]);
@@ -116,7 +119,7 @@ describe('бесплатные уроки в IndexNow (#2566)', () => {
     const { [article]: _, ...known } = sentArticles;
     writeFileSync(stateFile, JSON.stringify({ yandex: known, bing: known }));
     const { ok, sent } = await run({
-      reply: (_service, urls) => new Response(null, { status: urls.some((url) => !isArticle(url)) ? 422 : 200 }),
+      reply: (_service, urls) => new Response(null, { status: urls.includes(FREE) ? 422 : 200 }),
     });
     expect(ok).toBe(false);
     expect(sent.slice(0, 2)).toEqual([['yandex', [article]], ['bing', [article]]]);
