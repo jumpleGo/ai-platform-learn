@@ -33,6 +33,12 @@ export async function SiteFooter() {
                 </Link>
               </li>
             ))}
+            {/* «Для команд» тоже только в подвале: в шапке уже шесть пунктов */}
+            <li>
+              <Link href="/teams" className="text-sm text-brand-cream/80 transition-colors hover:text-brand-sky">
+                Для команд
+              </Link>
+            </li>
             {/* Блог намеренно живёт только здесь: в шапку его не выносим */}
             <li>
               <Link href="/blog" className="text-sm text-brand-cream/80 transition-colors hover:text-brand-sky">
