@@ -374,7 +374,6 @@ export async function createShow({ canvas, title, calm, onReady, onLose }: ShowO
       const attached = n < tied, bar = bars[n], tip = hand.tips[n];
       const lag = state.sway * (attached ? 1 : 0);
       p.root.position.copy(homes[n]);
-      p.root.position.x += attached ? state.handX * 0.35 * p.life : 0;
       p.root.position.y = 0;
       p.update({ time: clock, dt, attached, bow: state.bow * p.life, sway: lag });
 

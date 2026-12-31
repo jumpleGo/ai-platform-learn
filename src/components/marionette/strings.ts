@@ -73,9 +73,7 @@ export function createStrings(count: number): Strings {
         const t = i / (POINTS - 1);
         if (!s.loose || s.tied > 0) {
           line.lerpVectors(a, b, t);
-          const wave = Math.sin(Math.PI * t);
-          line.x += wave * Math.sin(time * 27 + index) * 0.012 * pull;
-          line.y -= wave * 0.07 * (1 - pull);
+          line.y -= Math.sin(Math.PI * t) * 0.05 * (1 - pull);
           if (s.loose) s.p[i].lerp(line, k); else s.p[i].copy(line);
         }
       }
