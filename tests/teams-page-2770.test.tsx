@@ -123,6 +123,13 @@ describe('доступ гостя к «Для команд» #2770', () => {
     expect(res.headers.get('x-middleware-next')).toBe('1');
   });
 
+  // Правило по началу адреса (startsWith) открыло бы и всё, что начинается так же
+  it.each(['/teamsabc', '/teams-test', '/teams/abc'])('соседний адрес %s не стал публичным', (path) => {
+    const res = visit(path);
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe('https://gelato.education/login');
+  });
+
   it.each(['/team', '/admin'])('закрытый адрес %s по-прежнему ведёт на вход', (path) => {
     const res = visit(path);
     expect(res.status).toBe(307);
