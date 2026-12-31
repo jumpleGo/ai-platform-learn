@@ -58,7 +58,7 @@ function freeAnswer(html: string) {
 
 function homeworkAnswer(html: string) {
   const details = [...html.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/g)]
-    .find((match) => match[1].includes('Как вы помогаете во время учёбы?'));
+    .find((match) => match[1].replace(/\u00a0/g, ' ').includes('Как вы помогаете во время учёбы?'));
   expect(details).toBeDefined();
   return visibleText(details![1].split('</summary>')[1]);
 }

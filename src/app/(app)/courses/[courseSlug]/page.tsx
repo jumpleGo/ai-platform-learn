@@ -562,7 +562,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
                 key={fact.label}
                 className={`flex items-center gap-4 sm:block sm:px-6 ${idx > 0 ? 'border-t-2 border-brand-navy/10 pt-5 sm:border-l-2 sm:border-t-0 sm:pt-0' : ''}`}
               >
-                <dt className="min-w-fit font-marker text-4xl leading-none text-brand-navy sm:text-6xl">{fact.value}</dt>
+                <dt className="min-w-fit font-marker text-3xl leading-none text-brand-navy sm:text-6xl">{fact.value}</dt>
                 <dd className="max-w-xs text-base font-bold leading-snug text-brand-charcoal text-pretty sm:mt-2 sm:text-lg">
                   {fact.label}
                 </dd>
@@ -1075,7 +1075,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
         <DoodleWord
           text="дальше просто"
           color="oklch(0.2705 0.0677 258.4)"
-          className={`z-10 -top-4 text-lg -rotate-6 sm:-top-5 sm:text-xl ${isVibe ? 'left-5 sm:left-9 md:left-1/2 md:-translate-x-1/2' : 'left-5 sm:left-9'}`}
+          className={`z-10 ${showTariffs ? '-top-8' : '-top-4'} text-lg -rotate-6 sm:-top-5 sm:text-xl ${isVibe ? 'left-5 sm:left-9 md:left-1/2 md:-translate-x-1/2' : 'left-5 sm:left-9'}`}
         />
         {showTariffs && (
           <>
@@ -1358,7 +1358,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
             {isAgents ? faqItems.map((item) => (
               <details key={item.question} className="group rounded-3xl border-2 border-brand-navy/15 bg-card p-5 shadow-[0_4px_0_0_rgba(16,38,71,0.06)] transition-all hover:border-brand-navy open:shadow-[0_6px_0_0_rgba(16,38,71,0.1)] sm:p-7">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-heading text-xl font-black text-brand-navy select-none sm:text-2xl">
-                  <span>{item.question}</span>
+                  <span>{nbsp(item.question)}</span>
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-brand-navy/10 bg-brand-navy/5 text-brand-navy transition-transform duration-200 group-open:rotate-180">
                     <ChevronDown className="size-5" />
                   </span>
@@ -1370,7 +1370,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
             )) : <>
             <details className="group rounded-3xl border-2 border-brand-navy/15 bg-card p-5 sm:p-6 shadow-[0_4px_0_0_rgba(16,38,71,0.06)] transition-all hover:border-brand-navy open:shadow-[0_6px_0_0_rgba(16,38,71,0.1)]">
               <summary className="flex cursor-pointer items-center justify-between gap-4 font-heading text-lg sm:text-xl font-black text-brand-navy list-none select-none">
-                <span>Как и когда открывается доступ к материалам?</span>
+                <span>{nbsp('Как и когда открывается доступ к материалам?')}</span>
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-navy/5 border border-brand-navy/10 text-brand-navy transition-transform duration-200 group-open:rotate-180">
                   <ChevronDown className="size-4" />
                 </span>
@@ -1382,7 +1382,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
 
             <details className="group rounded-3xl border-2 border-brand-navy/15 bg-card p-5 sm:p-6 shadow-[0_4px_0_0_rgba(16,38,71,0.06)] transition-all hover:border-brand-navy open:shadow-[0_6px_0_0_rgba(16,38,71,0.1)]">
               <summary className="flex cursor-pointer items-center justify-between gap-4 font-heading text-lg sm:text-xl font-black text-brand-navy list-none select-none">
-                <span>Сколько времени занимает обучение?</span>
+                <span>{nbsp('Сколько времени занимает обучение?')}</span>
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-navy/5 border border-brand-navy/10 text-brand-navy transition-transform duration-200 group-open:rotate-180">
                   <ChevronDown className="size-4" />
                 </span>
@@ -1394,7 +1394,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
 
             <details className="group rounded-3xl border-2 border-brand-navy/15 bg-card p-5 sm:p-6 shadow-[0_4px_0_0_rgba(16,38,71,0.06)] transition-all hover:border-brand-navy open:shadow-[0_6px_0_0_rgba(16,38,71,0.1)]">
               <summary className="flex cursor-pointer items-center justify-between gap-4 font-heading text-lg sm:text-xl font-black text-brand-navy list-none select-none">
-                <span>Курс привязан к Claude Code?</span>
+                <span>{nbsp('Курс привязан к Claude Code?')}</span>
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-navy/5 border border-brand-navy/10 text-brand-navy transition-transform duration-200 group-open:rotate-180">
                   <ChevronDown className="size-4" />
                 </span>
@@ -1408,7 +1408,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
 
             <details className="group rounded-3xl border-2 border-brand-navy/15 bg-card p-5 sm:p-6 shadow-[0_4px_0_0_rgba(16,38,71,0.06)] transition-all hover:border-brand-navy open:shadow-[0_6px_0_0_rgba(16,38,71,0.1)]">
               <summary className="flex cursor-pointer items-center justify-between gap-4 font-heading text-lg sm:text-xl font-black text-brand-navy list-none select-none">
-                <span>Как вы помогаете во время учёбы?</span>
+                <span>{nbsp('Как вы помогаете во время учёбы?')}</span>
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-navy/5 border border-brand-navy/10 text-brand-navy transition-transform duration-200 group-open:rotate-180">
                   <ChevronDown className="size-4" />
                 </span>
@@ -1430,7 +1430,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
 
             <details className="group rounded-3xl border-2 border-brand-navy/15 bg-card p-5 sm:p-6 shadow-[0_4px_0_0_rgba(16,38,71,0.06)] transition-all hover:border-brand-navy open:shadow-[0_6px_0_0_rgba(16,38,71,0.1)]">
               <summary className="flex cursor-pointer items-center justify-between gap-4 font-heading text-lg sm:text-xl font-black text-brand-navy list-none select-none">
-                <span>Не сожгу ли я все лимиты и токены?</span>
+                <span>{nbsp('Не сожгу ли я все лимиты и токены?')}</span>
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-navy/5 border border-brand-navy/10 text-brand-navy transition-transform duration-200 group-open:rotate-180">
                   <ChevronDown className="size-4" />
                 </span>
@@ -1442,7 +1442,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
 
             <details className="group rounded-3xl border-2 border-brand-navy/15 bg-card p-5 sm:p-6 shadow-[0_4px_0_0_rgba(16,38,71,0.06)] transition-all hover:border-brand-navy open:shadow-[0_6px_0_0_rgba(16,38,71,0.1)]">
               <summary className="flex cursor-pointer items-center justify-between gap-4 font-heading text-lg sm:text-xl font-black text-brand-navy list-none select-none">
-                <span>Что если модели сменятся и всё устареет?</span>
+                <span>{nbsp('Что если модели сменятся и всё устареет?')}</span>
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-navy/5 border border-brand-navy/10 text-brand-navy transition-transform duration-200 group-open:rotate-180">
                   <ChevronDown className="size-4" />
                 </span>
@@ -1454,7 +1454,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
 
             <details className="group rounded-3xl border-2 border-brand-navy/15 bg-card p-5 sm:p-6 shadow-[0_4px_0_0_rgba(16,38,71,0.06)] transition-all hover:border-brand-navy open:shadow-[0_6px_0_0_rgba(16,38,71,0.1)]">
               <summary className="flex cursor-pointer items-center justify-between gap-4 font-heading text-lg sm:text-xl font-black text-brand-navy list-none select-none">
-                <span>Не получится ли нечитаемый мусор и спагетти-код?</span>
+                <span>{nbsp('Не получится ли нечитаемый мусор и спагетти-код?')}</span>
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-navy/5 border border-brand-navy/10 text-brand-navy transition-transform duration-200 group-open:rotate-180">
                   <ChevronDown className="size-4" />
                 </span>

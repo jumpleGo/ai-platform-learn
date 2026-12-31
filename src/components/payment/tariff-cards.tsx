@@ -79,7 +79,7 @@ export function TariffCards({
                 <div className={isHero ? 'pt-3' : ''}>
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-brand-navy/10 pb-4">
                     <h3 className="font-heading text-2xl font-black leading-tight text-brand-navy sm:text-3xl">
-                      {t.title}
+                      {nbsp(t.title)}
                     </h3>
                     {isHero ? (
                       <span className="rounded-md border border-brand-forest/25 bg-brand-forest/15 px-2.5 py-1 font-mono text-xs font-black uppercase tracking-wider text-brand-forest sm:text-sm">
@@ -102,19 +102,19 @@ export function TariffCards({
                       </span>
                     )}
                   </div>
-                  <p className="mt-2 text-lg font-medium leading-relaxed text-brand-charcoal/75 text-pretty">{t.description}</p>
+                  <p className="mt-2 text-lg font-medium leading-relaxed text-brand-charcoal/75 text-pretty">{nbsp(t.description)}</p>
 
                   <ul className="mt-5 space-y-3 text-lg font-medium leading-snug text-brand-charcoal/90 sm:text-xl">
                     {t.features.map((f) => (
                       <li key={f} className="flex items-start gap-2.5">
                         <Check className="mt-1 size-5 shrink-0 text-brand-forest" aria-hidden />
-                        <span>{f}</span>
+                        <span>{nbsp(f)}</span>
                       </li>
                     ))}
                     {t.excludedFeatures?.map((f) => (
                       <li key={f} className="flex items-start gap-2.5 text-brand-charcoal/60">
                         <X className="mt-1 size-5 shrink-0 text-brand-red/70" aria-hidden />
-                        <span>{f}</span>
+                        <span>{nbsp(f)}</span>
                       </li>
                     ))}
                   </ul>
@@ -124,9 +124,9 @@ export function TariffCards({
                       <p className="flex items-start gap-2 text-base leading-relaxed text-brand-navy sm:text-lg">
                         <Gift className="mt-1 size-5 shrink-0 text-brand-red" aria-hidden />
                         <span>
-                          <span className="font-extrabold">{t.specialOffer.title}.</span>{' '}
+                          <span className="font-extrabold">{nbsp(t.specialOffer.title)}.</span>{' '}
                           {t.specialOffer.note && (
-                            <span className="font-medium text-brand-navy/80">{t.specialOffer.note}</span>
+                            <span className="font-medium text-brand-navy/80">{nbsp(t.specialOffer.note)}</span>
                           )}
                         </span>
                       </p>
