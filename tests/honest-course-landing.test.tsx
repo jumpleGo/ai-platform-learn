@@ -11,6 +11,11 @@ const { catalog, session, streak } = vi.hoisted(() => ({
   streak: vi.fn(),
 }));
 vi.mock('@/lib/db/courses', () => ({ getPublishedCoursesWithLessons: catalog }));
+// Настоящие данные лендинга: шпион только показывает, какой счёт уроков передала страница
+vi.mock('@/lib/course-landings', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/lib/course-landings')>();
+  return { ...original, getCourseLanding: vi.fn(original.getCourseLanding) };
+});
 vi.mock('@/lib/session', () => ({ getSession: session }));
 vi.mock('@/lib/db/subscriptions', () => ({ getSubscription: vi.fn().mockResolvedValue(null) }));
 vi.mock('@/lib/db/progress', () => ({
@@ -116,7 +121,7 @@ describe('study streak on the course page', () => {
       session.mockResolvedValueOnce(student);
       streak.mockRejectedValueOnce(error);
       const { text } = await render();
-      expect(text).toContain('Опубликовано уроков: 7.');
+      expect(text).toContain('Как и когда открывается доступ к материалам?');
       expect(text).not.toContain('Вы учитесь');
       expect(errorLog).toHaveBeenCalledWith('Failed to read study activity:', error);
     } finally {
@@ -125,16 +130,25 @@ describe('study streak on the course page', () => {
   });
 });
 
+// daadd29 убрал число уроков из текста страницы. Счёт по каталогу остался в данных, которые она собирает
+async function promise(course: CourseWithLessons) {
+  vi.mocked(getCourseLanding).mockClear();
+  await render(course);
+  const built = vi.mocked(getCourseLanding).mock.results.map(({ value }) => value);
+  expect(built).toHaveLength(1);
+  return normalize(built[0].format[0].note);
+}
+
 describe('honest published lesson count', () => {
   it.each(['vibecoding', 'it-vibecoding'])('%s counts seven published lessons, excluding drafts and tests', async (slug) => {
-    const { html, text } = await render(fixture(slug));
-    expect(text).toContain('Опубликовано уроков: 7. Новые выходят.');
-    expect(text).not.toMatch(/17\s+урок/u);
-    expect(html).toMatch(/<dt\b[^>]*>7<\/dt>/u);
+    expect(await promise(fixture(slug))).toContain('Опубликовано уроков: 7. Новые выходят.');
+    const { text } = await render(fixture(slug));
+    expect(text).not.toMatch(/17\s+урок|Опубликовано уроков/u);
+    expect(text).toContain('В начале потока все участники добавляются в общий чат, а уроки открываются на платформе.');
   });
 
   it('updates the promise when another lesson is published', async () => {
-    const { text } = await render(fixture('vibecoding', 8));
+    const text = await promise(fixture('vibecoding', 8));
     expect(text).toContain('Опубликовано уроков: 8. Новые выходят.');
     expect(text).not.toContain('Опубликовано уроков: 7.');
   });
@@ -142,18 +156,20 @@ describe('honest published lesson count', () => {
   it.each([false, true])('does not count unavailable lessons (test course: %s)', async (isTest) => {
     const course = fixture('vibecoding', isTest ? 7 : 0);
     course.isTest = isTest;
-    expect((await render(course)).text).toContain('Опубликовано уроков: 0. Новые выходят.');
+    expect(await promise(course)).toContain('Опубликовано уроков: 0. Новые выходят.');
   });
 
   it('preserves the catalog convention for legacy published lessons', async () => {
     const course = fixture();
     delete (course.lessons[0] as { published?: boolean }).published;
-    expect((await render(course)).text).toContain('Опубликовано уроков: 7. Новые выходят.');
+    expect(await promise(course)).toContain('Опубликовано уроков: 7. Новые выходят.');
   });
 
-  it.each([7, 8])('uses the supplied count in editorial facts, format and inclusions (%s)', (count) => {
+  it.each([7, 8])('uses the supplied count in format and inclusions, never in facts (%s)', (count) => {
     const landing = getCourseLanding('vibecoding', count)!;
-    expect(landing.facts.some((fact) => fact.value === String(count))).toBe(true);
+    // Факты первого экрана число уроков больше не называют и от него не зависят
+    expect(landing.facts).toEqual(getCourseLanding('vibecoding', count + 1)!.facts);
+    expect(JSON.stringify(landing.facts)).not.toMatch(/урок/u);
     expect(normalize(landing.format[0].note)).toContain(`Опубликовано уроков: ${count}.`);
     expect(normalize(landing.price.includes.join(' '))).toContain(`Опубликовано уроков: ${count}.`);
     expect(JSON.stringify(landing)).not.toMatch(/17(?:\s|\\u00a0)*урок/u);
@@ -196,7 +212,7 @@ describe('course-specific FAQ and structured data', () => {
     const faqs = nodes.filter((node) => node['@type'] === 'FAQPage');
     expect(faqs).toHaveLength(slug === 'claude-code-agents' ? 1 : 0);
     for (const faq of faqs) {
-      expect(faq.mainEntity).toHaveLength(12);
+      expect(faq.mainEntity).toHaveLength(8);
       for (const item of faq.mainEntity) {
         expect(item['@type']).toBe('Question');
         expect(item.acceptedAnswer['@type']).toBe('Answer');

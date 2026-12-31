@@ -118,13 +118,14 @@ describe('прямая воронка на страницах курсов #2337
   });
 
   it.each([
-    ['/courses/vibecoding', ['/courses/claude-code/lessons/4?from=vibe_landing', '/courses/vibecoding/lessons/1']],
-    ['/courses/claude-code-agents', ['/courses/claude-code-agents/lessons/1?from=course_landing', '/courses/claude-code-agents/lessons/1', '/reviews', 'https://www.linkedin.com/in/rrotatew']],
-    ['/courses/ai-cartoons', ['https://github.com/bubli-mubli/swarm-search', 'https://github.com/bubli-mubli/llm-council', 'https://www.linkedin.com/in/rrotatew']],
-  ])('%s: полезные ссылки остались после тарифов', async (path, expected) => {
+    // daadd29 убрал блок «Познакомьтесь со мной до покупки»: осталась личка, возврат к тарифам и вопросы
+    ['/courses/vibecoding', ['https://t.me/rrotatew', '#pricing', '/faq']],
+    ['/courses/claude-code-agents', ['https://t.me/rrotatew', '#pricing', '#pricing', '/faq']],
+    ['/courses/ai-cartoons', ['https://t.me/rrotatew', '/faq']],
+  ])('%s: после тарифов только личка, тарифы и вопросы', async (path, expected) => {
     const html = await render(path, PAGES.find(([key]) => key === path)![1]);
     const after = html.slice(html.indexOf('id="pricing"'));
-    expect(hrefs(after)).toEqual(expect.arrayContaining(expected));
+    expect(hrefs(after)).toEqual(expected);
   });
 
   it('ученик видит прежние переходы к урокам', async () => {
@@ -132,9 +133,7 @@ describe('прямая воронка на страницах курсов #2337
     const html = await render('/courses/claude-code-agents', course('claude-code-agents'));
     expect(html).not.toContain('id="after-pricing"');
     expect(hrefs(beforeTariffs(html))).toEqual([
-      '/courses/claude-code-agents/lessons/1', 'https://t.me/rrotatew', '/courses/claude-code-agents/lessons/1',
-      '/courses/claude-code-agents/lessons/1?from=course_landing',
-      'https://t.me/rrotatew', 'https://www.linkedin.com/in/rrotatew', '/reviews',
+      '/courses/claude-code-agents/lessons/1', 'https://t.me/rrotatew', '/reviews',
     ]);
   });
 });

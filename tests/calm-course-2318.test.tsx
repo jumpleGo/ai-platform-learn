@@ -55,14 +55,21 @@ async function renderPage(slug: string) {
 
 describe('спокойная страница курса #2318', () => {
   // Исходник видит и ветки, которых нет в разметке ниже: плашку спеццены, вид оплатившего
-  it.each([PAGE, PIPELINE])('в файле нет цветных плашек и полосок: %s', (file) => {
-    expect(loud(readFileSync(file, 'utf8'))).toEqual([]);
+  // daadd29: жёлтым выделены только две плашки подарка, коричневая рамка — у баннера без карточек тарифов
+  it.each<[string, string[]]>([
+    [PAGE, ['bg-brand-yellow', 'bg-brand-yellow', 'border-[#']],
+    [PIPELINE, []],
+  ])('в файле нет других цветных плашек и полосок: %s', (file, allowed) => {
+    expect(loud(readFileSync(file, 'utf8'))).toEqual(allowed);
   });
 
   it.each(['vibecoding', 'claude-code-agents', 'it-vibecoding'])('страница %s в одной гамме', async (slug) => {
     const html = await renderPage(slug);
     expect(html).toContain('bg-card');
-    expect(loud(html)).toEqual([]);
+    // Единственное яркое место — карточка «Claude Code в подарок» у новичков
+    const gift = /<div class="[^"]*\bbg-brand-yellow\b[^"]*"><div[^>]*>в подарок!<\/div>/g;
+    expect(html.match(gift) ?? []).toHaveLength(slug === 'claude-code-agents' ? 1 : 0);
+    expect(loud(html.replace(gift, ''))).toEqual([]);
 
     // Номера и надписи одного цвета: ни порядковый номер, ни название карточки его не меняют
     const markers = html.match(/<[^>]*\bfont-marker\b[^>]*>/g) ?? [];
