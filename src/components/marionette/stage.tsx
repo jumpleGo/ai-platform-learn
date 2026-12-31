@@ -33,5 +33,14 @@ export function MarionetteStage() {
     return () => { abort.abort(); dispose(); delete document.documentElement.dataset.marionette; };
   }, []);
 
+  useEffect(() => {
+    // затемнение под текстом первого экрана исчезает за первую пятую часть прокрутки
+    const root = document.documentElement;
+    const dim = () => root.style.setProperty('--mr-dim', Math.max(0, 1 - window.scrollY / (window.innerHeight * 0.2)).toFixed(3));
+    dim();
+    window.addEventListener('scroll', dim, { passive: true });
+    return () => { window.removeEventListener('scroll', dim); root.style.removeProperty('--mr-dim'); };
+  }, []);
+
   return <canvas ref={canvas} aria-hidden className={`mr-canvas ${ready ? 'is-ready' : ''}`} />;
 }
