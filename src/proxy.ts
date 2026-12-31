@@ -25,6 +25,8 @@ import {
 const PUBLIC = [
   '/login', '/register', '/r/', '/api/',
   '/courses', '/waitlist', '/free', '/guide', '/faq', '/legal', '/payment', '/blog', '/reviews', '/student',
+  // кукольный театр: тематический лендинг инженерного вайбкодинга и его модели
+  '/kuklovod', '/marionette/',
   // карта сайта, robots и llms.txt должны отдаваться роботам без сессии
   '/sitemap.xml', '/robots.txt', '/llms.txt',
   // файл подтверждения прав в Яндекс.Вебмастере: лежит в public/, робот ходит без сессии

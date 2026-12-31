@@ -1,0 +1,155 @@
+/* Страница /kuklovod: кукольный театр. Свой мир, поэтому и токены свои — наружу они не выходят. */
+.mr {
+  --mr-night: #070a24;
+  --mr-cream: #fff0d2;
+  --mr-curtain: #c10f2c;
+  --mr-gold: #ffbf1f;
+  --mr-ink: #1a0b1c;
+  --mr-edge: clamp(1rem, 4vw, 4rem);
+  position: relative;
+  isolation: isolate;
+  color: var(--mr-cream);
+  background: var(--mr-night);
+  overflow-x: clip;
+}
+html:has(.mr) { background: #070a24; scrollbar-color: #c10f2c #070a24; }
+.mr ::selection { background: var(--mr-gold); color: var(--mr-ink); }
+.mr h1, .mr h2, .mr-price { font-family: var(--font-playbill), sans-serif; font-weight: 400; text-wrap: balance; }
+.mr p, .mr li, .mr dd { text-wrap: pretty; }
+.mr a:focus-visible, .mr button:focus-visible { outline: 3px solid var(--mr-gold); outline-offset: 4px; }
+
+/* до готовности сцены виден закрытый занавес */
+.mr::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -2;
+  background:
+    radial-gradient(90% 70% at 50% 40%, transparent, #12020c 95%),
+    repeating-linear-gradient(90deg, #5e0718 0, #c10f2c 2.2vw, #8b0a20 3.4vw, #5e0718 5vw);
+}
+html[data-marionette='poster'] .mr::before { background: linear-gradient(#070a2430, #070a2430), url(/marionette/poster.webp) 50% 100% / cover; }
+@media (max-aspect-ratio: 85/100) { html[data-marionette='poster'] .mr::before { background-image: linear-gradient(#070a2430, #070a2430), url(/marionette/poster-narrow.webp); } }
+.mr-canvas { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100lvh; opacity: 0; transition: opacity 700ms ease; }
+.mr-canvas.is-ready { opacity: 1; }
+
+.mr-header {
+  position: absolute; inset: 0 0 auto; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem var(--mr-edge);
+}
+.mr-header nav { display: flex; gap: clamp(1rem, 2.4vw, 2.25rem); }
+.mr-header nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-shadow: 0 1px 8px #000a; }
+.mr-header nav a:hover { color: var(--mr-gold); }
+@media (max-width: 480px) { .mr-wide { display: none !important; } }
+
+.mr-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 56px; padding: 0 1.75rem; border-radius: 4px;
+  background: var(--mr-gold); color: var(--mr-ink);
+  font-size: 1.125rem; font-weight: 800; white-space: nowrap;
+  box-shadow: 0 5px 0 #a34d00, 0 16px 34px #0007;
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.mr-button:hover { background: #ffd35c; transform: translateY(-2px); box-shadow: 0 7px 0 #a34d00, 0 20px 38px #0008; }
+.mr-button:active { transform: translateY(4px); box-shadow: 0 1px 0 #a34d00, 0 6px 14px #0007; }
+
+.mr-hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 100svh; min-height: 340px; }
+.mr-hero h1 { position: absolute; inset: 38% var(--mr-edge) auto; text-align: center; font-size: clamp(2.2rem, 6.6vw, 6rem); line-height: 1.06; transition: opacity 400ms ease; }
+.mr-hero h1 span { display: block; }
+/* готовая сцена рисует заголовок сама, между рукой и куклами */
+html[data-marionette='ready'] .mr-hero h1 { opacity: 0; }
+.mr-hero-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem 3rem;
+  padding: 5rem var(--mr-edge) 1.75rem;
+  background: linear-gradient(transparent, #070a24d9 55%);
+}
+.mr-hero-foot p { max-width: 58ch; font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.5; font-weight: 500; }
+
+.mr-cut { min-height: 210svh; display: flex; align-items: center; }
+.mr-cut-in { width: min(76rem, 100%); margin: 0 auto; padding: 0 var(--mr-edge) 34svh; }
+.mr h2 { font-size: clamp(2rem, 4.3vw, 4rem); line-height: 1.08; }
+.mr-cut-in { position: relative; }
+.mr-cut-in::before { content: ''; position: absolute; inset: -6rem -8rem 24svh; z-index: -1; background: radial-gradient(closest-side, #070a24d9 55%, transparent); }
+.mr-cut h2 { max-width: 15ch; text-shadow: 0 4px 30px #000; }
+.mr-cut ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 1.75rem 2.5rem; margin-top: 2.5rem; }
+.mr-cut li { padding-top: 1rem; border-top: 2px dashed #ff5a5a; font-size: 1.0625rem; line-height: 1.55; text-shadow: 0 1px 12px #000, 0 0 4px #000; }
+.mr strong { font-weight: 800; color: #ffd98a; }
+
+.mr-act { display: flex; align-items: center; min-height: 135svh; padding: 0 var(--mr-edge); }
+.mr-act-right { justify-content: flex-end; }
+.mr-tall { min-height: 170svh; }
+.mr-panel { position: relative; width: min(30rem, 100%); }
+.mr-panel::before { content: ''; position: absolute; inset: -9rem -10rem -9rem -14rem; z-index: -1; background: radial-gradient(closest-side, #070a24e8 35%, #070a2499 65%, transparent); }
+.mr-panel > p:not(.mr-role) { margin-top: 1.5rem; font-size: 1.1875rem; line-height: 1.6; }
+.mr-role { margin-bottom: 1rem; font-size: 1.0625rem; font-weight: 500; }
+.mr-role b { color: var(--mr-gold); font-weight: 800; }
+.mr-threads { display: flex; gap: 0.9rem; margin-top: 2.25rem; }
+.mr-threads li { position: relative; width: 2px; height: 3.25rem; background: #fff0d23d; }
+.mr-threads li::after { content: ''; position: absolute; left: -4px; bottom: -5px; width: 10px; height: 10px; border-radius: 50%; background: #5a5f92; }
+.mr-threads li[data-on] { background: var(--mr-gold); }
+.mr-threads li[data-on]::after { background: var(--mr-gold); box-shadow: 0 0 14px var(--mr-gold); }
+.mr-act:not(.mr-tall) h2 { font-size: clamp(1.9rem, 3.3vw, 3.25rem); }
+.mr-panel-wide { width: min(37rem, 100%); }
+.mr-panel dl { display: grid; gap: 1.5rem; margin-top: 2rem; }
+.mr dt { font-size: 1.1875rem; font-weight: 800; }
+.mr dd { margin-top: 0.35rem; line-height: 1.55; }
+
+.mr-ticket {
+  --hole: 15px;
+  width: min(35rem, 100%); color: var(--mr-ink); background: var(--mr-cream);
+  filter: drop-shadow(0 26px 44px #000a);
+  /* перфорация по краям, как у настоящего билета */
+  mask: radial-gradient(circle var(--hole) at 0 50%, #0000 98%, #000) 0 0 / 51% 42px repeat-y, radial-gradient(circle var(--hole) at 100% 50%, #0000 98%, #000) 100% 0 / 51% 42px repeat-y;
+}
+.mr-ticket-main { padding: clamp(1.75rem, 4vw, 2.75rem) clamp(2.1rem, 5vw, 3.25rem) 1.75rem; }
+.mr-ticket h2 { font-size: clamp(1.9rem, 3.4vw, 2.9rem); color: var(--mr-curtain); }
+.mr-date { margin-top: 0.6rem; font-size: 1.125rem; font-weight: 800; }
+.mr-ticket ul { display: grid; gap: 0.6rem; margin-top: 1.25rem; }
+.mr-ticket li { position: relative; padding-left: 1.35rem; line-height: 1.45; }
+.mr-ticket li::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 9px; height: 9px; border-radius: 50%; background: var(--mr-curtain); }
+.mr-gift { margin-top: 1.25rem; padding: 0.9rem 1.1rem; background: var(--mr-gold); line-height: 1.45; }
+.mr-ticket-stub { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1rem 1.5rem; padding: 1.5rem clamp(2.1rem, 5vw, 3.25rem) 2rem; border-top: 3px dashed #1a0b1c55; }
+.mr-price { font-size: clamp(2rem, 3.4vw, 2.75rem); line-height: 1; white-space: nowrap; }
+.mr-price span { font-family: var(--font-manrope), sans-serif; font-weight: 800; }
+.mr-price s { display: block; margin-top: 0.5rem; font-family: var(--font-manrope), sans-serif; font-size: 1.0625rem; font-weight: 600; opacity: 0.7; }
+.mr-small { grid-column: 1 / -1; font-size: 0.9375rem; line-height: 1.45; }
+
+.mr-final { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3rem; min-height: 130svh; padding: 8rem var(--mr-edge) 5rem; text-align: center; }
+.mr-final dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); gap: 2.25rem 4rem; width: min(68rem, 100%); text-align: left; }
+.mr-final dt { font-size: 1.375rem; color: var(--mr-gold); }
+.mr-final dd { font-size: 1.0625rem; }
+.mr-final .mr-terms { grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: 1.5rem 2rem; padding-top: 2rem; border-top: 2px solid #fff0d24d; }
+.mr-final .mr-terms dt { font-size: 1.0625rem; color: inherit; }
+.mr-final::before { content: ''; position: absolute; left: 0; right: 0; height: 130svh; z-index: -1; background: linear-gradient(transparent, #1c0210b8 22%, #1c0210b8); }
+
+.mr-footer { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; padding: 1.25rem var(--mr-edge); background: #12020c; font-size: 0.9375rem; }
+.mr-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.mr-footer a:hover { color: var(--mr-gold); }
+
+@media (max-aspect-ratio: 85/100) {
+  .mr-hero-foot { flex-direction: column; align-items: stretch; gap: 1rem; padding-top: 4rem; padding-bottom: 1.25rem; }
+  .mr-hero-foot p { font-size: 1rem; }
+  .mr-cut-in { padding-bottom: 46svh; }
+  .mr-act { align-items: flex-end; min-height: 150svh; padding-bottom: 27svh; }
+  .mr-tall { padding-bottom: 12svh; min-height: 190svh; }
+  .mr-panel::before { inset: -5rem -100vw -30svh; background: linear-gradient(transparent, #070a24f0 5.5rem); }
+  .mr-ticket-stub { grid-template-columns: 1fr; }
+}
+@media (max-aspect-ratio: 85/100) and (max-height: 640px) {
+  .mr-hero-foot p { font-size: 0.9375rem; line-height: 1.4; }
+  .mr-act:not(.mr-tall) h2 { font-size: 1.5rem; }
+  .mr-panel > p:not(.mr-role) { margin-top: 0.9rem; font-size: 1rem; line-height: 1.5; }
+  .mr-role { margin-bottom: 0.5rem; }
+  .mr-threads { margin-top: 1.25rem; }
+  .mr-threads li { height: 2rem; }
+}
+/* телефон боком */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .mr-hero-foot { padding-top: 2.5rem; padding-bottom: 0.9rem; }
+  .mr-hero-foot p { font-size: 0.9375rem; line-height: 1.35; }
+  .mr-button { min-height: 46px; font-size: 1rem; }
+  .mr-panel { width: min(24rem, 48%); }
+  .mr-panel > p:not(.mr-role) { margin-top: 0.8rem; font-size: 1rem; line-height: 1.45; }
+  .mr-act:not(.mr-tall) h2 { font-size: 1.6rem; }
+  .mr-threads { display: none; }
+  .mr-tall { min-height: 260svh; }
+}
