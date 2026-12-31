@@ -120,12 +120,16 @@ describe('прямая воронка на страницах курсов #2337
   it.each([
     // daadd29 убрал блок «Познакомьтесь со мной до покупки»: осталась личка, возврат к тарифам и вопросы
     ['/courses/vibecoding', ['https://t.me/rrotatew', '#pricing', '/faq']],
-    ['/courses/claude-code-agents', ['https://t.me/rrotatew', '#pricing', '#pricing', '/faq']],
+    // №2787: ещё одна ссылка на урок 1, слова «Вводный урок»
+    ['/courses/claude-code-agents', ['https://t.me/rrotatew', '#pricing', '/courses/claude-code-agents/lessons/1', '#pricing', '/faq']],
     ['/courses/ai-cartoons', ['https://t.me/rrotatew', '/faq']],
   ])('%s: после тарифов только личка, тарифы и вопросы', async (path, expected) => {
     const html = await render(path, PAGES.find(([key]) => key === path)![1]);
     const after = html.slice(html.indexOf('id="pricing"'));
     expect(hrefs(after)).toEqual(expected);
+    const lessonTexts = [...html.matchAll(/<a\b[^>]*href="[^"]*\/lessons\/[^"]*"[^>]*>([\s\S]*?)<\/a>/g)]
+      .map(([, text]) => text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim());
+    expect(lessonTexts).toEqual(path === '/courses/claude-code-agents' ? ['Вводный урок'] : []);
   });
 
   it('ученик видит прежние переходы к урокам', async () => {

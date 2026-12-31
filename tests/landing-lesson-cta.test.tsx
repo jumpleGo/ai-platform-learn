@@ -57,7 +57,12 @@ it.each([
   const html = await render(slug, [2, 1], variant);
   // daadd29 убрал блок «Познакомьтесь со мной до покупки» вместе с этой ссылкой
   expect(html).not.toContain('Начать с первого урока');
-  expect(html).not.toContain(`href="/courses/${slug}/lessons/1"`);
+  if (slug === 'claude-code-agents' && variant === 'control') {
+    // №2787: на полной странице новичков ровно одна ссылка на урок, слова «Вводный урок»
+    const lessonLinks = [...html.matchAll(/<a\b[^>]*href="([^"]*\/lessons\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)];
+    expect(lessonLinks.map(([, href, text]) => [href, text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()]))
+      .toEqual([['/courses/claude-code-agents/lessons/1', 'Вводный урок']]);
+  } else expect(html).not.toContain(`href="/courses/${slug}/lessons/1"`);
   const programHeading = /<h2\b[^>]*>Программа\s+обучения<\/h2>/u;
   if (slug === 'vibecoding' || variant === 'core') expect(html).not.toMatch(programHeading);
   else expect(html).toMatch(programHeading);
