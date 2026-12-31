@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { CourseWithLessons } from '@/lib/db/courses';
 import SceneHome from '@/app/gelateria/page';
 import ClassicHome from '@/app/(app)/(home)/page';
+import { BeginnerQuestions } from '@/components/beginner-questions';
 import CourseLanding from '@/app/(app)/courses/[courseSlug]/page';
 
 const { catalog } = vi.hoisted(() => ({ catalog: vi.fn() }));
@@ -64,15 +65,24 @@ describe('#214: на обеих главных ответов Q1–Q3 нет', (
   });
 });
 
-describe('GEO: прямые ответы Q1–Q3 на вводном курсе (лендинг сохранён)', () => {
-  it.each(['agents-control', 'core'])('сохраняет ответы в закрытых details после первого экрана (%s)', async (page) => {
+// daadd29 убрал блок ответов с лендинга. Тексты живут в компоненте, их проверяем напрямую
+const answersHtml = (course?: CourseWithLessons) => renderToStaticMarkup(<BeginnerQuestions course={course} />);
+const jsonLd = (html: string) => html.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/)![0];
+
+describe('GEO: прямые ответы Q1–Q3', () => {
+  it.each(['agents-control', 'core'])('на лендинге новичков блока нет ни в тексте, ни в разметке FAQ (%s)', async (page) => {
     const html = await render(page);
-    const content = block(html);
+    expect(html).not.toContain('id="beginner-questions"');
+    // Поисковику не отдаём ответы, которых человек на странице не видит
+    expect(html).not.toMatch(/с чего начать ИИ с нуля|как работают нейросети|пользоваться ChatGPT/iu);
+  });
+
+  it('тексты ответов лежат в закрытых details', () => {
+    const content = block(answersHtml());
     expect(content).not.toMatch(/\bhidden\b/);
     const details = [...content.matchAll(/<details\b([^>]*)>\s*<summary\b[^>]*>(.*?)<\/summary>([\s\S]*?)<\/details>/g)];
-    expect(details).toHaveLength(6);
+    expect(details).toHaveLength(3);
     for (const [, attributes] of details) expect(attributes).not.toMatch(/(?:^|\s)open(?:\s|=|$)/);
-    // У общего вопроса два абзаца: сохраняем проверки исходных ответов Q1–Q3.
     const answers = details.flatMap(([, , question, body]) =>
       [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(([, answer]) => [question, answer]),
     ).filter(([, answer]) => /^(?:Начните с одной небольшой задачи:|Учиться пользоваться ChatGPT можно|Нейросеть учится на множестве примеров:)/u.test(text(answer)));
@@ -94,26 +104,21 @@ describe('GEO: прямые ответы Q1–Q3 на вводном курсе 
     expect(sentences.slice(0, 3).join(' ')).not.toMatch(/курс|Gelato/iu);
     expect(content).toContain('Курс платный');
     expect(text(content)).not.toMatch(/бесплатн\S*\s+курс/iu);
-    expect(html.indexOf('id="beginner-questions"')).toBeGreaterThan(html.indexOf('id="beginner-answers"'));
   });
 
-  it.each(['agents-control'])('ссылка берёт slug и номер опубликованного бесплатного урока из каталога (%s)', async (page) => {
+  it('ссылка берёт slug и номер опубликованного бесплатного урока из каталога', () => {
     const course = fixture('claude-code-agents', 3);
     course.lessons.unshift({ ...course.lessons[0], id: 'draft', number: 1, published: false });
-    // #2337: до тарифов ссылок на урок нет, она стоит в блоке после них
-    const html = await render(page, course);
-    expect(block(html)).not.toContain('href=');
-    const after = html.slice(html.indexOf('id="after-pricing"'));
-    expect(html.indexOf('id="after-pricing"')).toBeGreaterThan(html.indexOf('id="pricing"'));
-    const href = after.match(/href="([^"]+)"[^>]*>\s*Начать с бесплатного урока/)![1];
+    expect(answersHtml()).not.toContain('href=');
+    const href = answersHtml(course).match(/href="([^"]+)"[^>]*>\s*бесплатный вводный урок/)![1];
     const url = new URL(href, 'https://gelato.education');
     expect(url.pathname).toBe(`/courses/${course.slug}/lessons/3`);
     expect(url.searchParams.get('from')).toBe('course_landing');
     expect(course.lessons.some((lesson) => lesson.number === 3 && lesson.published && lesson.access === 'free')).toBe(true);
   });
 
-  it('ответы одинаковы в обоих вариантах agents_landing_blocks', async () => {
-    expect(block(await render('agents-control'))).toBe(block(await render('core')));
+  it('разметка FAQ одинакова в обоих вариантах agents_landing_blocks', async () => {
+    expect(jsonLd(await render('agents-control'))).toBe(jsonLd(await render('core')));
   });
 
   it('не добавляет ответы вводного курса на другие лендинги', async () => {

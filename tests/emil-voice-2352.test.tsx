@@ -72,6 +72,7 @@ const EXCEPTIONS: Record<string, string> = {
   'Skills, команды': 'команды программы',
   'Готовые slash-команды': 'команды программы',
   'повторяющиеся команды': 'команды программы',
+  'обучает языку программирования': 'плагин Gelato Student',
   // Слово «автор» не об Эмиле
   'Автор или специалист': 'посетитель',
   'авторские мультфильмы': 'отзыв ученицы',
@@ -116,8 +117,8 @@ describe('на главной, витрине, в вопросах и беспл
     expect(plain(link[0])).toContain('Gelato Student');
     expect(link.index).toBeGreaterThan(html.indexOf('id="pricing"'));
     const note = plain(html.slice(link.index! + link[0].length)).trim();
-    expect(note).toMatch(/^Это бесплатный набор для ИИ-помощника/);
-    expect(note).toContain('Ставится одной командой');
-    expect(note).toContain('После установки помощник станет наставником');
+    expect(note).toMatch(/^Бесплатный набор для ИИ-помощника/);
+    expect(note).toContain('вы сможете научиться программировать');
+    expect(note).toContain('работает как личный наставник');
   });
 });

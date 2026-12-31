@@ -45,6 +45,14 @@ const OLD_HANDLE_EXCEPTIONS: Record<string, string> = {};
 const SCHOOL_WE =
   /(?<![а-яё])(мы|нас|нам|нами|наш(а|е|и|его|ей|ему|им|их|у|ими|ем)?|научим|покажем|учим|отвечаем|ответим|пришл[её]м|подбер[её]м|обучаем|возвращаем|верн[её]м|проверим|собрали|расскажем|скажем|вед[её]м|объясняем|выставим|выда[её]м|работаем)(?![а-яё])/i;
 
+// Тексты Эмиля из daadd29, где «мы» — он вместе с учеником. Любое другое «мы» тест ловит
+const TOGETHER = [
+  'Научим нейросеть самой генерировать автопроверки',
+  'Научим агентов общаться друг с другом',
+  'научим агента забирать ваши повторяющиеся задачи',
+  'мы дарим его вам на месяц',
+];
+
 const plain = (html: string) =>
   html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;| /g, ' ');
 
@@ -94,7 +102,7 @@ describe('Школа говорит голосом Эмиля (#2326)', () => {
   });
 
   it('меню, описание витрины и тексты курсов не говорят от лица «мы»', () => {
-    const texts = JSON.stringify([
+    let texts = JSON.stringify([
       NAV,
       coursesMetadata.description,
       ['vibecoding', 'claude-code-agents', 'ai-cartoons'].map((slug) => {
@@ -104,6 +112,11 @@ describe('Школа говорит голосом Эмиля (#2326)', () => {
       }),
       buildFallbackLanding({ title: 'Курс', description: '', isTest: true }, []),
     ]);
+    texts = texts.replace(/\u00a0/g, ' ').replaceAll('**', '');
+    for (const phrase of TOGETHER) {
+      expect(texts, phrase).toContain(phrase);
+      texts = texts.replaceAll(phrase, ' ');
+    }
     expect(texts.match(SCHOOL_WE)?.[0]).toBeUndefined();
   });
 });

@@ -41,18 +41,20 @@ async function renderLanding(slug = 'claude-code-agents', variant = 'control', c
   return html;
 }
 
+const plain = (html: string) => html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+
+// daadd29: блок ответов новичкам убран, вопросы собраны в одном блоке ближе к концу страницы
 function answersBlock(html: string) {
-  const block = html.match(/<section\b[^>]*id="beginner-answers"[^>]*>([\s\S]*?)<\/section>/);
-  expect(block, 'Свёрнутые ответы должны находиться сразу после первого экрана').not.toBeNull();
+  const block = [...html.matchAll(/<section\b[^>]*>([\s\S]*?)<\/section>/g)]
+    .find((match) => plain(match[1]).startsWith('Как проходит обучение: вопросы и ответы'));
+  expect(block, 'Свёрнутые ответы должны быть на странице').toBeDefined();
+  expect(block!.index).toBeGreaterThan(html.indexOf('id="pricing"'));
   return block![1];
 }
 
-// #2337: ссылка на бесплатный урок стоит в блоке после тарифов
-function afterPricing(html: string) {
-  const block = html.match(/<section\b[^>]*id="after-pricing"[^>]*>([\s\S]*?)<\/section>/);
-  expect(block, 'Блок после тарифов должен быть на странице').not.toBeNull();
-  expect(block!.index).toBeGreaterThan(html.indexOf('id="pricing"'));
-  return block![1];
+function answers(html: string) {
+  return [...answersBlock(html).matchAll(/<details\b([^>]*)>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)]
+    .map(([, attributes, question, answer]) => ({ attributes, question: plain(question), answer: plain(answer) }));
 }
 
 function faqPages(html: string) {
@@ -71,81 +73,43 @@ describe('Свёрнутые ответы новичкам на лендинге
     }
   });
 
-  it.each(['control', 'core'])('сохраняет 7 ответов по 40–60 слов в 6 закрытых details после первого экрана (%s)', async (variant) => {
+  it.each(['control', 'core'])('показывает 8 ответов в закрытых details после тарифов (%s)', async (variant) => {
     const html = await renderLanding('claude-code-agents', variant);
-    const block = answersBlock(html);
-    expect(html.indexOf('id="beginner-answers"')).toBeGreaterThan(html.indexOf('</section>'));
-    expect(html.slice(html.indexOf('</section>') + '</section>'.length)).toMatch(/^\s*<section[^>]*id="beginner-answers"/);
-    expect(block).not.toMatch(/\bhidden\b/);
-    const details = [...block.matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details>/g)];
-    expect(details).toHaveLength(6);
-    for (const [, attributes] of details) expect(attributes).not.toMatch(/(?:^|\s)open(?:\s|=|$)/);
-    expect([...block.matchAll(/<summary\b/g)]).toHaveLength(6);
-    const paragraphs = details.flatMap(([, , content]) => [...content.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)]);
-    expect(paragraphs).toHaveLength(7);
-    for (const [, paragraph] of paragraphs) {
-      const words = paragraph.replace(/<[^>]*>/g, '').trim().split(/\s+/u).length;
-      expect(words).toBeGreaterThanOrEqual(40);
-      expect(words).toBeLessThanOrEqual(60);
+    expect(html).not.toContain('id="beginner-answers"');
+    expect(answersBlock(html)).not.toMatch(/[\s"]hidden[\s"=>]/);
+    const items = answers(html);
+    expect(items).toHaveLength(8);
+    for (const { attributes, answer } of items) {
+      expect(attributes).not.toMatch(/(?:^|\s)open(?:\s|=|$)/);
+      expect(answer.length).toBeGreaterThan(0);
     }
-    expect(block).toContain('Курс платный');
-    expect(block).not.toMatch(/бесплатн\S* курс/iu);
+    expect(plain(answersBlock(html))).not.toMatch(/бесплатн\S* курс/iu);
   });
 
-  it('ссылка после тарифов ведёт к опубликованному бесплатному уроку текущего курса', async () => {
-    const html = await renderLanding();
-    expect(answersBlock(html)).not.toContain('href=');
-    const links = [...afterPricing(html).matchAll(/href="([^"]+)"[^>]*>\s*Начать с бесплатного урока/g)];
-    for (const [, href] of links) {
-      const url = new URL(href, 'https://gelato.education');
-      const [, slug, number] = url.pathname.match(/^\/courses\/([^/]+)\/lessons\/(\d+)$/)!;
-      const course = (await catalog()).find((item: CourseWithLessons) => item.slug === slug);
-      expect(course, `Курс из ${href} должен существовать`).toBeDefined();
-      expect(course.lessons.find((lesson: { number: number; access: string; published: boolean }) =>
-        lesson.number === Number(number) && lesson.published && lesson.access === 'free')).toBeDefined();
-      expect(url.searchParams.get('from')).toBe('course_landing');
-    }
-    expect(links).toHaveLength(1);
-  });
-
-  it('ссылка после тарифов берёт номер бесплатного урока из данных, даже если это не первый урок', async () => {
+  // daadd29: гостя с лендинга не уводим даже на бесплатный урок, какой бы номер у него ни был
+  it.each([1, 3])('не предлагает гостю уйти на бесплатный урок %s', async (number) => {
     const course = courseFixture('claude-code-agents');
-    course.lessons[0].number = 3;
-    const block = afterPricing(await renderLanding(course.slug, 'control', course));
-    expect(block).toContain('href="/courses/claude-code-agents/lessons/3?from=course_landing"');
-    expect(block).not.toContain('/lessons/1?from=course_landing');
+    course.lessons[0].number = number;
+    const html = await renderLanding(course.slug!, 'control', course);
+    expect(html).not.toContain('id="after-pricing"');
+    expect(html).not.toMatch(/href="[^"]*\/lessons\//);
   });
 
-  it.each(['control', 'core'])('содержит один FAQPage с видимыми ответами и 12 уникальными вопросами (%s)', async (variant) => {
+  it.each(['control', 'core'])('содержит один FAQPage ровно с теми вопросами и ответами, что видны на странице (%s)', async (variant) => {
     const html = await renderLanding('claude-code-agents', variant);
-    const [faq] = faqPages(html);
     expect(faqPages(html)).toHaveLength(1);
-    expect(faq.mainEntity).toHaveLength(12);
-    expect(new Set(faq.mainEntity.map((item: { name: string }) => item.name)).size).toBe(12);
-    const block = answersBlock(html);
-    const headings = [...block.matchAll(/<summary\b[^>]*>(.*?)<\/summary>/g)]
-      .map((match) => match[1])
-      .filter((question) => faq.mainEntity.some((item: { name: string }) => item.name === question));
-    // Четыре исходных вопроса FAQ остаются среди шести объединённых вопросов.
-    expect(headings).toHaveLength(4);
-    for (const question of headings) {
-      const item = faq.mainEntity.find((item: { name: string }) => item.name === question);
-      expect(item).toBeDefined();
-      expect(block).toContain(item.acceptedAnswer.text);
-    }
-    if (process.env.GEO_MEASURE === '1' && variant === 'control') {
-      const words = [...block.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)]
-        .map((match) => match[1].replace(/<[^>]*>/g, '').trim().split(/\s+/u).length);
-      process.stdout.write(`QUESTIONS=${headings.length}\nWORDS=${words.join(',')}\nFAQPAGE_COUNT=${faqPages(html).length}\n`);
-    }
+    const schema = faqPages(html)[0].mainEntity.map((item: { name: string; acceptedAnswer: { text: string } }) => ({
+      question: plain(item.name), answer: plain(item.acceptedAnswer.text),
+    }));
+    expect(schema).toEqual(answers(html).map(({ question, answer }) => ({ question, answer })));
+    expect(new Set(schema.map((item: { question: string }) => item.question)).size).toBe(8);
   });
 
-  it('одинаково рендерит новый блок и FAQ-разметку в обоих вариантах A/B', async () => {
+  it('одинаково рендерит ответы и FAQ-разметку в обоих вариантах A/B', async () => {
     const control = await renderLanding('claude-code-agents', 'control');
     const core = await renderLanding('claude-code-agents', 'core');
     expect(answersBlock(control)).toBe(answersBlock(core));
     expect(faqPages(control)).toEqual(faqPages(core));
-    if (process.env.GEO_MEASURE === '1') process.stdout.write('AB_NEUTRAL=yes\n');
   });
 
   it.each(['vibecoding', 'other-course'])('не добавляет блок или FAQPage другому курсу (%s)', async (slug) => {
