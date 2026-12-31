@@ -8,7 +8,10 @@ vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db/reels', () => ({ listPublishedReels: async () => [] }));
 
 const SITE = 'https://gelato.education';
+// #2821: у урока 1 доступ free, но видео ещё нет, поэтому в llms.txt его не обещаем
 const VIBECODING_FREE = [1, 3, 4, 5, 6, 7];
+const VIBECODING_WITHOUT_VIDEO = 1;
+const VIBECODING_LISTED = [3, 4, 5, 6, 7];
 const FREE_LINK_RE = /\]\((https:\/\/gelato\.education\/(?:courses\/[a-z0-9-]+\/lessons\/\d+|free\/[a-z0-9-]+))\)/g;
 const VIBECODING_LINK_RE = /^https:\/\/gelato\.education\/courses\/vibecoding\/lessons\/\d+$/;
 
@@ -24,6 +27,8 @@ function makeLesson(courseId: string, number: number, access: 'free' | 'paid', t
     coverCaption: null,
     durationSec: 60,
     views: 0,
+    videoEmbedUrl: courseId === 'vibecoding' && number === VIBECODING_WITHOUT_VIDEO
+      ? '' : 'https://www.youtube.com/embed/testVideo01',
   };
 }
 
@@ -63,9 +68,9 @@ function expectClosingThreshold(text: string): void {
   const uniqueLinks = new Set(links);
   const vibecodingLinks = links.filter((url) => VIBECODING_LINK_RE.test(url));
 
-  expect(vibecodingLinks, 'ссылки на бесплатные уроки vibecoding').toHaveLength(6);
+  expect(vibecodingLinks, 'ссылки на бесплатные уроки vibecoding').toHaveLength(5);
   expect(vibecodingLinks.map((url) => Number(url.split('/').pop())).sort((a, b) => a - b))
-    .toEqual(VIBECODING_FREE);
+    .toEqual(VIBECODING_LISTED);
   expect(links, 'дубли ссылок на бесплатные уроки').toHaveLength(uniqueLinks.size);
 
   const previousLinks = links.filter((url) => !VIBECODING_LINK_RE.test(url));
@@ -84,7 +89,7 @@ function expectClosingThreshold(text: string): void {
   for (const url of expectedPrevious) {
     expect(links.filter((link) => link === url), url).toHaveLength(1);
   }
-  expect(links).toHaveLength(21);
+  expect(links).toHaveLength(20);
 }
 
 beforeEach(() => {
@@ -93,21 +98,22 @@ beforeEach(() => {
 });
 
 describe('llms.txt: бесплатные уроки vibecoding #1830', () => {
-  it('добавляет 6 опубликованных уроков vibecoding без дублей и сохраняет прежние 15 ссылок', async () => {
+  it('добавляет 5 опубликованных уроков vibecoding без дублей и сохраняет прежние 15 ссылок', async () => {
     const response = await llms();
     const text = await response.text();
     expect(response.status).toBe(200);
     expectClosingThreshold(text);
+    expect(text).not.toContain(`${SITE}/courses/vibecoding/lessons/1)`);
     expect(text).not.toContain(`${SITE}/courses/vibecoding/lessons/2`);
     expect(text).not.toContain(`${SITE}/courses/vibecoding/lessons/8`);
     expect(text).not.toContain(`${SITE}/courses/claude-code-agents/lessons/2`);
     expect(text).not.toContain(`${SITE}/courses/ai-cartoons/lessons/1`);
   });
 
-  it('порог закрытия падает, если у vibecoding только 5 бесплатных уроков', async () => {
+  it('порог закрытия падает, если у vibecoding только 4 бесплатных урока с видео', async () => {
     vi.mocked(getPublishedCoursesWithLessons).mockResolvedValue(makeCatalog([1, 3, 4, 5, 6]));
     const text = await (await llms()).text();
-    expect(extractFreeLessonLinks(text).filter((url) => VIBECODING_LINK_RE.test(url))).toHaveLength(5);
-    expect(() => expectClosingThreshold(text), 'порог с 6 ссылками должен падать').toThrow(/6/);
+    expect(extractFreeLessonLinks(text).filter((url) => VIBECODING_LINK_RE.test(url))).toHaveLength(4);
+    expect(() => expectClosingThreshold(text), 'порог с 5 ссылками должен падать').toThrow(/5/);
   });
 });
