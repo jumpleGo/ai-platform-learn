@@ -1,5 +1,6 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { NextRequest } from 'next/server';
 import { renderToStaticMarkup } from 'react-dom/server';
 import HomePage from '@/app/(app)/(home)/page';
 import TeamsPage, { metadata } from '@/app/(app)/teams/page';
@@ -9,6 +10,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { TeamsCallButton } from '@/components/teams-call-button';
 import { FITSTARS_CASE } from '@/lib/fitstars-case';
 import { TELEGRAM_DM } from '@/lib/site';
+import { proxy } from '@/proxy';
 
 const { track, caseData } = vi.hoisted(() => ({
   track: vi.fn(),
@@ -44,12 +46,13 @@ describe('страница «Для команд» #2770', () => {
     expect(text).toContain('Обучение сотрудников');
     expect(text).toContain('Объём обучения обговариваем');
 
-    const [setup, support] = text.split('Два варианта на выбор')[1].split('Настройка + поддержка');
-    expect(setup).toContain('Настройка под команду Разовая плата');
+    const [setup, support] = text.split('Два варианта на выбор')[1].split('Настройка и поддержка');
+    expect(setup).toContain('Настройка под команду Разовая работа');
     expect(setup).toContain('Готового набора для всех нет');
     expect(setup).toContain('силами своих разработчиков');
     expect(setup).not.toContain('каждый месяц');
-    expect(support).toContain('плата каждый месяц');
+    expect(support).toContain('Разовая работа, а потом помощь каждый месяц');
+    expect(support).toContain('слежу за агентами');
     expect(support).toContain('чиню, когда ломаются');
     expect(support).toContain('когда выходят новые модели');
     expect(support).toContain('не хотят заниматься этим сами');
@@ -57,7 +60,7 @@ describe('страница «Для команд» #2770', () => {
 
   it('вместо цен — индивидуальные условия, без сумм, сроков и процентов', () => {
     expect(text).toContain('Всё обсуждается индивидуально, под каждую команду');
-    expect(`${text} ${metadata.title} ${metadata.description}`).not.toMatch(/\d|₽|%|руб|тысяч|гарант/i);
+    expect(`${text} ${metadata.title} ${metadata.description}`).not.toMatch(/\d|₽|%|руб|тысяч|гарант|\sот\s/i);
   });
 
   it('обе кнопки созвона ведут в личку Эмиля', () => {
@@ -107,5 +110,22 @@ describe('главная: блок для команд и место под FitS
     expect(FITSTARS_CASE.before).toHaveLength(1);
     const text = plain(await home());
     expect(text).toMatch(/FitStars: что было → что стало.*Что было.*Тестовое «было».*Что стало.*Тестовое «стало»/);
+  });
+});
+
+describe('доступ гостя к «Для команд» #2770', () => {
+  const visit = (path: string) => proxy(new NextRequest(`https://gelato.education${path}`));
+
+  it('гость открывает /teams без перенаправления на вход', () => {
+    const res = visit('/teams');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('location')).toBeNull();
+    expect(res.headers.get('x-middleware-next')).toBe('1');
+  });
+
+  it.each(['/team', '/admin'])('закрытый адрес %s по-прежнему ведёт на вход', (path) => {
+    const res = visit(path);
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe('https://gelato.education/login');
   });
 });

@@ -30,18 +30,18 @@ const INCLUDED = nbspDeep([
 const OPTIONS = nbspDeep([
   {
     title: 'Настройка под команду',
-    payment: 'Разовая плата',
+    format: 'Разовая работа',
     points: [
       'Делаю агентов отдельно под каждую команду. Готового набора для всех нет.',
       'Дальше команда ведёт их сама, силами своих разработчиков.',
     ],
   },
   {
-    title: 'Настройка + поддержка',
-    payment: 'Разовая плата и плата каждый месяц',
+    title: 'Настройка и поддержка',
+    format: 'Разовая работа, а потом помощь каждый месяц',
     points: [
       'Так же настраиваю агентов отдельно под вашу команду.',
-      'Дальше слежу за ними сам и чиню, когда ломаются.',
+      'Дальше сам слежу за агентами и чиню, когда ломаются.',
       'Обновляю агентов, когда выходят новые модели ИИ.',
       'Подойдёт компаниям, которые не хотят заниматься этим сами.',
     ],
@@ -86,7 +86,7 @@ export default function TeamsPage() {
           {OPTIONS.map((option) => (
             <li key={option.title} className="rounded-3xl border-2 border-brand-navy/15 bg-card p-6 sm:p-8">
               <h3 className="font-heading text-2xl font-extrabold tracking-tight text-balance text-brand-navy">{option.title}</h3>
-              <p className="mt-3 text-lg text-brand-navy">{option.payment}</p>
+              <p className="mt-3 text-lg text-brand-navy">{option.format}</p>
               <ul className="mt-6 space-y-3">
                 {option.points.map((point) => (
                   <li key={point} className="flex gap-3 leading-relaxed text-muted-foreground">

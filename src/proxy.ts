@@ -24,7 +24,7 @@ import {
 // Публичный сайт целиком открыт гостям: витрины, лендинги, бесплатные уроки и юр. документы
 const PUBLIC = [
   '/login', '/register', '/r/', '/api/',
-  '/courses', '/waitlist', '/free', '/guide', '/faq', '/legal', '/payment', '/blog', '/reviews', '/student',
+  '/courses', '/waitlist', '/free', '/guide', '/faq', '/legal', '/payment', '/blog', '/reviews', '/student', '/teams',
   // кукольный театр: тематический лендинг инженерного вайбкодинга и его модели
   '/kuklovod', '/marionette/',
   // карта сайта, robots и llms.txt должны отдаваться роботам без сессии
