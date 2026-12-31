@@ -61,7 +61,7 @@ describe('GEO: публичные текстовые карты сайта', () 
     expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
     expect(text).toContain(introUrl);
     expect(text).toContain('Бесплатный вводный урок');
-    expect(text).toContain('7 990–27 990 ₽');
+    expect(text).toContain('7 990–19 990 ₽');
     expect(text).toContain('https://gelato.education/courses/vibecoding');
     expect(text).toContain('https://gelato.education/courses/ai-cartoons');
     expect(text).not.toMatch(/<html|бесплатн\S* курс|\/login|PRIVATE_LESSON_BODY/i);

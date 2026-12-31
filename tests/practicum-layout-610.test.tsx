@@ -119,10 +119,12 @@ describe('раскладка практикумов #610', () => {
       .toEqual(headings.map((_, index) => index === 0));
     expect(textContent(html)).toContain(textContent(body));
     expect(codeBlocks(html)).toEqual(codeBlocks(body));
-    // Две навигационные ссылки обрамляют все ссылки body, включая повторы.
+    // Навигационные ссылки обрамляют все ссылки body, включая повторы.
+    // daadd29: сверху рядом с «Все бесплатные уроки» стоит переход к следующему практикуму, у последнего его нет.
+    const nextPath = practicumPaths[practicumPaths.indexOf(standaloneFreeLessonPath(lesson.slug)) + 1];
     const bodyLinks = [...lesson.body.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)]
       .map((match) => hrefs(renderToStaticMarkup(<a href={match[1]} />))[0]);
-    expect(hrefs(html)).toEqual(['/free', ...bodyLinks, '/free']);
+    expect(hrefs(html)).toEqual(['/free', ...(nextPath ? [nextPath] : []), ...bodyLinks, '/free']);
   });
 
   it('сохраняет вступление, подзаголовки и ## внутри блока команд', () => {

@@ -113,15 +113,16 @@ describe('прямая воронка: шапка, главная, витрин�
       Object.assign(state, { session, menuOpen: true });
       const html = await render(path, page);
       const before = beforeTariffs(html);
-      expect(leaving(path, hrefs(before))).toEqual([]);
+      // daadd29: на главной в блоке об Эмиле стоят две его личные ссылки, других уводящих нет
+      expect(leaving(path, hrefs(before)))
+        .toEqual(path === '/' ? ['https://t.me/rrotatew', 'https://www.linkedin.com/in/rrotatew'] : []);
       expect(html.match(/id="pricing"/g)).toHaveLength(1);
       // Якоря до тарифов ведут к блокам, которые на странице есть
       for (const href of hrefs(before).filter((link) => link.startsWith('#'))) expect(html).toContain(`id="${href.slice(1)}"`);
 
       const header = html.match(/<header\b[\s\S]*?<\/header>/)![0];
-      // Меню на компьютере и на телефоне
-      expect(hrefs(header).filter((href) => href === '#pricing')).toHaveLength(2);
-      expect(header.includes('href="/login"')).toBe(!session);
+      // daadd29: на страницах продаж в шапке нет меню, только вход — на компьютере и на телефоне
+      expect(hrefs(header)).toEqual(session ? [] : ['/login', '/login']);
     });
 
     it.each(COURSE_PAGES)('%s: из шапки нет уводящих ссылок', async (path, page) => {
@@ -133,14 +134,13 @@ describe('прямая воронка: шапка, главная, витрин�
       // Якоря шапки ведут к блокам, которые на странице есть
       for (const href of hrefs(header).filter((link) => link.startsWith('#'))) expect(html).toContain(`id="${href.slice(1)}"`);
 
-      // Меню на компьютере и на телефоне
-      expect(hrefs(header).filter((href) => href === '#pricing')).toHaveLength(2);
-      expect(header.includes('href="/login"')).toBe(!session);
+      // daadd29: на страницах продаж в шапке нет меню, только вход — на компьютере и на телефоне
+      expect(hrefs(header)).toEqual(session ? [] : ['/login', '/login']);
     });
   });
 
   it.each([
-    ['/', ['/free', '/reels', '/student', '/courses/claude-code/lessons/1']],
+    ['/', ['/courses/vibecoding', '/courses/claude-code/lessons/1', '/student']],
     ['/courses', ['https://t.me/rrotatew']],
     ['/free', ['/courses/claude-code-agents/lessons/1', '/courses/claude-code/lessons/2', 'https://t.me/rrotatew']],
     ['/faq', ['https://t.me/rrotatew']],
@@ -148,6 +148,8 @@ describe('прямая воронка: шапка, главная, витрин�
     const html = await render(path, PAGES.find(([key]) => key === path)![1]);
     const after = html.slice(html.indexOf('id="pricing"'), html.indexOf('data-app-footer'));
     expect(hrefs(after)).toEqual(expect.arrayContaining(expected));
+    // daadd29: переходы «Сначала бесплатно» и «Короткие видео» на главной остались только ученику
+    if (path === '/') expect(hrefs(after).filter((href) => ['/free', '/reels'].includes(href))).toEqual([]);
   });
 
   it('ученик видит прежние шапку и переходы к урокам', async () => {
