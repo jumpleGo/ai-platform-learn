@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({ listPublishedReels: vi.fn(), menuOpen: true, s
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db/reels', () => ({ listPublishedReels: mocks.listPublishedReels }));
 vi.mock('@/lib/db/courses', () => ({ getPublishedCoursesWithLessons: async () => [] }));
-vi.mock('@/lib/db/subscriptions', () => ({ 
+vi.mock('@/lib/db/subscriptions', () => ({
   getSubscription: async () => ({ status: 'active', startsAt: 0, expiresAt: null, courseIds: [] }),
 }));
 vi.mock('@/lib/db/progress', () => ({ getCompletedLessonIds: vi.fn(), getStudyStreak: async () => 0 }));

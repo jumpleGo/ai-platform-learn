@@ -45,11 +45,12 @@ async function render(path = '/') {
   };
 }
 
-// Вошедший без действующей покупки: шапка воронки, но с почтой и выходом вместо входа
+// Вошедший без действующей покупки: шапка воронки, но с почтой и выходом вместо входа.
+// daadd29: на страницах продаж в шапке нет меню, поэтому ссылок у вошедшего не остаётся
 async function expectSignedInWithoutPurchase() {
   const { main, header, links } = await render();
   expect(main).toBe('вид без покупки');
-  expect(links).toEqual(['#pricing']);
+  expect(links).toEqual([]);
   expect(header).toContain(USER.email);
   expect(header).toContain('Выйти');
   expect(header).not.toContain('Войти');
@@ -60,7 +61,8 @@ describe('лейаут различает посетителей #2352', () => {
     const { main, header, links } = await render();
     expect(getSubscription).not.toHaveBeenCalled();
     expect(main).toBe('вид без покупки');
-    expect(links).toEqual(['#pricing', '/login']);
+    // daadd29: вместо меню только вход — на компьютере и на телефоне
+    expect(links).toEqual(['/login', '/login']);
     expect(header).toContain('Войти');
     expect(header).not.toContain('Выйти');
   });
