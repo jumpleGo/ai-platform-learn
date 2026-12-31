@@ -294,7 +294,7 @@ export async function createShow({ canvas, title, calm, onReady, onLose }: ShowO
   const eye = new THREE.Vector3(), look = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
   const state = { shot: 0, handX: 0, handY: 0, lift: 0, sway: 0, curtain: 0, gloom: 0, bow: 0, px: 0, py: 0, focusX: 0, focus: 0 };
   const curls = [0.5, 0.5, 0.5, 0.5, 0.5];
-  let frame = 0, before = performance.now(), clock = 0, first = true, opened = 0, slow = 0, ticks = 0, beat = 0;
+  let frame = 0, before = performance.now(), clock = 0, first = true, opened = 0, slow = 0, ticks = 0, beat = 0, aim = 0;
 
   const locate = () => {
     const middle = window.scrollY + height / 2;
@@ -330,7 +330,10 @@ export async function createShow({ canvas, title, calm, onReady, onLose }: ShowO
     }
 
     const wanted = Math.min(locate(), shots.length - 1);
-    state.shot = first || calm ? wanted : damp(state.shot, wanted, 5.5, dt);
+    // переход по ссылке («Взять билет») — монтажная склейка: сцена сразу на месте, акты между не проигрываются
+    const cut = Math.abs(wanted - aim) > 1.3;
+    aim = wanted;
+    state.shot = first || calm || cut ? wanted : damp(state.shot, wanted, 5.5, dt);
     const i = Math.min(Math.floor(state.shot), shots.length - 2), t = state.shot - i;
     const from = shots[i], to = shots[i + 1];
     const mix = (k: 'dx' | 'dy' | 'curtain' | 'gloom' | 'bow' | 'hand') => from[k] + (to[k] - from[k]) * t;
@@ -355,8 +358,8 @@ export async function createShow({ canvas, title, calm, onReady, onLose }: ShowO
     const entry = 1 - smooth(Math.max(0, Math.min(1, (opened - 0.35) / 0.65)));
     // в актах рука опускается к той кукле, которую ведёт
     const focus = shots[Math.round(state.shot)].focus;
-    state.focus = damp(state.focus, focus >= 0 ? 1 : 0, 5, dt);
-    if (focus >= 0) state.focusX = damp(state.focusX, homes[focus].x * 0.72, 5, dt);
+    state.focus = cut ? Number(focus >= 0) : damp(state.focus, focus >= 0 ? 1 : 0, 5, dt);
+    if (focus >= 0) state.focusX = cut ? homes[focus].x * 0.72 : damp(state.focusX, homes[focus].x * 0.72, 5, dt);
     const previous = state.handX;
     state.handX = damp(state.handX, state.px * (narrow ? 0.3 : 1.1) + Math.sin(clock * 0.55) * 0.3, 4, dt);
     state.sway = damp(state.sway, (previous - state.handX) / Math.max(dt, 0.001) * 0.35, 6, dt);
@@ -371,7 +374,6 @@ export async function createShow({ canvas, title, calm, onReady, onLose }: ShowO
       const attached = n < tied, bar = bars[n], tip = hand.tips[n];
       const lag = state.sway * (attached ? 1 : 0);
       p.root.position.copy(homes[n]);
-      p.root.position.x += attached ? state.handX * 0.35 * p.life : 0;
       p.root.position.y = 0;
       p.update({ time: clock, dt, attached, bow: state.bow * p.life, sway: lag });
 

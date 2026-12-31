@@ -22,15 +22,18 @@ vi.mock('@/components/lead-capture', () => ({ LeadCapture: () => null }));
 vi.mock('@/components/vibe-guest-cta', () => ({ VibeGuestCta: () => null }));
 vi.mock('@/components/experiment-exposure', () => ({ ExperimentExposure: () => null }));
 
+// daadd29: отдельный блок ответов новичкам убран, вопросы собраны в блоке в конце страницы
 const answerStarts = [
-  'Начните с одной небольшой задачи:',
-  'Учиться пользоваться ChatGPT можно на своих повседневных задачах',
-  'Нейросеть учится на множестве примеров:',
-  'Начните с одной понятной задачи:',
-  'Начните с понятного описания задачи:',
-  'На курсе для новичков я объясняю работу с ИИ через практику:',
-  'Да, перед покупкой можно посмотреть бесплатный вводный урок',
+  'Введение и 8 практических уроков.',
+  'Да, стартуем с установки и терминала.',
+  'Нет. Можно прийти с идеей',
+  'Вы настроите помощника, который пишет в вашем стиле',
+  'Около 3-4 часов в неделю.',
+  'Закроются только уроки и конспекты на платформе.',
+  'Это личный чат со мной в Telegram',
+  'Для практики нужен Claude Code.',
 ];
+const plain = (html: string) => html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 
 describe('Course beginner answers are available on demand', () => {
   it.each(['control', 'core'])('keeps the hero short and all answers in closed details (%s)', async (variant) => {
@@ -38,24 +41,25 @@ describe('Course beginner answers are available on demand', () => {
       params: Promise.resolve({ courseSlug: 'claude-code-agents' }),
       searchParams: Promise.resolve({ exp_agents_landing_blocks: variant }),
     }));
-    const hero = html.match(/<section\b[^>]*>([\s\S]*?)<\/section>/)![1];
-    const section = html.match(/<section\b[^>]*id="beginner-answers"[^>]*>([\s\S]*?)<\/section>/)![1];
+    const hero = plain(html.match(/<section\b[^>]*>([\s\S]*?)<\/section>/)![1]);
+    const section = [...html.matchAll(/<section\b[^>]*>([\s\S]*?)<\/section>/g)]
+      .map((match) => match[1]).find((content) => plain(content).startsWith('Как проходит обучение: вопросы и ответы'))!;
     for (const answer of answerStarts) expect(hero).not.toContain(answer);
 
     const details = [...section.matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details>/g)];
-    expect(details).toHaveLength(6);
+    expect(details).toHaveLength(8);
     const questions = details.map(([, attributes, content]) => {
       expect(attributes).not.toMatch(/(?:^|\s)open(?:\s|=|$)/);
       const summary = content.match(/^\s*<summary\b[^>]*>([\s\S]*?)<\/summary>/);
       expect(summary).not.toBeNull();
-      expect(content).toContain('<p');
-      for (const answer of answerStarts) expect(summary![1]).not.toContain(answer);
-      return summary![1].replace(/<[^>]*>/g, '').trim();
+      for (const answer of answerStarts) expect(plain(summary![1])).not.toContain(answer);
+      return plain(summary![1]);
     });
-    expect(new Set(questions).size).toBe(6);
-    expect(questions.filter((question) => question === 'Я новичок: с чего начать ИИ с нуля?')).toHaveLength(1);
-    const expanded = details.map((match) => match[2]).join('');
-    for (const answer of answerStarts) expect(expanded.split(answer)).toHaveLength(2);
-    expect(section.replace(/<details\b[^>]*>[\s\S]*?<\/details>/g, '')).not.toMatch(/<p\b/);
+    expect(new Set(questions).size).toBe(8);
+    expect(questions.filter((question) => question === 'Получится ли без опыта программирования?')).toHaveLength(1);
+    const expanded = plain(details.map((match) => match[2]).join(' '));
+    for (const answer of answerStarts) expect(expanded.split(answer), answer).toHaveLength(2);
+    const outside = plain(section.replace(/<details\b[^>]*>[\s\S]*?<\/details>/g, ''));
+    for (const answer of answerStarts) expect(outside).not.toContain(answer);
   });
 });

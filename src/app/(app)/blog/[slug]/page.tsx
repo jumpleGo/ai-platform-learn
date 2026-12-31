@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, PlayCircle } from 'lucide-react';
 import { BLOG_POSTS, blogPostUrl, getBlogPost, readingMinutes } from '@/lib/blog';
 import { BLOG_ANSWER_BLOCKS } from '@/lib/blog-answer-blocks';
+import { lessonCardIndex } from '@/lib/blog-card-place';
 import { blogMarkdownUrl, hasBlogMarkdown } from '@/lib/blog-markdown';
 import { SITE_URL } from '@/lib/site';
 import { BLOG_CRUMB, breadcrumbNodes, HOME_CRUMB } from '@/lib/breadcrumbs';
@@ -121,7 +122,6 @@ export default async function BlogPostPage({ params }: {
   const relatedLessons = post.relatedLessons?.filter(({ path }) => isCoursePath(path)) ?? [];
   const others = BLOG_POSTS.filter((p) => p.slug !== post.slug);
   const body = nbspMarkdown(post.body);
-  const firstThirdEnd = Math.max(0, Math.ceil(parseBlocks(body).length / 3) - 1);
 
   return (
     <div className="space-y-14">
@@ -211,7 +211,7 @@ export default async function BlogPostPage({ params }: {
           variant="read"
           className="mt-8"
           insertAfterBlock={{
-            index: firstThirdEnd,
+            index: lessonCardIndex(parseBlocks(body)),
             content: (
               <>
                 {post.slug === FOREIGN_COMMAND_SLUG && <ForeignCommandExercise />}

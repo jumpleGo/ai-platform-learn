@@ -67,28 +67,28 @@ describe('Tariffs configuration', () => {
 
   it('supports course-specific tariffs and configurations', () => {
     const vibeTariffs = getTariffsForCourse('it-vibecoding');
-    expect(vibeTariffs.length).toBe(2);
-    expect(vibeTariffs[0].id).toBe('vibecoding_month');
-    expect(vibeTariffs[0].price).toBe(7900);
+    expect(vibeTariffs.map(({ id, price }) => [id, price])).toEqual([['vibecoding_stream', 19900]]);
 
     const vibeConfig = getCoursePaymentConfig('it-vibecoding');
     expect(vibeConfig?.courseTitle).toContain('ИИ для вайбкодеров');
 
     const cartoonsTariffs = getTariffsForCourse('ai-cartoons');
-    expect(cartoonsTariffs.length).toBe(3);
-    expect(cartoonsTariffs[0].id).toBe('cartoons_month');
+    expect(cartoonsTariffs.map(({ id, price }) => [id, price])).toEqual([['cartoons_stream', 9900]]);
 
     // Finding tariff by ID with or without courseSlug
     const found = getTariffById('vibecoding_stream');
     expect(found?.price).toBe(19900);
-    expect(getTariffById('cartoons_month', 'vibecoding')).toBeUndefined();
+    expect(getTariffById('cartoons_stream', 'vibecoding')).toBeUndefined();
+    // daadd29 снял эти тарифы с продажи: по прямому id их тоже не купить
+    for (const id of ['vibecoding_month', 'cartoons_month', 'cartoons_year', 'agents_year']) {
+      expect(getTariffById(id), id).toBeUndefined();
+    }
 
     const agentsTariffs = getTariffsForCourse('claude-code-agents');
-    expect(agentsTariffs.map((tariff) => tariff.price)).toEqual([7990, 19990, 27990]);
+    expect(agentsTariffs.map((tariff) => tariff.price)).toEqual([7990, 19990]);
     expect(agentsTariffs[0].specialOffer).toBeUndefined();
     expect(agentsTariffs[0].excludedFeatures).toContain('Поддержка не входит');
     expect(agentsTariffs[1].specialOffer?.title).toContain('Claude Pro');
-    expect(agentsTariffs[2].specialOffer?.title).toContain('Claude Pro');
     expect(agentsTariffs.every((tariff) =>
       tariff.features.every((feature) => !feature.includes('Claude Pro'))
     )).toBe(true);
@@ -138,7 +138,7 @@ describe('Tariff Support and Enrollment logic', () => {
     expect(stream?.hasSupport).toBe(true);
     expect(stream?.startDate).toBe(getStreamStartDate());
 
-    const selfPaced = getTariffById('vibecoding_month', 'it-vibecoding');
+    const selfPaced = getTariffById('agents_month', 'claude-code-agents');
     expect(selfPaced?.hasSupport).toBe(false);
 
     const defaultPlans = getTariffsForCourse();

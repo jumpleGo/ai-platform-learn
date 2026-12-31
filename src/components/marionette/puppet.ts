@@ -25,6 +25,8 @@ type Pose = {
   x: number; bob: number; lean: number; turn: number;
   nod: number; look: number;
   handL: THREE.Vector3; handR: THREE.Vector3; footL: THREE.Vector3; footR: THREE.Vector3;
+  /** Разворот кистей и то, насколько он важнее линии предплечья: 0…1 */
+  gripL: THREE.Quaternion; gripR: THREE.Quaternion; holdL: number; holdR: number;
 };
 
 export type PuppetInput = { time: number; dt: number; attached: boolean; bow: number; sway: number };
@@ -43,6 +45,25 @@ export type Puppet = {
   poke: () => void;
   update: (input: PuppetInput) => void;
 };
+
+// Все движения собраны из этих кривых: скорость и ускорение на концах нулевые, рывков нет
+const ease = (from: number, to: number, u: number) => {
+  const t = Math.min(1, Math.max(0, (u - from) / (to - from)));
+  return t * t * t * (t * (t * 6 - 15) + 10);
+};
+const wave = (t: number, period: number) => Math.sin((t / period) * Math.PI * 2);
+const UP = new THREE.Vector3(0, 1, 0), DOWN = new THREE.Vector3(0, -1, 0), FRONT = new THREE.Vector3(0, 0, 1), BACK = new THREE.Vector3(0, 0, -1);
+
+// Жонглёр: по два кубика на руку, бросок раз в секунду. Скорость кисти в миг броска и ловли равна скорости кубика
+const THROW = { period: 1, dwell: 0.5, inner: 0.34, outer: 0.68, y: 1.24, rise: 0.8 };
+const FLIGHT = THROW.period * (2 - THROW.dwell), GRAVITY = (8 * THROW.rise) / FLIGHT ** 2, LAUNCH = (GRAVITY * FLIGHT) / 2;
+const DRIFT = (THROW.outer - THROW.inner) / FLIGHT;
+// Тестер: бочка с дырой, из неё лезет баг. Координаты в развороте куклы
+const TURN = -0.6, BARREL = { x: 0.2, z: 0.8, top: 0.62 }, BUG = 0.175;
+const HEAD_DROP = 0.3, HEAD_REACH = 0.62;
+// Ревьюер: лист едет из левой стопки под печать и в правую; высоты — верх стопок
+const SHEET = { left: 1.002, middle: 0.897, right: 0.971, x: 0.34, z: 0.5 }, STAMP = 0.246;
+const BOOK = new THREE.Vector3(0, 1.22, 0.36), BOOK_TILT = 0.2;
 
 const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpC = new THREE.Vector3(), tmpM = new THREE.Matrix4();
 
@@ -172,8 +193,8 @@ export function createPuppet(role: Role, meshes: Meshes): Puppet {
   const skin = lacquer(colors.skin, { vertexColors: true, roughness: 0.5 });
   const handL = new THREE.Group(), handR = new THREE.Group();
   const palm = meshes.geometry('palm');
-  add(handL, palm, skin, undefined, [0.17, 0.17, 0.17]);
-  add(handR, palm, skin, undefined, [-0.17, 0.17, 0.17]);
+  add(handL, palm, skin, undefined, [-0.17, 0.17, 0.17]);
+  add(handR, palm, skin, undefined, [0.17, 0.17, 0.17]);
   const shoeMaterial = lacquer(colors.shoe, { vertexColors: true, clearcoat: 1, roughness: 0.3 });
   const shoe = meshes.geometry('shoe');
   const footL = new THREE.Group(), footR = new THREE.Group();
@@ -284,6 +305,7 @@ export function createPuppet(role: Role, meshes: Meshes): Puppet {
   let bug: THREE.Group | null = null;
   let page: THREE.Mesh | null = null;
   let mark: THREE.MeshBasicMaterial | null = null;
+  const alone: THREE.Object3D[] = [];
   let screen: THREE.MeshBasicMaterial | null = null;
   const table = (color: string) => {
     add(props, new THREE.BoxGeometry(0.98, 0.06, 0.5), wood, [0, 0.86, 0.5]);
@@ -313,8 +335,12 @@ export function createPuppet(role: Role, meshes: Meshes): Puppet {
     add(lid, new THREE.PlaneGeometry(0.47, 0.29), screen, [0, 0.17, 0.0105]).castShadow = false;
   } else if (role === 'reviewer') {
     table('#4417b8');
-    page = add(props, new THREE.BoxGeometry(0.4, 0.012, 0.3), new THREE.MeshStandardMaterial({ color: '#fff8e8', roughness: 0.9 }), [0, 0.897, 0.52]);
-    for (let i = 0; i < 9; i++) add(props, new THREE.BoxGeometry(0.26, 0.014, 0.2), new THREE.MeshStandardMaterial({ color: i % 2 ? '#fff3da' : '#ffe3b0' }), [-0.36, 0.897 + i * 0.015, 0.5]).rotation.y = Math.sin(i * 5) * 0.12;
+    const sheet = new THREE.BoxGeometry(0.26, 0.012, 0.2);
+    const paper = new THREE.MeshStandardMaterial({ color: '#fff8e8', roughness: 0.9 }), shade = new THREE.MeshStandardMaterial({ color: '#ffe3b0', roughness: 0.9 });
+    for (const [side, count] of [[-1, 7], [1, 5]] as const) for (let i = 0; i < count; i++)
+      add(props, new THREE.BoxGeometry(0.26, 0.014, 0.2), (count - i) % 2 ? paper : shade, [side * SHEET.x, 0.897 + i * 0.015, SHEET.z]).rotation.y = i === count - 1 ? 0 : Math.sin(i * 5) * 0.05;
+    page = add(props, sheet, paper, [-SHEET.x, SHEET.left, SHEET.z]);
+    alone.push(page);
     mark = new THREE.MeshBasicMaterial({
       transparent: true, depthWrite: false,
       map: paint(256, 256, (ctx) => {
@@ -323,18 +349,24 @@ export function createPuppet(role: Role, meshes: Meshes): Puppet {
         ctx.lineWidth = 30; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(80, 130); ctx.lineTo(116, 168); ctx.lineTo(180, 92); ctx.stroke();
       }),
     });
-    add(page, new THREE.PlaneGeometry(0.2, 0.2), mark, [0.02, 0.008, 0]).rotation.x = -Math.PI / 2;
+    add(page, new THREE.PlaneGeometry(0.15, 0.15), mark, [0, 0.008, 0]).rotation.x = -Math.PI / 2;
+    // на правой стопке уже лежит одобренный лист: новый ложится ровно на него
+    const approved = add(props, new THREE.PlaneGeometry(0.15, 0.15), mark.clone(), [SHEET.x, SHEET.right - 0.004, SHEET.z]);
+    approved.rotation.x = -Math.PI / 2;
+    approved.castShadow = false;
+    alone.push(approved);
     const stamp = new THREE.Group();
     add(stamp, lathe([[0.02, 0.1], [0.055, 0.06], [0.03, 0], [0.034, -0.05], [0.1, -0.09], [0.1, -0.15], [0.02, -0.15]]), lacquer('#ff3b3b'));
-    stamp.position.set(0, -0.14, 0.03);
-    stamp.rotation.x = -Math.PI / 2;
+    // рукоять в ладони, подошва смотрит туда же, куда ладонь
+    stamp.position.set(-0.09, -0.1, 0);
+    stamp.rotation.z = -Math.PI / 2;
     handR.add(stamp);
   } else if (role === 'tester') {
     const mallet = new THREE.Group();
     add(mallet, new THREE.CylinderGeometry(0.022, 0.028, 0.72, 16), wood, [0, 0, 0.26]).rotation.x = Math.PI / 2;
     add(mallet, lathe([[0.02, -0.2], [0.13, -0.19], [0.14, -0.13], [0.115, -0.08], [0.115, 0.08], [0.14, 0.13], [0.13, 0.19], [0.02, 0.2]]), lacquer(COLORS.vermilion), [0, 0, 0.62]);
     for (const y of [-0.1, 0.1]) add(mallet, new THREE.TorusGeometry(0.122, 0.014, 10, 32), brass, [0, y, 0.62]).rotation.x = Math.PI / 2;
-    mallet.position.set(0, -0.11, 0.02);
+    mallet.position.set(-0.05, -0.1, 0);
     handR.add(mallet);
     bug = new THREE.Group();
     const shell = lacquer('#19e08a', { clearcoat: 1, roughness: 0.2, metalness: 0.4 });
@@ -345,6 +377,14 @@ export function createPuppet(role: Role, meshes: Meshes): Puppet {
       for (let i = 0; i < 3; i++) add(bug, new THREE.CapsuleGeometry(0.011, 0.13, 4, 8), lacquer(COLORS.ink), [s * 0.14, 0.05, -0.08 + i * 0.08]).rotation.z = s * 1.0;
     }
     props.add(bug);
+    const barrel = new THREE.Group();
+    const c = Math.cos(TURN), n = Math.sin(TURN), h = BARREL.top;
+    barrel.position.set((BARREL.x - 0.05) * c + BARREL.z * n, 0, -(BARREL.x - 0.05) * n + BARREL.z * c);
+    add(barrel, lathe([[0.02, 0], [0.2, 0], [0.215, 0.03], [0.25, h * 0.5], [0.215, h - 0.03], [0.2, h]], 48), wood);
+    add(barrel, new THREE.CylinderGeometry(0.205, 0.205, 0.012, 48), wood, [0, h - 0.006, 0]);
+    add(barrel, new THREE.CylinderGeometry(0.17, 0.17, 0.004, 48), new THREE.MeshBasicMaterial({ color: '#0b0614' }), [0, h + 0.001, 0]).castShadow = false;
+    for (const [y, radius] of [[0.09, 0.231], [h - 0.09, 0.231], [h, 0.2]] as const) add(barrel, new THREE.TorusGeometry(radius, 0.014, 10, 56), brass, [0, y, 0]).rotation.x = Math.PI / 2;
+    props.add(barrel);
   } else if (role === 'prompter') {
     const book = new THREE.Group();
     const cover = cloth('#b3122f');
@@ -382,7 +422,7 @@ export function createPuppet(role: Role, meshes: Meshes): Puppet {
   const moving: THREE.Object3D[] = [torso, upperL, upperR, foreL, foreR, thighL, thighR, shinL, shinR, handL, handR, footL, footR, head, props, ...eyes, ...lids, ...cubes];
   if (bug) moving.push(bug);
   if (book) moving.push(book);
-  const body = fuse(moving, page ? [page] : []);
+  const body = fuse(moving, alone);
 
   // --- физика ---
   const now = Array.from({ length: COUNT }, () => new THREE.Vector3());
@@ -391,72 +431,115 @@ export function createPuppet(role: Role, meshes: Meshes): Puppet {
   const pose: Pose = {
     x: 0, bob: 0, lean: 0, turn: 0, nod: 0, look: 0,
     handL: new THREE.Vector3(), handR: new THREE.Vector3(), footL: new THREE.Vector3(), footR: new THREE.Vector3(),
+    gripL: new THREE.Quaternion(), gripR: new THREE.Quaternion(), holdL: 0, holdR: 0,
   };
+  const shown = Array.from({ length: COUNT }, () => new THREE.Vector3());
   const facing = new THREE.Vector3(0, 0, 1);
-  const headTurn = new THREE.Quaternion();
-  const bookSpin = new THREE.Vector3(0, 1.1, 0.4);
-  let kick = 0, ready = false, phase = role.length * 1.7, slack = 0, stamped = 0;
+  const headTurn = new THREE.Quaternion(), spin = new THREE.Quaternion();
+  const cubeK = cubes.map(() => 1);
+  const bookSpin = new THREE.Vector3(0, 1.1, 0.4), wristL = new THREE.Vector3();
+  const gx = new THREE.Vector3(), gy = new THREE.Vector3(), gz = new THREE.Vector3(), gm = new THREE.Matrix4();
+  // кисть по двум направлениям: куда смотрят пальцы и куда ладонь
+  const grasp = (out: THREE.Quaternion, side: number, fingers: THREE.Vector3, palmTo: THREE.Vector3) => {
+    gy.copy(fingers).negate().normalize();
+    gx.copy(palmTo).multiplyScalar(-side).addScaledVector(gy, side * palmTo.dot(gy)).normalize();
+    out.setFromRotationMatrix(gm.makeBasis(gx, gy, gz.crossVectors(gx, gy)));
+  };
+  const local = (out: THREE.Vector3, x: number, y: number, z: number) => {
+    const c = Math.cos(pose.turn), n = Math.sin(pose.turn);
+    return out.set(x * c + z * n, y, -x * n + z * c);
+  };
+  // кисть жонглёра: половину такта несёт кубик, половину возвращается за следующим
+  const juggle = (out: THREE.Vector3, side: number, beat: number) => {
+    const u = ((beat % 1) + 1) % 1, carry = u < THROW.dwell;
+    const q = carry ? u / THROW.dwell : (u - THROW.dwell) / (1 - THROW.dwell);
+    const T = THROW.period * (carry ? THROW.dwell : 1 - THROW.dwell), k = q * q * (3 - 2 * q);
+    const x = (carry ? THROW.outer + (THROW.inner - THROW.outer) * k : THROW.inner + (THROW.outer - THROW.inner) * k) + T * DRIFT * (2 * q ** 3 - 3 * q * q + q);
+    return out.set(side * x, THROW.y + (carry ? 1 : -1) * T * LAUNCH * (q * q - q), 0.34);
+  };
+  let kick = 0, ready = false, phase = 0, slack = 0, settled = 0, bugBase = 0;
 
-  const act = (t: number) => {
-    const s = Math.sin, c = Math.cos;
-    pose.x = 0; pose.turn = 0; pose.lean = 0; pose.nod = 0.05; pose.look = s(t * 0.7) * 0.25;
-    pose.footL.set(-0.14, 0.09, 0); pose.footR.set(0.14, 0.09, 0);
-    pose.bob = Math.abs(s(t * 2.6)) * 0.035;
+  // t — время роли, оно замирает на поклоне; breath идёт всегда. Все периоды кратны одному такту
+  const act = (t: number, breath: number) => {
+    pose.x = wave(breath, 4.8) * 0.018; pose.turn = 0; pose.lean = 0.03; pose.nod = 0.05; pose.look = 0;
+    pose.bob = wave(breath, 2.4) * 0.006 - 0.006;
+    pose.holdL = pose.holdR = 1;
     if (role === 'coder') {
-      const a = s(t * 13), b = s(t * 13 + 2.2);
-      pose.handL.set(-0.13, 0.99 + Math.max(0, a) * 0.13, 0.42);
-      pose.handR.set(0.13, 0.99 + Math.max(0, b) * 0.13, 0.42);
-      pose.nod = 0.26 + s(t * 6.5) * 0.06; pose.look = s(t * 0.9) * 0.2; pose.lean = 0.1;
-      pose.footR.y += Math.max(0, s(t * 6.5)) * 0.07;
-      api.pull = 0.5 + a * 0.5;
-      if (s(t * 0.55) > 0.93) { pose.handR.set(0.5, 1.95, 0.25); pose.nod = -0.12; }
-    } else if (role === 'prompter' || role === 'tester') {
-      // шаг марионетки: колено идёт вверх за нитью, стопа повисает и шлёпает
-      const speed = role === 'tester' ? 7.4 : 4.6, range = role === 'tester' ? 0.34 : 0.42, k = role === 'tester' ? 0.9 : 0.62;
-      const w = t * speed, dir = c(t * k), walk = Math.min(1, Math.abs(dir) * 2.2);
-      pose.x = s(t * k) * range;
-      pose.turn = Math.atan(dir * 2.4) * 0.72;
-      const fx = s(pose.turn), fz = c(pose.turn);
-      const stepAt = (f: THREE.Vector3, side: number, q: number) => {
-        const forward = c(q) * 0.2 * walk;
-        f.set(side * 0.13 * fz + fx * forward, 0.09 + Math.max(0, -s(q)) * 0.3 * walk, -side * 0.13 * fx + fz * forward);
-      };
-      stepAt(pose.footL, -1, w); stepAt(pose.footR, 1, w + Math.PI);
-      pose.bob = Math.abs(s(w)) * 0.075 * walk;
-      api.pull = 0.5 + s(w) * 0.5;
-      if (role === 'prompter') {
-        pose.handL.set(-0.23 * fz + fx * 0.42, 1.24 + s(w * 2) * 0.015, 0.23 * fx + fz * 0.42);
-        pose.handR.set(0.23 * fz + fx * 0.42, 1.24 + s(w * 2) * 0.015, -0.23 * fx + fz * 0.42);
-        pose.nod = 0.3; pose.look = 0;
-      } else {
-        const hit = (t * 1.15) % 1;
-        const up = hit < 0.62 ? hit / 0.62 : Math.max(0, 1 - (hit - 0.62) / 0.13);
-        pose.handR.set(0.2 * fz + fx * (0.55 - up * 0.42), 1.0 + up * 0.85, -0.2 * fx + fz * (0.55 - up * 0.42));
-        pose.handL.set(-0.42 * fz + fx * 0.1, 1.3 + up * 0.25, 0.42 * fx + fz * 0.1);
-        pose.lean = 0.16 - up * 0.2; pose.nod = 0.35;
-      }
+      // печатает фразами, потом поднимает руку: готово
+      const u = (t % 9.6) / 9.6, hi = ease(0.6, 0.7, u) - ease(0.86, 0.96, u);
+      const typing = (1 - ease(0.52, 0.6, u) + ease(0.96, 1, u)) * (0.55 + 0.45 * wave(t, 2.4));
+      const tapL = 0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 0.4), tapR = 0.5 + 0.5 * Math.cos(t * Math.PI * 2 / 0.4);
+      pose.handL.set(-0.12 + wave(t, 1.6) * 0.025, 0.972 + tapL * 0.028 * typing, 0.3);
+      pose.handR.set(0.12 + wave(t, 2.4) * 0.025, 0.972 + tapR * 0.028 * typing, 0.3);
+      grasp(pose.gripL, -1, FRONT, DOWN); grasp(pose.gripR, 1, FRONT, DOWN);
+      pose.handR.lerp(tmpA.set(0.52 + wave(t, 1.2) * 0.05 * hi, 1.88, 0.2), hi);
+      grasp(spin, 1, tmpA.set(wave(t, 1.2) * 0.28, 1, 0), FRONT);
+      pose.gripR.slerp(spin, hi);
+      pose.nod = 0.26 - hi * 0.3; pose.look = wave(t, 4.8) * 0.1 * (1 - hi) + hi * 0.12; pose.lean = 0.1 - hi * 0.07;
+      api.pull = 0.35 + hi * 0.5 + tapL * 0.1 * typing;
+    } else if (role === 'prompter') {
+      // читает строку за строкой, находит правило и поднимает палец
+      const u = (t % 9.6) / 9.6, hi = ease(0.58, 0.7, u) - ease(0.84, 0.96, u);
+      const row = wave(t, 2.4);
+      const hold = (out: THREE.Vector3, side: number) => out.set(side * 0.2, -0.265, 0).applyAxisAngle(gx.set(1, 0, 0), BOOK_TILT).add(BOOK);
+      hold(pose.handL, -1); hold(pose.handR, 1);
+      pose.handL.y += pose.bob; pose.handR.y += pose.bob;
+      tmpA.set(0, Math.cos(BOOK_TILT), Math.sin(BOOK_TILT)); tmpB.set(0, Math.sin(BOOK_TILT), -Math.cos(BOOK_TILT));
+      grasp(pose.gripL, -1, tmpA, tmpB); grasp(pose.gripR, 1, tmpA, tmpB);
+      pose.handR.x += Math.sin(hi * Math.PI) * 0.12;
+      pose.handR.lerp(tmpA.set(0.47, 1.9, 0.2), hi);
+      grasp(spin, 1, UP, FRONT);
+      pose.gripR.slerp(spin, hi);
+      pose.nod = 0.3 - hi * 0.32; pose.look = row * 0.12 * (1 - hi);
+      api.pull = 0.4 + hi * 0.45;
+    } else if (role === 'tester') {
+      // баг высовывается из бочки, молоток опускается ровно на него и вдавливает обратно
+      const u = (t % 4.8) / 4.8;
+      const raise = ease(0.12, 0.44, u) - ease(0.56, 0.64, u);
+      const a = raise * 1.45;
+      pose.turn = TURN;
+      const reach = Math.cos(a) * HEAD_REACH + Math.sin(a) * HEAD_DROP;
+      const face = Math.sin(a) * HEAD_REACH - Math.cos(a) * HEAD_DROP;
+      local(pose.handR, BARREL.x + raise * 0.38, BARREL.top + HEAD_DROP + 0.004 + raise * 0.5, BARREL.z - HEAD_REACH + raise * 0.06);
+      pose.gripR.setFromEuler(new THREE.Euler(-a, TURN, 0, 'YXZ'));
+      local(pose.handL, -0.4, 1.12 + raise * 0.16, 0.16 + raise * 0.06);
+      pose.holdL = 0;
+      // пока боёк над бочкой, баг не выше бойка
+      const hammer = pose.handR.y + face;
+      const wish = BARREL.top - 0.2 + 0.2 * (ease(0.2, 0.42, u) - ease(0.6, 0.66, u));
+      bugBase = reach < HEAD_REACH + 0.16 && raise < 0.5 ? Math.min(wish, hammer - BUG) : wish;
+      pose.lean = 0.12 - raise * 0.12; pose.nod = 0.34 - raise * 0.08; pose.look = 0.05;
+      api.pull = 0.25 + raise * 0.7;
     } else if (role === 'juggler') {
-      const w = t * 4.4;
-      pose.handL.set(-0.34 + c(w) * 0.05, 1.18 + s(w) * 0.13, 0.32);
-      pose.handR.set(0.34 + c(w) * 0.05, 1.18 - s(w) * 0.13, 0.32);
-      pose.nod = -0.3; pose.look = s(w * 0.5) * 0.22;
-      pose.footL.y += Math.max(0, s(w * 0.5)) * 0.24; pose.footR.y += Math.max(0, -s(w * 0.5)) * 0.24;
-      pose.bob = Math.abs(s(w * 0.5)) * 0.07;
-      api.pull = 0.5 + s(w) * 0.5;
-    } else {
-      const hit = (t * 0.62) % 1;
-      const up = hit < 0.5 ? Math.sin((hit / 0.5) * Math.PI * 0.5) : hit < 0.6 ? 1 - (hit - 0.5) / 0.1 : 0;
-      pose.handR.set(0.08 + up * 0.32, 1.13 + up * 0.8, 0.5 - up * 0.2);
-      pose.handL.set(-0.36, 1.0, 0.42);
-      pose.nod = 0.3 - up * 0.35; pose.look = up * 0.35; pose.lean = 0.12 - up * 0.16;
-      pose.bob = up * 0.06;
-      stamped = hit >= 0.6 ? 1 : hit < 0.4 ? Math.max(0, 1 - hit * 6) : 0;
-      if (page) page.position.x = hit < 0.3 ? 0.02 + Math.max(0, hit - 0.12) * 2.5 : hit < 0.42 ? -0.28 + (hit - 0.3) * 2.5 : 0.02;
-      if (page) page.visible = !(hit > 0.29 && hit < 0.32);
-      api.pull = up;
+      const beat = t / THROW.period;
+      juggle(pose.handL, -1, beat); juggle(pose.handR, 1, beat + 0.5);
+      grasp(pose.gripL, -1, FRONT, UP); grasp(pose.gripR, 1, FRONT, UP);
+      pose.nod = -0.16; pose.look = wave(t, 4) * 0.08; pose.lean = 0;
+      api.pull = 0.5 + wave(t, 2) * 0.25;
+    } else if (page) {
+      // левая рука подаёт лист, правая ставит печать, ведёт лист в стопку и отпускает
+      const u = (t % 7.2) / 7.2;
+      const give = ease(0.02, 0.22, u), back = ease(0.28, 0.48, u);
+      const press = ease(0.3, 0.42, u), drag = ease(0.5, 0.68, u), lift = ease(0.74, 0.9, u);
+      page.position.set(-SHEET.x * (1 - give) + SHEET.x * drag, 0, SHEET.z);
+      page.position.y = SHEET.left + (SHEET.middle - SHEET.left) * give + (SHEET.right - SHEET.middle) * drag + Math.sin(give * Math.PI) ** 2 * 0.08 + Math.sin(drag * Math.PI) ** 2 * 0.09;
+      const handAt = -SHEET.x * (1 - give + back);
+      pose.handL.set(handAt - 0.07, (back > 0 ? SHEET.middle + (SHEET.left - SHEET.middle) * back + Math.sin(back * Math.PI) ** 2 * 0.16 : page.position.y) + 0.047, SHEET.z - 0.11);
+      const above = 0.3 * (1 - press) + 0.3 * lift;
+      const over = u < 0.5 ? SHEET.x * (1 - ease(0.12, 0.34, u)) : page.position.x;
+      const under = u < 0.5 ? SHEET.right + (SHEET.middle - SHEET.right) * ease(0.12, 0.34, u) : page.position.y;
+      pose.handR.set(over, under + STAMP + above, SHEET.z - 0.1);
+      grasp(pose.gripL, -1, FRONT, DOWN); grasp(pose.gripR, 1, FRONT, DOWN);
+      if (mark) mark.opacity = u > 0.42 ? 1 : 0;
+      pose.look = (u < 0.5 ? -0.28 * (1 - give) : 0.28 * drag * (1 - ease(0.9, 1, u)) - 0.28 * ease(0.9, 1, u));
+      pose.nod = 0.3 - lift * 0.1 + ease(0.9, 1, u) * 0.1; pose.lean = 0.1;
+      api.pull = 0.3 + above * 1.8;
     }
+    const step = pose.turn;
+    pose.footL.set(-0.14 * Math.cos(step), 0.09, 0.14 * Math.sin(step)); pose.footR.set(0.14 * Math.cos(step), 0.09, -0.14 * Math.sin(step));
     if (kick > 0) {
-      const j = Math.sin(Math.min(1, kick) * Math.PI);
+      const j = Math.sin(Math.min(1, kick) * Math.PI) ** 2;
+      pose.holdL *= 1 - j * 0.6; pose.holdR *= 1 - j * 0.6;
       pose.bob += j * 0.55;
       pose.footL.y += j * 0.75; pose.footR.y += j * 0.55;
       pose.footL.x -= j * 0.22; pose.footR.x += j * 0.22;
@@ -479,24 +562,22 @@ export function createPuppet(role: Role, meshes: Meshes): Puppet {
   const setGoals = (bow: number, sway: number) => {
     const fx = Math.sin(pose.turn), fz = Math.cos(pose.turn);
     const lean = pose.lean + bow * 1.05;
-    goal[PELVIS].set(0, 0.93 + pose.bob, -bow * 0.14);
+    goal[PELVIS].set(pose.x, 0.93 + pose.bob, -bow * 0.14);
     const up = Math.cos(lean) * 0.6, out = Math.sin(lean) * 0.6;
-    goal[NECK].set(fx * out + sway * 0.25, goal[PELVIS].y + up, goal[PELVIS].z + fz * out);
-    goal[HEAD].set(goal[NECK].x + fx * (0.06 + bow * 0.26) + sway * 0.06, goal[NECK].y + 0.29 - bow * 0.16, goal[NECK].z + fz * (0.06 + bow * 0.26));
+    goal[NECK].set(pose.x * 1.6 + fx * out + sway * 0.1, goal[PELVIS].y + up, goal[PELVIS].z + fz * out);
+    goal[HEAD].set(goal[NECK].x + fx * (0.06 + bow * 0.26) + sway * 0.03, goal[NECK].y + 0.29 - bow * 0.16, goal[NECK].z + fz * (0.06 + bow * 0.26));
     for (const [side, sh, el, ha, hip, kn, ft, hand, foot] of [
       [-1, SH_L, EL_L, HA_L, HIP_L, KN_L, FT_L, pose.handL, pose.footL],
       [1, SH_R, EL_R, HA_R, HIP_R, KN_R, FT_R, pose.handR, pose.footR],
     ] as const) {
       goal[sh].set(goal[NECK].x + side * 0.25 * fz, goal[NECK].y - 0.09, goal[NECK].z - side * 0.25 * fx);
-      goal[hip].set(side * 0.13 * fz, goal[PELVIS].y - 0.05, goal[PELVIS].z - side * 0.13 * fx);
+      goal[hip].set(pose.x + side * 0.13 * fz, goal[PELVIS].y - 0.05, goal[PELVIS].z - side * 0.13 * fx);
       goal[ha].copy(hand);
-      goal[ha].y += pose.bob * 0.7;
       if (bow > 0) goal[ha].lerp(tmpB.set(side < 0 ? -0.72 : 0.1, side < 0 ? 1.12 : 0.92, side < 0 ? 0.12 : 0.42), bow);
       goal[ft].copy(foot);
-      middle(goal[sh], goal[ha], UPPER, FORE, tmpB.set(side * 0.8, -0.7, -0.5), goal[el]);
+      middle(goal[sh], goal[ha], UPPER, FORE, tmpB.set(side * 0.8 * fz - fx * 0.5, -0.7, -side * 0.8 * fx - fz * 0.5), goal[el]);
       middle(goal[hip], goal[ft], THIGH, SHIN, tmpB.set(fx + side * 0.12, 0.05, fz), goal[kn]);
     }
-    for (const g of goal) g.x += pose.x;
   };
 
   const place = (object: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3, forward: THREE.Vector3) => {
@@ -513,10 +594,11 @@ export function createPuppet(role: Role, meshes: Meshes): Puppet {
     role, root, body, anchors, pull: 0, life: 1,
     poke: () => { if (kick <= 0) kick = 1; },
     update: ({ time, dt, attached, bow, sway }) => {
-      phase = time + role.length * 1.7;
-      api.life = Math.min(1, Math.max(0, api.life + (attached ? dt * 0.95 : -dt * 7)));
+      // роль играет с начала, когда куклу подняли, и замирает на поклоне
+      phase = api.life === 0 ? 0 : phase + dt * (1 - bow);
+      api.life = Math.min(1, Math.max(0, api.life + (attached ? dt * 0.75 : -dt * 7)));
       kick = Math.max(0, kick - dt * 1.25);
-      act(phase);
+      act(phase, time);
       // на поклон все выходят на свои места лицом в зал
       pose.x *= 1 - bow; pose.turn *= 1 - bow;
       pose.footL.lerp(tmpA.set(-0.14, 0.09, 0), bow); pose.footR.lerp(tmpB.set(0.14, 0.09, 0), bow);
@@ -551,65 +633,79 @@ export function createPuppet(role: Role, meshes: Meshes): Puppet {
         }
       }
 
+      // ожившая кукла точно стоит в позе, физика остаётся падению и подъёму
+      settled = ease(0.5, 1, api.life);
+      for (let i = 0; i < COUNT; i++) {
+        if (settled === 1) { now[i].copy(goal[i]); old[i].copy(goal[i]); }
+        shown[i].lerpVectors(now[i], goal[i], settled);
+      }
+
       // --- кости по точкам ---
-      const right = new THREE.Vector3().subVectors(now[SH_R], now[SH_L]).normalize();
-      const spine = new THREE.Vector3().subVectors(now[NECK], now[PELVIS]).normalize();
+      const right = new THREE.Vector3().subVectors(shown[SH_R], shown[SH_L]).normalize();
+      const spine = new THREE.Vector3().subVectors(shown[NECK], shown[PELVIS]).normalize();
       facing.crossVectors(right, spine).normalize();
-      place(torso, now[NECK], now[PELVIS], facing);
-      place(upperL, now[SH_L], now[EL_L], facing); place(upperR, now[SH_R], now[EL_R], facing);
-      place(foreL, now[EL_L], now[HA_L], facing); place(foreR, now[EL_R], now[HA_R], facing);
-      place(thighL, now[HIP_L], now[KN_L], facing); place(thighR, now[HIP_R], now[KN_R], facing);
-      place(shinL, now[KN_L], now[FT_L], facing); place(shinR, now[KN_R], now[FT_R], facing);
-      handL.position.copy(now[HA_L]); handL.quaternion.copy(foreL.quaternion);
-      handR.position.copy(now[HA_R]); handR.quaternion.copy(foreR.quaternion);
+      place(torso, shown[NECK], shown[PELVIS], facing);
+      place(upperL, shown[SH_L], shown[EL_L], facing); place(upperR, shown[SH_R], shown[EL_R], facing);
+      place(foreL, shown[EL_L], shown[HA_L], facing); place(foreR, shown[EL_R], shown[HA_R], facing);
+      place(thighL, shown[HIP_L], shown[KN_L], facing); place(thighR, shown[HIP_R], shown[KN_R], facing);
+      place(shinL, shown[KN_L], shown[FT_L], facing); place(shinR, shown[KN_R], shown[FT_R], facing);
+      handL.position.copy(shown[HA_L]); handL.quaternion.copy(foreL.quaternion).slerp(pose.gripL, pose.holdL * settled * (1 - bow * 0.6));
+      handR.position.copy(shown[HA_R]); handR.quaternion.copy(foreR.quaternion).slerp(pose.gripR, pose.holdR * settled * (1 - bow * 0.6));
       // стопа держится ровно, пока кукла на ногах, и повисает в воздухе
       for (const [foot, id, shin] of [[footL, FT_L, shinL], [footR, FT_R, shinR]] as const) {
-        foot.position.copy(now[id]);
-        const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.min(0.7, Math.max(0, now[id].y - 0.1) * 1.6), pose.turn, 0, 'YXZ'));
+        foot.position.copy(shown[id]);
+        const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.min(0.7, Math.max(0, shown[id].y - 0.1) * 1.6), pose.turn, 0, 'YXZ'));
         foot.quaternion.copy(shin.quaternion).slerp(flat, 0.35 + slack * 0.65);
       }
-      const upright = new THREE.Quaternion().setFromEuler(new THREE.Euler(pose.nod + bow * 0.85, pose.turn * 0.85 + pose.look, sway * -0.12 + Math.sin(phase * 2.1) * 0.04, 'YXZ'));
+      const upright = new THREE.Quaternion().setFromEuler(new THREE.Euler(pose.nod + bow * 0.85, pose.turn * 0.85 + pose.look, sway * -0.06 + wave(time, 4.8) * 0.02, 'YXZ'));
       const limp = torso.quaternion.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0.55, 0.2, 0.3)));
       headTurn.slerp(limp.slerp(upright, slack), Math.min(1, dt * 12));
-      head.position.copy(now[HEAD]); head.quaternion.copy(headTurn);
+      head.position.copy(shown[HEAD]); head.quaternion.copy(headTurn);
 
       // --- лицо: без нитей глаза закрываются ---
-      const blink = Math.sin(phase * 1.9) > 0.985 ? 1 : 0;
+      const wink = (time + role.length * 0.9) % 4.3;
+      const blink = wink < 0.24 ? Math.sin((wink / 0.24) * Math.PI) ** 2 : 0;
       const shut = Math.max(blink, 1 - slack);
       lids.forEach((lid) => { lid.rotation.x = -0.75 + shut * 1.55; });
       eyes.forEach((eye) => { eye.rotation.set(-pose.nod * 0.5, pose.look * 0.6, 0); });
 
-      if (screen) { screen.map?.offset.set(0, 0); screen.color.setScalar(0.25 + slack * (0.95 + Math.sin(phase * 21) * 0.08)); }
-      if (mark) mark.opacity = stamped * slack;
+      if (screen) { screen.map?.offset.set(0, 0); screen.color.setScalar(0.25 + slack * (0.95 + wave(phase, 1.2) * 0.05)); }
       if (bug) {
-        const t = phase * 0.9 + 0.62;
-        const hit = (phase * 1.15) % 1;
         // без кукловода баг спокойно разгуливает по сцене
-        const calm = 1 - slack;
-        bug.position.set(Math.sin(t) * (0.62 + calm * 0.45), hit > 0.74 && hit < 0.95 ? Math.sin((hit - 0.74) / 0.21 * Math.PI) * 0.35 * slack : 0, 0.62 + Math.cos(t * 1.7) * 0.14);
-        bug.rotation.y = Math.atan2(Math.cos(t), 0.3);
-        bug.rotation.z = Math.sin(phase * 30) * 0.06;
+        const c = Math.cos(TURN), n = Math.sin(TURN), x = BARREL.x - 0.05;
+        tmpA.set(x * c + BARREL.z * n, bugBase, -x * n + BARREL.z * c);
+        tmpB.set(wave(time, 7.2) * 0.9, 0, 1.15);
+        bug.position.lerpVectors(tmpB, tmpA, settled);
+        bug.rotation.y = wave(time + 1.8, 7.2) * 1.2 * (1 - settled);
       }
       cubes.forEach((cube, i) => {
-        const u = (phase * 0.7 + i / cubes.length) % 1;
-        const a = u * Math.PI * 2;
-        tmpA.set(pose.x + Math.cos(a) * 0.44, 1.62 + Math.sin(a) * (Math.sin(a) > 0 ? 1.15 : 0.32) , 0.42);
+        const side = i % 2 ? 1 : -1, beat = phase / THROW.period + (side > 0 ? 0.5 : 0) + (i > 1 ? 1 : 0);
+        const u = beat % 2, k = ease(0, 1, settled) * (1 - bow);
+        let roll = 0;
+        if (u < THROW.dwell) juggle(tmpA, side, u);
+        else {
+          const f = (u - THROW.dwell) * THROW.period;
+          tmpA.set(side * (THROW.inner + DRIFT * f), THROW.y + LAUNCH * f - (GRAVITY * f * f) / 2, 0.34);
+          roll = ease(0, 1, f / FLIGHT) * Math.PI * 2;
+        }
+        // кубик лежит на ладони
+        tmpA.y += 0.135; tmpA.z += 0.1;
         tmpB.set((i - 1.5) * 0.34, 0.1, 0.5 + (i % 2) * 0.16);
-        const k = slack > 0.6 ? (slack - 0.6) / 0.4 : 0;
-        cube.position.lerp(tmpB.lerp(tmpA, k), Math.min(1, dt * (k > 0 ? 14 : 7)));
-        cube.rotation.set(phase * 2.2 * k + i, phase * 1.6 * k + i * 0.4, 0);
-        if (k === 0) cube.rotation.set(0, i * 0.7, 0);
+        cubeK[i] += (k - cubeK[i]) * (k > cubeK[i] ? 1 : Math.min(1, dt * 5));
+        cube.position.lerpVectors(tmpB, tmpA, cubeK[i]);
+        cube.rotation.set(-roll * cubeK[i], (i * 0.7 - 1) * (1 - cubeK[i]), 0);
       });
       if (book) {
-        tmpA.addVectors(now[HA_L], now[HA_R]).multiplyScalar(0.5);
-        tmpA.y += 0.07;
-        tmpB.set(pose.x + 0.55, 0.05, 0.62);
-        bookSpin.lerp(tmpB.lerp(tmpA, slack), Math.min(1, dt * 22));
+        // книга держится за левую кисть, правая может отпустить
+        wristL.set(-0.2, -0.265, 0).applyAxisAngle(gx.set(1, 0, 0), BOOK_TILT);
+        tmpA.copy(shown[HA_L]).sub(wristL);
+        tmpB.set(0.55, 0.05, 0.62);
+        bookSpin.lerp(tmpB.lerp(tmpA, settled), settled === 1 ? 1 : Math.min(1, dt * 14));
         book.position.copy(bookSpin);
-        book.rotation.set(-0.5 * slack - (1 - slack) * 1.45, pose.turn * slack, 0, 'YXZ');
+        book.rotation.set(BOOK_TILT * settled - (1 - settled) * 1.45, 0, 0, 'YXZ');
       }
       ANCHORS.forEach((id, i) => {
-        anchors[i].copy(now[id]);
+        anchors[i].copy(shown[id]);
         if (id === HEAD) anchors[i].add(tmpA.set(0, 0.26, 0).applyQuaternion(headTurn));
         root.localToWorld(anchors[i]);
       });

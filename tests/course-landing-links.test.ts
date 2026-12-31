@@ -53,9 +53,6 @@ async function landingHrefs(courseSlug: string) {
 describe('ссылки бесплатных уроков на лендингах', () => {
   it.each(catalog.map((course) => course.slug))('%s: каждый предлагаемый урок существует и бесплатен', async (slug) => {
     const hrefs = await landingHrefs(slug);
-    // У этих двух лендингов нет отдельного CTA бесплатного урока.
-    // #2337: у агентов CTA один и стоит после тарифов; повтор из блока ответов до тарифов гостю не выводится.
-    expect(hrefs).toHaveLength(['ai-cartoons', 'claude-code'].includes(slug) ? 0 : 1);
     for (const href of hrefs) {
       const url = new URL(href, 'https://gelato.education');
       const [, , targetSlug, , number] = url.pathname.split('/');
@@ -65,15 +62,17 @@ describe('ссылки бесплатных уроков на лендингах
       expect(lesson?.access).toBe('free');
       expect(url.searchParams.get('from')).toBe(slug === 'claude-code-agents' ? 'course_landing' : 'vibe_landing');
     }
+    // daadd29: с лендингов гостя не уводим даже на бесплатный урок
+    expect(hrefs).toEqual([]);
   });
 
-  it('берёт номер первого бесплатного урока из данных текущего курса', async () => {
+  it('не предлагает гостю урок при любом составе бесплатных уроков', async () => {
     const course = catalog.find((course) => course.slug === 'claude-code-agents')!;
     const original = course.lessons;
     course.lessons = [{ number: 2, access: 'paid' }, { number: 5, access: 'free' }, { number: 7, access: 'free' }]
       .map((lesson) => ({ ...original[0], ...lesson }));
     try {
-      expect(await landingHrefs(course.slug)).toEqual(['/courses/claude-code-agents/lessons/5?from=course_landing']);
+      expect(await landingHrefs(course.slug)).toEqual([]);
       course.lessons = [];
       expect(await landingHrefs(course.slug)).toEqual([]);
     } finally {

@@ -7,12 +7,15 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteNavDesktop, SiteNavMobile } from '@/components/site-nav';
 import type { Reel } from '@/lib/reels';
 
-const mocks = vi.hoisted(() => ({ listPublishedReels: vi.fn(), menuOpen: true }));
+const mocks = vi.hoisted(() => ({ listPublishedReels: vi.fn(), menuOpen: true, student: false }));
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db/reels', () => ({ listPublishedReels: mocks.listPublishedReels }));
 vi.mock('@/lib/db/courses', () => ({ getPublishedCoursesWithLessons: async () => [] }));
-vi.mock('@/lib/db/subscriptions', () => ({ getSubscription: vi.fn() }));
-vi.mock('@/lib/session', () => ({ getSession: async () => null }));
+vi.mock('@/lib/db/subscriptions', () => ({
+  getSubscription: async () => ({ status: 'active', startsAt: 0, expiresAt: null, courseIds: [] }),
+}));
+vi.mock('@/lib/db/progress', () => ({ getCompletedLessonIds: vi.fn(), getStudyStreak: async () => 0 }));
+vi.mock('@/lib/session', () => ({ getSession: async () => (mocks.student ? { uid: 'u', email: 'u@example.com' } : null) }));
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
 vi.mock('next/link', () => ({ default: (props: React.ComponentProps<'a'>) => <a {...props} /> }));
 vi.mock('@/components/gelato-logo', () => ({ GelatoLogo: () => <span>GELATO</span> }));
@@ -32,7 +35,7 @@ const reel: Reel = {
 };
 const feedLinks = (html: string) => html.match(/\bhref="\/reels"/g) ?? [];
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { mocks.student = false; vi.unstubAllGlobals(); });
 
 describe.each([
   { state: 'empty', visible: false },
@@ -70,16 +73,22 @@ describe.each([
     expect(html).toContain('Аккаунт');
   });
 
-  it('gates the home link after the offer, never in the hero', async () => {
+  it('gates the home link for a student', async () => {
+    mocks.student = true;
+    const html = renderToStaticMarkup(await HomePage());
+    expect(html).toContain('href="/free"');
+    expect(feedLinks(html)).toHaveLength(visible ? 1 : 0);
+    expect(html.includes('Короткие видео')).toBe(visible);
+  });
+
+  it('never shows the home link to a guest', async () => {
     const html = renderToStaticMarkup(await HomePage());
     const hero = html.match(/<section\b[\s\S]*?<\/section>/)?.[0] ?? '';
     expect(hero).toContain('href="/courses"');
-    // #2337: до обучений гостя со страницы не уводим, обе ссылки стоят ниже
-    expect(hero).not.toContain('href="/free"');
-    expect(html).toContain('href="/free"');
-    expect(feedLinks(hero)).toHaveLength(0);
-    expect(feedLinks(html)).toHaveLength(visible ? 1 : 0);
-    expect(html.includes('Короткие видео')).toBe(visible);
+    // daadd29: гостя с главной не уводим, обе ссылки остались только ученику
+    expect(html).not.toContain('href="/free"');
+    expect(feedLinks(html)).toHaveLength(0);
+    expect(html).not.toContain('Короткие видео');
   });
 
   it('gates the llms.txt feed entry without losing other sections', async () => {

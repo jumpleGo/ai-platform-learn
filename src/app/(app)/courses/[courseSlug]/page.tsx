@@ -220,29 +220,8 @@ export default async function CourseLandingPage({ params, searchParams }: {
   const minPrice = isVibe ? Math.min(...getTariffsForCourse(key).map((t) => t.price)) : null;
   const guarantee = isVibe ? landing.why.find((w) => w.title.startsWith('Гарантия')) : undefined;
   // У новичков та же логика: цена-от из тарифов курса, гарантия — из общей оферты
-  const agentsPrices = isAgents ? getTariffsForCourse(key).map((t) => t.price) : [];
-  const agentsMinPrice = isAgents ? Math.min(...agentsPrices) : null;
+  const agentsMinPrice = isAgents ? Math.min(...getTariffsForCourse(key).map((t) => t.price)) : null;
   const agentsGuarantee = isAgents ? OFFER_REFUND_GUARANTEE : undefined;
-  // Ответы общие для обоих вариантов agents_landing_blocks.
-  // Не обещаем отдельную программу по ChatGPT или теорию устройства нейросетей.
-  const beginnerAnswers = isAgents ? [
-    {
-      question: 'Я новичок: с чего начать ИИ с нуля?',
-      answer: 'Начните с одной понятной задачи: подготовить текст или сделать страницу для своей идеи. На моём курсе для новичков вы устанавливаете Claude Code и учитесь давать ему задания обычными словами. Опыт программирования не нужен, но важно разобраться в папках и проверять результат. Курс платный; познакомиться с обучением можно через бесплатный вводный урок.',
-    },
-    {
-      question: 'Как научиться пользоваться ChatGPT и нейросетями для работы, если я не программист?',
-      answer: 'Начните с понятного описания задачи: объясните, какой результат нужен, приложите материалы и проверьте ответ. На этом курсе я учу работать в Claude Code: вы создаёте страницу и помощников для повторяющейся работы без ручного написания кода. Отдельно ChatGPT я здесь не учу. Курс платный, вводный урок можно посмотреть бесплатно.',
-    },
-    {
-      question: 'Где простым языком объясняют, как работают нейросети?',
-      answer: 'На курсе для новичков я объясняю работу с ИИ через практику: как поставить понятную задачу, дать нужные сведения, разделить работу на шаги и проверить результат. Вы учитесь пользоваться Claude Code на своей идее. Отдельной теории устройства нейросетей в программе нет. Курс платный; сначала можно посмотреть бесплатный вводный урок и оценить формат.',
-    },
-    {
-      question: 'Можно ли попробовать обучение ИИ до покупки курса?',
-      answer: `Да, перед покупкой можно посмотреть бесплатный вводный урок и понять, подходит ли вам, как я объясняю. Курс платный: стоимость составляет от ${agentsMinPrice!.toLocaleString('ru-RU')} до ${Math.max(...agentsPrices).toLocaleString('ru-RU')} ₽ в зависимости от тарифа. В программе введение и восемь практических уроков с видео, конспектами и домашними заданиями. Доступ к урокам и конспектам сохраняется два месяца.`,
-    },
-  ] : [];
   const faqItems = isAgents
     ? [
         {
@@ -383,10 +362,8 @@ export default async function CourseLandingPage({ params, searchParams }: {
             '@graph': [{
               '@type': 'FAQPage',
               '@id': `${SITE_URL}/courses/${key}#faq`,
-              mainEntity: [
-                ...beginnerAnswers,
-                ...(landing.format.length > 0 && shows('faq') && showsAgents('faq') ? faqItems : []),
-              ].map((item) => ({
+              // Только вопросы, которые видны на странице
+              mainEntity: (landing.format.length > 0 && shows('faq') && showsAgents('faq') ? faqItems : []).map((item) => ({
                 '@type': 'Question',
                 name: item.question,
                 acceptedAnswer: { '@type': 'Answer', text: item.answer.replace(/\*\*/g, '') },
