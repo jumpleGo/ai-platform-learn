@@ -1,13 +1,9 @@
-import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import CourseLandingPage from '@/app/(app)/courses/[courseSlug]/page';
-import { RichText } from '@/components/markdown';
 import { getCourseLanding } from '@/lib/course-landings';
-import { GET as llmsTxt } from '@/app/llms.txt/route';
-import { GET as llmsFullTxt } from '@/app/llms-full.txt/route';
 
-// №2787: обещание «Вводный урок открыт без оплаты» нажимается и ведёт на урок 1.
+// №2787: обещание открытого вводного урока убрано: открыть урок с этой страницы нельзя (daadd29).
 // Рендерим настоящую серверную страницу; БД, сессия и кнопки оплаты заменены.
 const { catalog } = vi.hoisted(() => ({
   catalog: [{
@@ -31,13 +27,11 @@ vi.mock('@/components/payment/tariff-cards', () => ({ TariffCards: () => null })
 vi.mock('@/components/lead-capture', () => ({ LeadCapture: () => null }));
 vi.mock('@/components/experiment-exposure', () => ({ ExperimentExposure: () => null }));
 
-const LESSON = '/courses/claude-code-agents/lessons/1';
-const PHRASE = 'Вводный урок открыт без оплаты. Посмотрите, как я объясняю, и решите, ваш ли это формат.';
-const RAW_LINK = /\]\(|\[Вводный урок\]/;
+const PROMISE = /Сначала бесплатно, потом решение|Вводный урок открыт/;
 // Неразрывные пробелы расставляет сама витрина, для сверки слов они не важны
 const plain = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\u00a0/g, ' ');
 
-describe('ссылка на вводный урок на странице claude-code-agents', () => {
+describe('страница claude-code-agents не обещает открытый вводный урок', () => {
   let html = '';
   beforeAll(async () => {
     html = renderToStaticMarkup(await CourseLandingPage({
@@ -46,26 +40,16 @@ describe('ссылка на вводный урок на странице claude
     }));
   });
 
-  it('слова «Вводный урок» ведут на урок 1, ссылка на урок одна и стоит после тарифов', () => {
-    const links = [...html.matchAll(/<a\b[^>]*href="([^"]*\/lessons\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)];
-    expect(links.map((link) => [link[1], plain(link[2])])).toEqual([[LESSON, 'Вводный урок']]);
-    expect(html.indexOf('id="pricing"')).toBeGreaterThan(-1);
-    expect(links[0].index).toBeGreaterThan(html.indexOf('id="pricing"'));
+  it('карточки с обещанием нет, ссылок на уроки нет', () => {
+    expect(plain(html)).not.toMatch(PROMISE);
+    expect(html).not.toMatch(/href="[^"]*\/lessons\//);
   });
 
-  it('видимый текст фразы не изменился', () => {
-    const card = getCourseLanding('claude-code-agents')!.why.find((item) => item.title === 'Сначала бесплатно, потом решение')!;
-    expect(plain(renderToStaticMarkup(createElement(RichText, { text: card.note })))).toBe(PHRASE);
-    expect(plain(html)).toContain(PHRASE);
-  });
-
-  it('разметка ссылки не выходит сырыми символами в HTML, JSON-LD и текстовые версии', async () => {
-    expect(html).toContain('application/ld+json');
-    expect(html).not.toMatch(RAW_LINK);
-    for (const route of [llmsTxt, llmsFullTxt]) {
-      const text = await (await route()).text();
-      expect(text).toContain('/courses/claude-code-agents');
-      expect(text).not.toContain('[Вводный урок]');
-    }
+  it('остальные три карточки на месте и стоят в три колонки', () => {
+    const titles = getCourseLanding('claude-code-agents')!.why.map((item) => plain(item.title));
+    expect(titles).toEqual(['Объясняю сложное просто', 'Живые разборы вашего проекта', 'Поток из 5 человек']);
+    for (const title of titles) expect(plain(html)).toContain(title);
+    const grid = html.slice(0, html.indexOf('Мой метод')).match(/<div class="(grid [^"]*)"/g)!.at(-1);
+    expect(grid).toBe('<div class="grid grid-cols-1 gap-5 lg:grid-cols-3"');
   });
 });

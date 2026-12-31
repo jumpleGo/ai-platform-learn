@@ -86,17 +86,13 @@ describe('Свёрнутые ответы новичкам на лендинге
     expect(plain(answersBlock(html))).not.toMatch(/бесплатн\S* курс/iu);
   });
 
-  // daadd29: блок бесплатных уроков убран, какой бы номер у урока ни был.
-  // №2787: осталась ровно одна ссылка, слова «Вводный урок» ведут на урок 1
-  it.each([1, 3])('уводит гостя только ссылкой «Вводный урок» на урок 1, бесплатный урок %s', async (number) => {
+  // daadd29: гостя с лендинга не уводим даже на бесплатный урок, какой бы номер у него ни был
+  it.each([1, 3])('не предлагает гостю уйти на бесплатный урок %s', async (number) => {
     const course = courseFixture('claude-code-agents');
     course.lessons[0].number = number;
     const html = await renderLanding(course.slug!, 'control', course);
     expect(html).not.toContain('id="after-pricing"');
-    expect(html.match(/href="[^"]*\/lessons\//g)).toHaveLength(1);
-    const lessonLinks = [...html.matchAll(/<a\b[^>]*href="([^"]*\/lessons\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)];
-    expect(lessonLinks.map(([, href, text]) => [href, plain(text)]))
-      .toEqual([['/courses/claude-code-agents/lessons/1', 'Вводный урок']]);
+    expect(html).not.toMatch(/href="[^"]*\/lessons\//);
   });
 
   it.each(['control', 'core'])('содержит один FAQPage ровно с теми вопросами и ответами, что видны на странице (%s)', async (variant) => {
