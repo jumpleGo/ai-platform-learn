@@ -59,4 +59,16 @@ describe('статья о пропавших своих GPT в ChatGPT (#2858)',
     expect(post.body).toContain('Дату отключения смотрите в уведомлении');
     expect(JSON.stringify(post)).not.toMatch(/феврал/i);
   });
+
+  it('не обещает перенос всем и говорит, что делать без него', () => {
+    const section = post.body.split('## Если GPT ещё работает')[1].split('\n## ')[0];
+    expect(section).toContain('доступен только тем, у кого есть отсрочка');
+    expect(section).toContain('Если пункта «Перенести в плагин» нет');
+    expect(section).toContain('сохраните у себя его инструкции и файлы');
+  });
+
+  it('оговаривает запрос отсрочки для Enterprise и непроверенный портал', () => {
+    expect(post.body).toMatch(/Enterprise: они \[и сейчас могут запросить отсрочку\]/);
+    expect(post.body).toContain('Откроется ли портал из России, мы не проверяли');
+  });
 });
