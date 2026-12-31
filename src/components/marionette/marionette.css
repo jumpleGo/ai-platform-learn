@@ -26,6 +26,8 @@ html:has(.mr) { background: #070a24; scrollbar-color: #c10f2c #070a24; }
     radial-gradient(90% 70% at 50% 40%, transparent, #12020c 95%),
     repeating-linear-gradient(90deg, #5e0718 0, #c10f2c 2.2vw, #8b0a20 3.4vw, #5e0718 5vw);
 }
+html[data-marionette='poster'] .mr::before { background: linear-gradient(#070a2430, #070a2430), url(/marionette/poster.webp) 50% 100% / cover; }
+@media (max-aspect-ratio: 85/100) { html[data-marionette='poster'] .mr::before { background-image: linear-gradient(#070a2430, #070a2430), url(/marionette/poster-narrow.webp); } }
 .mr-canvas { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100lvh; opacity: 0; transition: opacity 700ms ease; }
 .mr-canvas.is-ready { opacity: 1; }
 
@@ -50,7 +52,7 @@ html:has(.mr) { background: #070a24; scrollbar-color: #c10f2c #070a24; }
 .mr-button:hover { background: #ffd35c; transform: translateY(-2px); box-shadow: 0 7px 0 #a34d00, 0 20px 38px #0008; }
 .mr-button:active { transform: translateY(4px); box-shadow: 0 1px 0 #a34d00, 0 6px 14px #0007; }
 
-.mr-hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 100svh; min-height: 560px; }
+.mr-hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 100svh; min-height: 340px; }
 .mr-hero h1 { position: absolute; inset: 38% var(--mr-edge) auto; text-align: center; font-size: clamp(2.2rem, 6.6vw, 6rem); line-height: 1.06; transition: opacity 400ms ease; }
 .mr-hero h1 span { display: block; }
 /* готовая сцена рисует заголовок сама, между рукой и куклами */
@@ -129,6 +131,25 @@ html[data-marionette='ready'] .mr-hero h1 { opacity: 0; }
   .mr-cut-in { padding-bottom: 46svh; }
   .mr-act { align-items: flex-end; min-height: 150svh; padding-bottom: 27svh; }
   .mr-tall { padding-bottom: 12svh; min-height: 190svh; }
-  .mr-panel::before { inset: -5rem -2rem -30svh; background: linear-gradient(transparent, #070a24f0 5.5rem); }
+  .mr-panel::before { inset: -5rem -100vw -30svh; background: linear-gradient(transparent, #070a24f0 5.5rem); }
   .mr-ticket-stub { grid-template-columns: 1fr; }
+}
+@media (max-aspect-ratio: 85/100) and (max-height: 640px) {
+  .mr-hero-foot p { font-size: 0.9375rem; line-height: 1.4; }
+  .mr-act:not(.mr-tall) h2 { font-size: 1.5rem; }
+  .mr-panel > p:not(.mr-role) { margin-top: 0.9rem; font-size: 1rem; line-height: 1.5; }
+  .mr-role { margin-bottom: 0.5rem; }
+  .mr-threads { margin-top: 1.25rem; }
+  .mr-threads li { height: 2rem; }
+}
+/* телефон боком */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .mr-hero-foot { padding-top: 2.5rem; padding-bottom: 0.9rem; }
+  .mr-hero-foot p { font-size: 0.9375rem; line-height: 1.35; }
+  .mr-button { min-height: 46px; font-size: 1rem; }
+  .mr-panel { width: min(24rem, 48%); }
+  .mr-panel > p:not(.mr-role) { margin-top: 0.8rem; font-size: 1rem; line-height: 1.45; }
+  .mr-act:not(.mr-tall) h2 { font-size: 1.6rem; }
+  .mr-threads { display: none; }
+  .mr-tall { min-height: 260svh; }
 }

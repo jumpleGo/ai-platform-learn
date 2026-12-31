@@ -22,9 +22,14 @@ export function MarionetteStage() {
         title: { ...TITLE, family },
         calm: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         onReady: () => { document.documentElement.dataset.marionette = 'ready'; setReady(true); },
+        onLose: () => { delete document.documentElement.dataset.marionette; setReady(false); },
       }, abort.signal))
       .then((show) => { if (abort.signal.aborted) show.dispose(); else dispose = show.dispose; })
-      .catch((error: unknown) => { console.error('Сцена не запустилась:', error); });
+      .catch((error: unknown) => {
+        // без видеокарты показываем снимок спектакля
+        document.documentElement.dataset.marionette = 'poster';
+        console.warn('Сцена не запустилась:', error);
+      });
     return () => { abort.abort(); dispose(); delete document.documentElement.dataset.marionette; };
   }, []);
 

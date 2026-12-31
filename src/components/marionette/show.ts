@@ -4,10 +4,12 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { fuse } from './fuse';
+import { loadArt } from './gaze';
 import { createHand } from './hand';
 import { COLORS, gold, lacquer, paint, woodTexture } from './materials';
 import { loadMeshes } from './meshes';
-import { createPuppet, ROLES, STRINGS } from './puppet';
+import { createPuppet, ROLES, STRINGS, type Puppet } from './puppet';
 import { createStrings } from './strings';
 import { createTheatre } from './theatre';
 
@@ -17,6 +19,7 @@ export type ShowOptions = {
   title: { wide: string[]; narrow: string[]; family: string };
   calm: boolean;
   onReady: () => void;
+  onLose: () => void;
 };
 export type Show = { dispose: () => void };
 
@@ -30,12 +33,30 @@ type Shot = {
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
 
-export async function createShow({ canvas, title, calm, onReady }: ShowOptions, signal: AbortSignal): Promise<Show> {
-  const [meshes] = await Promise.all([loadMeshes('/marionette/meshes.bin'), document.fonts.load(`400 80px ${title.family}`, 'Агенты')]);
+/** Полный набор — компьютеру с нормальной видеокартой, облегчённый — телефонам и слабым машинам. */
+function pickLite(): boolean {
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+  return window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 600 || navigator.hardwareConcurrency <= 4 || memory <= 4;
+}
+/** Отдать поток странице: сборка сцены не должна морозить прокрутку и нажатия. */
+const breathe = () => new Promise<void>((resolve) => { setTimeout(resolve, 0); });
+const FRAME = 1000 / 72;
+
+export async function createShow({ canvas, title, calm, onReady, onLose }: ShowOptions, signal: AbortSignal): Promise<Show> {
+  const lite = pickLite();
+  const [meshes, art] = await Promise.all([loadMeshes(`/marionette/meshes${lite ? '-lite' : ''}.bin`), loadArt(lite), document.fonts.load(`400 80px ${title.family}`, 'Агенты')]);
   if (signal.aborted) return { dispose: () => undefined };
 
-  const small = Math.min(window.innerWidth, window.innerHeight) < 700;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: lite, powerPreference: 'high-performance' });
+  const info = renderer.getContext().getExtension('WEBGL_debug_renderer_info');
+  const card = info ? String(renderer.getContext().getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+  if (/swiftshader|llvmpipe|software|basic render/i.test(card)) {
+    renderer.dispose();
+    throw new Error('Нет видеокарты, остаётся афиша');
+  }
+  renderer.shadowMap.autoUpdate = false;
+  // чтение журнала шейдеров останавливает поток до конца компиляции
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV === 'development';
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -55,7 +76,7 @@ export async function createShow({ canvas, title, calm, onReady }: ShowOptions, 
   key.position.set(-5, 12.5, 11);
   key.target.position.set(0, 2.5, 0);
   key.castShadow = true;
-  key.shadow.mapSize.setScalar(small ? 1024 : 2048);
+  key.shadow.mapSize.setScalar(lite ? 1024 : 2048);
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.02;
   key.shadow.radius = 5;
@@ -64,7 +85,7 @@ export async function createShow({ canvas, title, calm, onReady }: ShowOptions, 
   const rimBlue = new THREE.SpotLight('#5b7cff', 900, 30, 0.7, 0.8, 2);
   rimBlue.position.set(7, 9, -5);
   rimBlue.target.position.set(0, 3, 1);
-  rimBlue.castShadow = !small;
+  rimBlue.castShadow = !lite;
   rimBlue.shadow.mapSize.setScalar(1024);
   rimBlue.shadow.bias = -0.0006;
   rimBlue.shadow.normalBias = 0.03;
@@ -73,7 +94,7 @@ export async function createShow({ canvas, title, calm, onReady }: ShowOptions, 
   rimRed.target.position.set(0, 3, 1);
   const follow = new THREE.SpotLight('#fff1d4', 0, 26, 0.2, 0.5, 2);
   follow.position.set(2, 10, 9);
-  follow.castShadow = !small;
+  follow.castShadow = !lite;
   follow.shadow.mapSize.setScalar(1024);
   follow.shadow.bias = -0.0004;
   follow.shadow.normalBias = 0.02;
@@ -82,20 +103,30 @@ export async function createShow({ canvas, title, calm, onReady }: ShowOptions, 
   scene.add(key, key.target, rimBlue, rimBlue.target, rimRed, rimRed.target, follow, follow.target, alarm);
   const ambient = new THREE.HemisphereLight('#6d86ff', '#5a1626', 0.75);
   scene.add(ambient);
-  const ramp = [-4.2, 0, 4.2].map((x) => {
-    const light = new THREE.PointLight('#ff9d45', 15, 9, 1.7);
+  const rampPower = lite ? 20 : 9;
+  const ramp = (lite ? [0] : [-4.2, 0, 4.2]).map((x) => {
+    const light = new THREE.PointLight('#ff9d45', rampPower, lite ? 13 : 9, 1.7);
     light.position.set(x, 0.45, 4.6);
     scene.add(light);
     return light;
   });
 
   // --- труппа ---
-  const theatre = createTheatre();
+  await breathe();
+  const theatre = createTheatre(art, lite);
   scene.add(theatre.root);
+  await breathe();
   const hand = createHand(meshes);
   scene.add(hand.root);
-  const puppets = ROLES.map((role) => createPuppet(role, meshes));
-  puppets.forEach((p) => scene.add(p.root));
+  const troupe = new THREE.Group();
+  scene.add(troupe);
+  const puppets: Puppet[] = [];
+  for (const role of ROLES) {
+    await breathe();
+    const puppet = createPuppet(role, meshes);
+    puppets.push(puppet);
+    troupe.add(puppet.root, puppet.body);
+  }
   const PER = STRINGS + 1;
   const strings = createStrings(puppets.length * PER);
   scene.add(strings.object);
@@ -115,9 +146,11 @@ export async function createShow({ canvas, title, calm, onReady }: ShowOptions, 
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.014, 10, 24), gold());
     ring.position.y = 0.08;
     bar.add(ring);
-    scene.add(bar);
+    troupe.add(bar);
     return { group: bar, position: new THREE.Vector3(), velocity: new THREE.Vector3(), ready: false };
   });
+  troupe.add(fuse(bars.map((b) => b.group)));
+  const eyelet = new THREE.Vector3(0, 0.08, 0);
   const hooks = [[0, 0, 0.36], [-0.48, 0, 0.18], [0.48, 0, 0.18], [-0.32, 0, -0.16], [0.32, 0, -0.16]].map(([x, y, z]) => new THREE.Vector3(x, y, z));
 
   // --- афиша: заголовок висит между рукой и куклами, нити проходят перед ним ---
@@ -150,7 +183,7 @@ export async function createShow({ canvas, title, calm, onReady }: ShowOptions, 
   };
 
   // --- постобработка ---
-  const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: small ? 2 : 4 });
+  const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.28, 0.5, 1.25);
@@ -164,7 +197,8 @@ export async function createShow({ canvas, title, calm, onReady }: ShowOptions, 
   let handHome = new THREE.Vector3();
   let curtainEdge = 7;
   const homes = puppets.map(() => new THREE.Vector3());
-  let maxDpr = Math.min(window.devicePixelRatio, small ? 1.75 : 1.75);
+  const floor = lite ? 0.8 : 0.7;
+  let maxDpr = Math.min(window.devicePixelRatio, lite ? 1.75 : 1.5);
 
   const stage = () => {
     const aspect = width / height;
@@ -185,10 +219,10 @@ export async function createShow({ canvas, title, calm, onReady }: ShowOptions, 
     sign.scale.set(signWidth, signWidth / signRatio, 1);
     sign.position.set(0, narrow ? 5.6 : 4.45, -1.9);
 
-    const far = narrow ? 3.05 / (Math.tan(Math.PI / 12) * aspect) : 19.5;
+    const far = narrow ? Math.max(20.9, 3.05 / (Math.tan(Math.PI / 12) * aspect)) : 19.5;
     const base: Shot = {
       eye: new THREE.Vector3(0, narrow ? 5.1 : 3.7, far), look: new THREE.Vector3(0, narrow ? 5.35 : 4.35, 0),
-      dx: 0, dy: narrow ? -0.14 : -0.055, strings: 5, bow: 0, curtain: 1, gloom: 0, hand: 0, focus: -1,
+      dx: 0, dy: narrow ? (height < 640 ? -0.24 : -0.14) : -0.055, strings: 5, bow: 0, curtain: 1, gloom: 0, hand: 0, focus: -1,
     };
     // камера стоит так, чтобы край кулисы был чуть в кадре
     curtainEdge = Math.max(3.4, (far - 3.6) * Math.tan(Math.PI / 12) * aspect * 0.86);
@@ -208,6 +242,13 @@ export async function createShow({ canvas, title, calm, onReady }: ShowOptions, 
     ];
   };
 
+  const sizeEffects = () => {
+    if (lite) return;
+    composer.setPixelRatio(ratio);
+    composer.setSize(width, height);
+    // свечение размыто, ему хватает половины разрешения
+    bloom.setSize(width * ratio * 0.5, height * ratio * 0.5);
+  };
   const measure = () => {
     marks = Array.from(document.querySelectorAll<HTMLElement>('[data-shot]')).map((el) => {
       const box = el.getBoundingClientRect();
@@ -222,8 +263,7 @@ export async function createShow({ canvas, title, calm, onReady }: ShowOptions, 
       ratio = maxDpr;
       renderer.setPixelRatio(ratio);
       renderer.setSize(w, h, false);
-      composer.setPixelRatio(ratio);
-      composer.setSize(w, h);
+      sizeEffects();
       strings.resize(w, h);
       stage();
     }
@@ -254,7 +294,7 @@ export async function createShow({ canvas, title, calm, onReady }: ShowOptions, 
   const eye = new THREE.Vector3(), look = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
   const state = { shot: 0, handX: 0, handY: 0, lift: 0, sway: 0, curtain: 0, gloom: 0, bow: 0, px: 0, py: 0, focusX: 0, focus: 0 };
   const curls = [0.5, 0.5, 0.5, 0.5, 0.5];
-  let frame = 0, before = performance.now(), clock = 0, first = true, opened = 0, slow = 0, ticks = 0;
+  let frame = 0, before = performance.now(), clock = 0, first = true, opened = 0, slow = 0, ticks = 0, beat = 0;
 
   const locate = () => {
     const middle = window.scrollY + height / 2;
@@ -269,6 +309,10 @@ export async function createShow({ canvas, title, calm, onReady }: ShowOptions, 
 
   const tick = (time: number) => {
     frame = requestAnimationFrame(tick);
+    // на экранах 120 Гц рисуем каждый второй кадр, при спокойном режиме хватает 30
+    if (!first && time - before < (calm ? 30 : FRAME * 0.9)) return;
+    // под окном оплаты сцена замирает: размытие поверх живого кадра слишком дорогое
+    if (!first && document.body.style.overflow === 'hidden') { before = time; return; }
     const real = (time - before) / 1000;
     before = time;
     const dt = Math.min(real, 1 / 24);
@@ -277,11 +321,11 @@ export async function createShow({ canvas, title, calm, onReady }: ShowOptions, 
     // видеокарта не тянет — снижаем чёткость, а не частоту кадров
     if (!first && real < 0.2) {
       slow = slow * 0.96 + real * 0.04;
-      if (++ticks > 90 && slow > 1 / 38 && ratio > 0.9) {
+      if (++ticks > 90 && slow > 1 / 42 && !calm && ratio > floor) {
         ticks = 0;
-        maxDpr = ratio = Math.max(0.9, ratio * 0.82);
+        maxDpr = ratio = Math.max(floor, ratio * 0.82);
         renderer.setPixelRatio(ratio); renderer.setSize(width, height, false);
-        composer.setPixelRatio(ratio); composer.setSize(width, height);
+        sizeEffects();
       }
     }
 
@@ -340,7 +384,7 @@ export async function createShow({ canvas, title, calm, onReady }: ShowOptions, 
       bar.group.position.copy(bar.position);
       bar.group.rotation.set(0.42 + Math.sin(clock * 1.3 + n) * 0.05, p.root.rotation.y, (attached ? (p.pull - 0.5) * 0.42 * p.life : Math.sin(clock * 1.1 + n) * 0.25) + state.sway * 0.12);
       bar.group.updateMatrixWorld(true);
-        strings.set(n * PER, tip, bar.group.children[3].getWorldPosition(b), p.pull, true, clock, dt);
+        strings.set(n * PER, tip, b.copy(eyelet).applyMatrix4(bar.group.matrixWorld), p.pull, true, clock, dt);
       hooks.forEach((hook, k) => strings.set(n * PER + 1 + k, a.copy(hook).applyMatrix4(bar.group.matrixWorld), p.anchors[k], p.pull * p.life, attached, clock, dt));
     });
     strings.commit();
@@ -353,7 +397,7 @@ export async function createShow({ canvas, title, calm, onReady }: ShowOptions, 
     rimRed.intensity = 130 * (0.35 + power * 0.65) + red * 260;
     ambient.intensity = 0.32 * (0.4 + power * 0.6);
     alarm.intensity = red * (20 + Math.sin(clock * 5) * 5);
-    ramp.forEach((light) => { light.intensity = 9 * (1 - red * 0.85); });
+    ramp.forEach((light) => { light.intensity = rampPower * (1 - red * 0.85); });
     follow.intensity = 230 * state.focus;
     follow.target.position.set(state.focusX / 0.72, 1.4, 0);
     follow.position.x = state.focusX / 0.72 + 2.5;
@@ -366,24 +410,46 @@ export async function createShow({ canvas, title, calm, onReady }: ShowOptions, 
     sign.material.opacity = signOn;
     sign.material.color.setScalar(0.1 + 0.98 * smooth(opened));
 
-    composer.render(dt);
+    // за закрытым занавесом рисовать некого
+    const hidden = opened === 1 && state.curtain < 0.004;
+    troupe.visible = hand.root.visible = strings.object.visible = !hidden;
+    // тени обновляются через кадр, прожектор-пистолет — только когда горит
+    beat++;
+    const slowTick = lite ? beat % 3 === 0 : beat % 2 === 0;
+    key.shadow.autoUpdate = slowTick;
+    rimBlue.shadow.autoUpdate = !slowTick;
+    follow.shadow.autoUpdate = slowTick && state.focus > 0.02;
+    renderer.shadowMap.needsUpdate = first || !lite || slowTick;
+    if (first) key.shadow.needsUpdate = rimBlue.shadow.needsUpdate = follow.shadow.needsUpdate = true;
+    if (lite) renderer.render(scene, camera); else composer.render(dt);
     if (first) { first = false; before = performance.now(); onReady(); }
   };
 
+  const onLost = (e: Event) => { e.preventDefault(); onLose(); };
+
   resize();
+  await breathe();
+  // шейдеры зависят от буфера вывода: компилируем под тот, в который пойдёт кадр
+  if (!lite) renderer.setRenderTarget(composer.readBuffer);
   await renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
   if (!signal.aborted) {
     window.addEventListener('resize', resize);
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown);
     frame = requestAnimationFrame(tick);
   }
+  // система отобрала видеопамять (частое дело на телефонах) — возвращаем афишу, а после восстановления сцену
+  canvas.addEventListener('webglcontextlost', onLost);
+  canvas.addEventListener('webglcontextrestored', onReady);
   const observer = new ResizeObserver(resize);
   observer.observe(document.body);
 
   return {
     dispose: () => {
       cancelAnimationFrame(frame);
+      canvas.removeEventListener('webglcontextlost', onLost);
+      canvas.removeEventListener('webglcontextrestored', onReady);
       observer.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onMove);

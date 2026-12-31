@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { fuse } from './fuse';
 import type { Meshes } from './meshes';
 import { cloth, COLORS, gold, lacquer, paint, woodTexture } from './materials';
 
@@ -31,6 +32,8 @@ export type PuppetInput = { time: number; dt: number; attached: boolean; bow: nu
 export type Puppet = {
   role: Role;
   root: THREE.Group;
+  /** Слитые сетки: лежат в сцене рядом с root, а двигаются его узлами */
+  body: THREE.Group;
   /** Точки привязки нитей в мировых координатах */
   anchors: THREE.Vector3[];
   /** Насколько палец тянет нить прямо сейчас: 0…1 */
@@ -171,8 +174,6 @@ export function createPuppet(role: Role, meshes: Meshes): Puppet {
   const palm = meshes.geometry('palm');
   add(handL, palm, skin, undefined, [0.17, 0.17, 0.17]);
   add(handR, palm, skin, undefined, [-0.17, 0.17, 0.17]);
-  (handR.children[0] as THREE.Mesh).material = skin.clone();
-  ((handR.children[0] as THREE.Mesh).material as THREE.MeshPhysicalMaterial).side = THREE.DoubleSide;
   const shoeMaterial = lacquer(colors.shoe, { vertexColors: true, clearcoat: 1, roughness: 0.3 });
   const shoe = meshes.geometry('shoe');
   const footL = new THREE.Group(), footR = new THREE.Group();
@@ -377,6 +378,12 @@ export function createPuppet(role: Role, meshes: Meshes): Puppet {
   }
   const book = root.getObjectByName('book') ?? null;
 
+  // подвижные узлы становятся костями, всё остальное сливается в сетку на материал
+  const moving: THREE.Object3D[] = [torso, upperL, upperR, foreL, foreR, thighL, thighR, shinL, shinR, handL, handR, footL, footR, head, props, ...eyes, ...lids, ...cubes];
+  if (bug) moving.push(bug);
+  if (book) moving.push(book);
+  const body = fuse(moving, page ? [page] : []);
+
   // --- физика ---
   const now = Array.from({ length: COUNT }, () => new THREE.Vector3());
   const old = Array.from({ length: COUNT }, () => new THREE.Vector3());
@@ -503,7 +510,7 @@ export function createPuppet(role: Role, meshes: Meshes): Puppet {
 
   const anchors = ANCHORS.map(() => new THREE.Vector3());
   const api: Puppet = {
-    role, root, anchors, pull: 0, life: 1,
+    role, root, body, anchors, pull: 0, life: 1,
     poke: () => { if (kick <= 0) kick = 1; },
     update: ({ time, dt, attached, bow, sway }) => {
       phase = time + role.length * 1.7;

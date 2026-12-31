@@ -1,5 +1,5 @@
 // Лепка моделей для /kuklovod: перчатка кукловода, пять резных голов, ладонь и ботинок.
-//   node scripts/marionette-meshes.mjs   → public/marionette/meshes.bin
+//   node scripts/marionette-meshes.mjs   → public/marionette/meshes.bin и meshes-lite.bin
 // Форма задана полем расстояний, сетка снимается методом surface nets.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -195,6 +195,7 @@ const shoe = (p) => {
   return Math.min(d, sole);
 };
 
+function build(file, lod) {
 const chunks = []; let offset = 0; const header = {};
 function push(array) {
   const bytes = Buffer.from(array.buffer, array.byteOffset, array.byteLength);
@@ -227,10 +228,10 @@ function bake(name, sdf, min, max, cell, { color, skin, ao = 0.2 } = {}) {
   console.log(name, count, 'вершин');
 }
 
-bake('hand', hand, [-1.25, -2.4, -0.45], [0.95, 0.65, 0.45], 0.019, { skin: handSkin });
-for (const [name, h] of Object.entries(HEADS)) bake(`head_${name}`, head(h), [-1.2, -1.45, -1.15], [1.2, 1.25, 1.85], 0.043, { color: headColor(h), ao: 0.22 });
-bake('palm', palm, [-0.45, -1.25, -0.5], [0.35, 0.3, 0.7], 0.035);
-bake('shoe', shoe, [-0.45, -0.65, -0.45], [0.45, 0.3, 1.1], 0.035);
+bake('hand', hand, [-1.25, -2.4, -0.45], [0.95, 0.65, 0.45], 0.022 * lod, { skin: handSkin });
+for (const [name, h] of Object.entries(HEADS)) bake(`head_${name}`, head(h), [-1.2, -1.45, -1.15], [1.2, 1.25, 1.85], 0.052 * lod, { color: headColor(h), ao: 0.22 });
+bake('palm', palm, [-0.45, -1.25, -0.5], [0.35, 0.3, 0.7], 0.05 * lod);
+bake('shoe', shoe, [-0.45, -0.65, -0.45], [0.45, 0.3, 1.1], 0.05 * lod);
 
 let json = JSON.stringify(header);
 json += ' '.repeat((4 - (Buffer.byteLength(json) % 4)) % 4);
@@ -238,5 +239,9 @@ const size = Buffer.alloc(4); size.writeUInt32LE(Buffer.byteLength(json));
 mkdirSync('public/marionette', { recursive: true });
 // сжимаем сами: application/octet-stream сервер не жмёт, а страница распаковывает через DecompressionStream
 const out = gzipSync(Buffer.concat([size, Buffer.from(json), ...chunks]), { level: 9 });
-writeFileSync('public/marionette/meshes.bin', out);
-console.log('итого', Math.round(out.length / 1024), 'КБ');
+writeFileSync(`public/marionette/${file}`, out);
+console.log(file, 'итого', Math.round(out.length / 1024), 'КБ');
+}
+build('meshes.bin', 1);
+// для телефонов: та же лепка на редкой сетке
+build('meshes-lite.bin', 1.45);

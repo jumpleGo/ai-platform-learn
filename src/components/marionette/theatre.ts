@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createGaze, paintedSky, type Gaze } from './gaze';
+import { createGaze, type Art, type Gaze } from './gaze';
 import { cloth, COLORS, gold, lacquer, paint, seeded } from './materials';
 
 export type Theatre = {
@@ -11,14 +11,14 @@ export type Theatre = {
 };
 
 function curtainPanel(side: 1 | -1) {
-  const geometry = new THREE.PlaneGeometry(1, 1, 200, 28);
+  const geometry = new THREE.PlaneGeometry(1, 1, 150, 20);
   const material = cloth(COLORS.curtain, {
     side: THREE.DoubleSide, roughness: 0.7, sheenColor: new THREE.Color('#ff5a4a'), sheenRoughness: 0.3,
   });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.castShadow = mesh.receiveShadow = true;
   mesh.frustumCulled = false;
-  const fringe = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 200, 1), cloth(COLORS.gold, { side: THREE.DoubleSide, metalness: 0.4 }));
+  const fringe = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 150, 1), cloth(COLORS.gold, { side: THREE.DoubleSide, metalness: 0.4 }));
   fringe.frustumCulled = false;
   const shape = (open: number, edge: number, top: number) => {
     const outer = edge + 7;
@@ -44,7 +44,7 @@ function curtainPanel(side: 1 | -1) {
   return { mesh, fringe, shape };
 }
 
-export function createTheatre(): Theatre {
+export function createTheatre(art: Art, lite: boolean): Theatre {
   const root = new THREE.Group();
   const rnd = seeded(7);
   const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) => {
@@ -73,32 +73,38 @@ export function createTheatre(): Theatre {
       ctx.fillRect(x, 0, 3, h); ctx.fillRect(x, cut, w / n, 3);
       for (const dx of [14, w / n - 14]) for (const dy of [-14, 16]) { ctx.beginPath(); ctx.arc(x + dx, cut + dy, 3.4, 0, 7); ctx.fill(); }
     }
-  }, [3, 1.4]);
-  add(new THREE.PlaneGeometry(44, 15), new THREE.MeshPhysicalMaterial({ map: planks, roughness: 0.38, clearcoat: 0.55, clearcoatRoughness: 0.3 }), 0, 0, -2).rotation.x = -Math.PI / 2;
-  add(new THREE.BoxGeometry(44, 1.6, 0.3), lacquer('#5c0b1f'), 0, -0.82, 5.55);
-  add(new THREE.BoxGeometry(44, 0.09, 0.4), gold(), 0, -0.02, 5.58);
+  }, [4.5, 1.4]);
+  add(new THREE.PlaneGeometry(66, 15), new THREE.MeshStandardMaterial({ map: planks, roughness: 0.36 }), 0, 0, -2).rotation.x = -Math.PI / 2;
+  add(new THREE.BoxGeometry(66, 1.6, 0.3), lacquer('#5c0b1f'), 0, -0.82, 5.55);
+  add(new THREE.BoxGeometry(66, 0.09, 0.4), gold(), 0, -0.02, 5.58);
   // рампа: раковины с тёплыми лампами
   const bulb = new THREE.MeshStandardMaterial({ color: '#ffe6b0', emissive: '#ffb347', emissiveIntensity: 5 });
   const shell = new THREE.SphereGeometry(0.24, 24, 12, 0, Math.PI, 0, Math.PI / 2);
   const brass = gold();
   brass.side = THREE.DoubleSide;
-  for (let i = -8; i <= 8; i++) {
-    add(shell, brass, i * 1.25, 0.02, 5.2);
-    add(new THREE.SphereGeometry(0.075, 16, 12), bulb, i * 1.25, 0.09, 5.08);
+  const shells = new THREE.InstancedMesh(shell, brass, 17), bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 16, 12), bulb, 17);
+  for (let i = 0; i < 17; i++) {
+    shells.setMatrixAt(i, new THREE.Matrix4().makeTranslation((i - 8) * 1.25, 0.02, 5.2));
+    bulbs.setMatrixAt(i, new THREE.Matrix4().makeTranslation((i - 8) * 1.25, 0.09, 5.08));
   }
+  root.add(shells, bulbs);
 
   // --- бумажный задник ---
-  const skyMaterial = new THREE.MeshBasicMaterial({ map: paintedSky() });
-  add(new THREE.PlaneGeometry(40, 24), skyMaterial, 0, 7, -9);
-  const gaze = createGaze();
+  const skyMaterial = new THREE.MeshBasicMaterial({ map: art.sky });
+  // на сверхшироких экранах небо продолжается зеркально
+  art.sky.wrapS = THREE.MirroredRepeatWrapping;
+  art.sky.repeat.x = 1.5;
+  art.sky.offset.x = -0.25;
+  add(new THREE.PlaneGeometry(60, 24), skyMaterial, 0, 7, -9);
+  const gaze = createGaze(art);
   root.add(gaze.root);
 
   // город из картона: окна горят строками кода
   const layer = (z: number, color: string, height: number, seed: number, lit: number) => {
     const r = seeded(seed), shape = new THREE.Shape(), windows: THREE.Matrix4[] = [];
-    let x = -15;
+    let x = -23;
     shape.moveTo(x, -0.2);
-    while (x < 15) {
+    while (x < 23) {
       const w = 0.9 + r() * 1.3, h = height * (0.5 + r() * 0.75);
       shape.lineTo(x, h);
       if (r() > 0.55) shape.lineTo(x + w / 2, h + 0.35 + r() * 0.7);
@@ -131,14 +137,14 @@ export function createTheatre(): Theatre {
   for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.42 : 1; star[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
   const starGeometry = new THREE.ExtrudeGeometry(star, { depth: 0.18, bevelSize: 0.08, bevelThickness: 0.1, bevelSegments: 2 });
   const starThread = new THREE.LineBasicMaterial({ color: '#8b8fd8', transparent: true, opacity: 0.5 });
-  const stars = Array.from({ length: 14 }, (_, i) => {
-    const mesh = new THREE.Mesh(starGeometry, gold());
-    mesh.scale.setScalar(0.1 + rnd() * 0.13);
-    mesh.position.set((i - 6.5) * 1.35 + rnd(), 5.6 + rnd() * 3.6, -4.6 - rnd() * 2);
-    root.add(mesh);
-    root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([mesh.position.clone(), mesh.position.clone().setY(16)]), starThread));
-    return mesh;
-  });
+  const stars = Array.from({ length: 14 }, (_, i) => ({
+    scale: 0.1 + rnd() * 0.13,
+    position: new THREE.Vector3((i - 6.5) * 1.35 + rnd(), 5.6 + rnd() * 3.6, -4.6 - rnd() * 2),
+  }));
+  const starMesh = new THREE.InstancedMesh(starGeometry, gold(), stars.length);
+  starMesh.frustumCulled = false;
+  const pin = new THREE.Object3D();
+  root.add(starMesh, new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(stars.flatMap((s) => [s.position, s.position.clone().setY(16)])), starThread));
 
   // --- лучи прожекторов ---
   const beamMaterial = (color: string) => new THREE.ShaderMaterial({
@@ -158,7 +164,7 @@ export function createTheatre(): Theatre {
 
   // --- пыль в лучах ---
   const dustGeometry = new THREE.BufferGeometry();
-  dustGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(Array.from({ length: 420 }, () => [(rnd() - 0.5) * 17, rnd() * 10, (rnd() - 0.4) * 9]).flat()), 3));
+  dustGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(Array.from({ length: lite ? 160 : 420 }, () => [(rnd() - 0.5) * 17, rnd() * 10, (rnd() - 0.4) * 9]).flat()), 3));
   const dust = new THREE.Points(dustGeometry, new THREE.PointsMaterial({
     color: '#ffdca0', size: 0.045, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending,
     map: paint(32, 32, (ctx) => { const g = ctx.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 32, 32); }),
@@ -183,7 +189,12 @@ export function createTheatre(): Theatre {
       panels.forEach((p) => p.shape(open, edge, top));
     },
     update: (time, power) => {
-      stars.forEach((s, i) => { s.rotation.y = time * 0.5 + i; });
+      stars.forEach((s, i) => {
+        pin.position.copy(s.position); pin.scale.setScalar(s.scale); pin.rotation.y = time * 0.5 + i;
+        pin.updateMatrix();
+        starMesh.setMatrixAt(i, pin.matrix);
+      });
+      starMesh.instanceMatrix.needsUpdate = true;
       beams.forEach((b, i) => { b.material.uniforms.power.value = b.power * power * (0.9 + Math.sin(time * 0.7 + i * 2) * 0.1); b.material.uniforms.time.value = time; });
       dust.position.set(Math.sin(time * 0.09) * 0.5, Math.sin(time * 0.13) * 0.3, 0);
       skyMaterial.color.setScalar(0.1 + power * 0.72);
