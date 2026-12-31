@@ -1265,7 +1265,7 @@ export default async function CourseLandingPage({ params, searchParams }: {
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div className={`grid grid-cols-1 gap-5 ${isAgents ? 'lg:grid-cols-3' : 'sm:grid-cols-2'}`}>
             {landing.why.map((item, idx) => {
               if (idx === 0) {
                 return (
