@@ -21,6 +21,7 @@ import { CHATGPT_READ_ALOUD_POST } from '@/lib/blog-chatgpt-read-aloud';
 import { CHATGPT_CUSTOM_GPTS_POST } from '@/lib/blog-chatgpt-custom-gpts';
 import { OPENCODE_FREE_LIMIT_POST } from '@/lib/blog-opencode-free-limit';
 import { CHATGPT_LIBRARY_POST } from '@/lib/blog-chatgpt-library';
+import { VOICE_OWN_COMPUTER_POST } from '@/lib/blog-voice-own-computer';
 
 export type BlogFaq = {
   question: string;
@@ -5771,6 +5772,7 @@ check.mjs — проверки; package.json — команды запуска.
   CHATGPT_CUSTOM_GPTS_POST,
   OPENCODE_FREE_LIMIT_POST,
   CHATGPT_LIBRARY_POST,
+  VOICE_OWN_COMPUTER_POST,
   {
     slug: 'hy4-1-flash-vllm-sglang-gguf',
     title: 'Hy4.1 flash: запуск в vLLM, SGLang и GGUF',
