@@ -18,6 +18,7 @@ import { CHATGPT_CHAT_WORK_POST } from '@/lib/blog-chatgpt-chat-work';
 import { CHATGPT_INSTALL_POST } from '@/lib/blog-chatgpt-install';
 import { CLAUDE_LIMIT_RESET_POST } from '@/lib/blog-claude-limit-reset';
 import { CHATGPT_READ_ALOUD_POST } from '@/lib/blog-chatgpt-read-aloud';
+import { CHATGPT_CUSTOM_GPTS_POST } from '@/lib/blog-chatgpt-custom-gpts';
 
 export type BlogFaq = {
   question: string;
@@ -5736,6 +5737,7 @@ check.mjs — проверки; package.json — команды запуска.
   CHATGPT_INSTALL_POST,
   CLAUDE_LIMIT_RESET_POST,
   CHATGPT_READ_ALOUD_POST,
+  CHATGPT_CUSTOM_GPTS_POST,
   {
     slug: 'hy4-1-flash-vllm-sglang-gguf',
     title: 'Hy4.1 flash: запуск в vLLM, SGLang и GGUF',
