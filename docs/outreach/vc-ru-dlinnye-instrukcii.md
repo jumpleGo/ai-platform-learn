@@ -59,7 +59,7 @@ OpenAI, разработчик ChatGPT, предупреждала об этом
 
 Шаги тоже бывают нужны, когда важен сам порядок работы. Например, если расчёт надо провести по формуле, принятой у вас на работе, опишите её полностью.
 
-Более простой модели может понадобиться больше указаний. На это намекает опыт Microsoft с нейросетями, которые сами выполняют команды на компьютере: в программе с минимумом указаний сильные модели набрали больше баллов, чем в программах своих разработчиков, а более слабые меньше. Обычный чат там не проверяли, а программы отличались не только длиной инструкции. Этот опыт разобран [в статье на gelato.education](https://gelato.education/blog/pochemu-dlinnye-instrukcii-meshayut-neyroseti?utm_source=vc.ru&utm_medium=article&utm_campaign=dlinnye-instrukcii).
+Более простой модели может понадобиться больше указаний. На это намекает опыт Microsoft, хотя обычный чат там не проверяли. Этот опыт разобран [в статье на gelato.education](https://gelato.education/blog/pochemu-dlinnye-instrukcii-meshayut-neyroseti?utm_source=vc.ru&utm_medium=article&utm_campaign=dlinnye-instrukcii).
 
 ## Проверьте на своей задаче
 
